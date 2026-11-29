@@ -1,7 +1,7 @@
 # FisheryTrade — Storefront Web (:4001) + Admin Panel (:4000)
 # Pola build mengikuti Employr: 1 deps stage, 1 build stage, 2 slim runtime target.
 
-FROM node:20-slim AS base
+FROM node:22-slim AS base
 RUN npm install -g pnpm@11.8.0
 # Prisma membutuhkan OpenSSL agar engine Linux terdeteksi dengan benar.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
