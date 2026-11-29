@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 211.84 60.49% 15.88%;
+  --card: 0 0% 100%;
+  --card-foreground: 211.84 60.49% 15.88%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 211.84 60.49% 15.88%;
+  --primary: 183.4 86.89% 23.92%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 184.14 86.14% 19.8%;
+  --primary-pressed: 184.29 83.33% 16.47%;
+  --secondary: 190.91 29.73% 92.75%;
+  --secondary-foreground: 205.09 52.38% 20.59%;
+  --muted: 192 21.74% 95.49%;
+  --muted-foreground: 201.18 18.68% 35.69%;
+  --accent: 171.82 45.83% 90.59%;
+  --accent-foreground: 183.64 67.35% 19.22%;
+  --destructive: 355.93 57.28% 40.39%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 192.86 20% 86.27%;
+  --input: 197.78 11.11% 52.35%;
+  --ring: 183.4 86.89% 23.92%;
+  --success: 144.71 41.46% 91.96%;
+  --success-foreground: 151.03 45.31% 25.1%;
+  --warning: 41.25 100% 90.59%;
+  --warning-foreground: 35.9 100% 22.94%;
+  --info: 210 53.33% 94.12%;
+  --info-foreground: 207.75 55.56% 28.24%;
+  --radius: 0.5rem;
+  --control-min: 2.75rem;
+  --duration-feedback: 120ms;
+  --duration-panel: 200ms;
+  --shadow-overlay: 0 8px 24px rgb(8 30 46 / 16%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 210 48% 9.8%;
+  --foreground: 192 38.46% 94.9%;
+  --card: 208.13 43.24% 14.51%;
+  --card-foreground: 192 38.46% 94.9%;
+  --popover: 206.67 39.13% 18.04%;
+  --popover-foreground: 192 38.46% 94.9%;
+  --primary: 177.03 55.19% 64.12%;
+  --primary-foreground: 188.33 66.67% 10.59%;
+  --primary-hover: 174.4 59.06% 75.1%;
+  --primary-pressed: 178.81 42.26% 53.14%;
+  --secondary: 204.32 32.74% 22.16%;
+  --secondary-foreground: 190.59 39.53% 91.57%;
+  --muted: 206.25 32.65% 19.22%;
+  --muted-foreground: 195 19.05% 75.29%;
+  --accent: 185.22 47.92% 18.82%;
+  --accent-foreground: 172.5 66.67% 83.53%;
+  --destructive: 356.7 100% 82.16%;
+  --destructive-foreground: 350.27 49.33% 14.71%;
+  --border: 203.64 22.45% 28.82%;
+  --input: 198.62 13% 56.27%;
+  --ring: 177.03 55.19% 64.12%;
+  --success: 163.33 43.9% 16.08%;
+  --success-foreground: 147.19 54.24% 76.86%;
+  --warning: 36.92 40.21% 19.02%;
+  --warning-foreground: 37.98 100% 78.63%;
+  --info: 208.64 40% 21.57%;
+  --info-foreground: 206.67 84% 85.29%;
+}

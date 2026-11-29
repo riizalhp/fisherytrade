@@ -1,47 +1,55 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,ts,tsx}'],
+  content: [
+    './src/**/*.{js,ts,jsx,tsx}',
+    '../../packages/ui/src/**/*.{js,ts,jsx,tsx}',
+  ],
   theme: {
     extend: {
-      spacing: {
-        '120': '30rem',
-      },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        display: ['var(--font-sans)', 'var(--font-inter)', 'Inter', '-apple-system', 'sans-serif'],
+        sans: ['var(--font-sans)', 'var(--font-inter)', 'Inter', '-apple-system', 'sans-serif'],
       },
       colors: {
-        background: 'hsl(var(--background, 0 0% 100%))',
-        foreground: 'hsl(var(--foreground, 222.2 47.4% 11.2%))',
-        muted: {
-          DEFAULT: 'hsl(var(--muted, 210 40% 96.1%))',
-          foreground: 'hsl(var(--muted-foreground, 215.4 16.3% 46.9%))',
+        // Peran warna dari DESIGN.md (tema terang).
+        brand: {
+          navy: '#102741', // teks utama, bidang hero
+          deep: '#0D1F35', // gelombang di bawah hero
+          teal: '#086C72', // aksi utama di bidang terang
+          aqua: '#71D6D1', // aksi utama di bidang gelap
+          ink: '#09282D', // label di atas aqua
+          tint: '#DCF2EF', // sorotan
+          tintText: '#104E52',
+          muted: '#F1F5F6', // latar redup
+          mutedText: '#4A606C',
+          mist: '#B4C6CC', // teks pendamping di bidang gelap
         },
-        card: {
-          DEFAULT: 'hsl(var(--card, 0 0% 100%))',
-          foreground: 'hsl(var(--card-foreground, 222.2 47.4% 11.2%))',
+        ocean: {
+          50: '#EEF7F8',
+          100: '#D6EDEE',
+          200: '#AEDDE0',
+          300: '#7CC6CB',
+          400: '#45A8B1',
+          500: '#108090',
+          600: '#107080', // Utama / CTA Utama
+          700: '#106080',
+          800: '#104060',
+          900: '#102050', // Header, Teks Brand, Footer
+          950: '#002040',
         },
-        aruna: {
-          50: '#F0F7FD',
-          100: '#DDF0FC',
-          200: '#BCE2FA',
-          300: '#86CAF5',
-          400: '#3AA7EB',
-          500: '#008AE0',
-          600: '#006AAF', // Warna Biru Kaos & Logo Lapangan Aruna
-          700: '#00558F',
-          800: '#004372',
-          900: '#0A2540', // Deep Marine untuk tipografi kontras tinggi
-          950: '#051628',
-        },
-        coral: {
-          50: '#FFF7ED',
-          100: '#FFEDD5',
-          500: '#F97316',
-          600: '#F37125', // Aksen Jingga Fishery CTA
-          700: '#C2410C',
-        }
-      }
+      },
+      // Satu radius untuk seluruh antarmuka: sudut 10px.
+      // rounded-full tetap dipakai untuk avatar, pill, dan titik status.
+      borderRadius: {
+        xs: '10px',
+        sm: '10px',
+        DEFAULT: '10px',
+        md: '10px',
+        lg: '10px',
+        xl: '10px',
+        '2xl': '10px',
+        '3xl': '10px',
+      },
     },
   },
   plugins: [],

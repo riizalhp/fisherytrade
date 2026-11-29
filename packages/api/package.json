@@ -1,0 +1,23 @@
+{
+  "name": "@fisherytrade/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fisherytrade/auth": "workspace:*",
+    "@fisherytrade/db": "workspace:*",
+    "@trpc/server": "^11.0.0-rc.827",
+    "superjson": "^2.2.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "~5.8.2"
+  }
+}

@@ -38,7 +38,7 @@ export function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   if (pathname === '/login') return <>{children}</>;
   if (!checked) {
     return (
-      <div className="min-h-screen w-full bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
+      <div className="h-full min-h-full w-full bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
         Memeriksa sesi admin...
       </div>
     );

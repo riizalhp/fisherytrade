@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishery Trade · Contoh sistem desain</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font: 1rem/1.5 Inter, system-ui, sans-serif }
+  main, header { width: min(64rem, 100%); margin: auto; padding: 1rem clamp(1rem, 4vw, 3rem) }
+  header, .section-title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap }
+  header { border-bottom: 1px solid hsl(var(--border)) }
+  header img { width: 9rem; height: 3.25rem; object-fit: contain; background: white; border-radius: .25rem; padding: .25rem }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -.035em; margin: .5rem 0 1rem }
+  h2 { font-size: 1.25rem; margin: 0 }
+  p, figcaption { color: hsl(var(--muted-foreground)) }
+  section { margin: 2.5rem 0 }
+  .product { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center }
+  figure { margin: 0 }
+  figure img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: .75rem; display: block }
+  figcaption, small { font-size: .8125rem }
+  button, summary { cursor: pointer; min-height: var(--control-min); font: inherit; font-weight: 600 }
+  button { padding: .5rem 1rem; border: 0; border-radius: var(--radius); background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)) }
+  summary { width: fit-content; padding: .625rem 1rem; border-radius: var(--radius); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)) }
+  summary:hover { background: hsl(var(--primary-hover)) }
+  summary:active { background: hsl(var(--primary-pressed)) }
+  :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit,minmax(9rem,1fr)); gap: .75rem; padding: 0; list-style: none }
+  .swatches li { padding: 1rem; border-radius: .5rem; background: hsl(var(--surface)); color: hsl(var(--ink)); font-weight: 600 }
+  .timeline { border-top: 1px solid hsl(var(--border)); padding-top: 1.5rem }
+  ol { list-style: none; padding: 0; margin: 1rem 0 }
+  ol li { position: relative; padding: 0 0 1.25rem 2rem }
+  ol li::before { content: ''; position: absolute; left: 0; top: .25rem; width: .75rem; height: .75rem; border: 2px solid hsl(var(--input)); border-radius: 50% }
+  ol li[aria-current]::before { background: hsl(var(--primary)); border-color: hsl(var(--primary)) }
+  ol li:first-child::after { content: '✓'; position: absolute; left: 0; top: .15rem; font-size: .9rem; font-weight: bold }
+  ol li + li { border-left: 0 }
+  @media (max-width: 42rem) { .product { grid-template-columns: 1fr; gap: 1rem } section { margin: 1.5rem 0 } }
+</style>
+<header>
+  <img src="../../apps/web/public/fisherytrade.png" alt="Fishery Trade">
+  <button type="button" id="theme" aria-pressed="false">Tema gelap</button>
+</header>
+<main>
+  <section class="product" aria-labelledby="product">
+    <figure>
+      <img src="../../apps/web/public/images/products/07-udang-vaname-pdto-kupas-bersih.webp" alt="Udang vaname kupas dengan ekor">
+      <figcaption>Foto contoh produk</figcaption>
+    </figure>
+    <div>
+      <small>Contoh detail katalog</small>
+      <h1 id="product">Udang vaname kupas</h1>
+      <p>Bedakan bentuk olahan saat memilih komoditas. PDTO menunjukkan udang kupas dengan punggung dibersihkan dan ekor dipertahankan.</p>
+      <details><summary>Lihat spesifikasi</summary><p>Bentuk olahan: PDTO<br>Satuan penawaran: per kg</p></details>
+    </div>
+  </section>
+  <section class="timeline">
+    <div class="section-title"><h2>Status pengiriman</h2><small>Contoh tampilan</small></div>
+    <ol>
+      <li><strong>Selesai</strong> · Diterima di pelabuhan</li>
+      <li aria-current="step"><strong>Tahap aktif</strong> · Dalam perjalanan</li>
+      <li><strong>Berikutnya</strong> · Tiba di tujuan</li>
+    </ol>
+  </section>
+  <section aria-labelledby="colors">
+    <h2 id="colors">Peran warna</h2>
+    <ul class="swatches">
+      <li style="--surface:var(--primary);--ink:var(--primary-foreground)">Aksi utama</li>
+      <li style="--surface:var(--secondary);--ink:var(--secondary-foreground)">Aksi sekunder</li>
+      <li style="--surface:var(--success);--ink:var(--success-foreground)">Selesai</li>
+      <li style="--surface:var(--warning);--ink:var(--warning-foreground)">Perlu diperiksa</li>
+      <li style="--surface:var(--destructive);--ink:var(--destructive-foreground)">Gagal</li>
+    </ul>
+  </section>
+</main>
+<script>
+  const theme = document.getElementById('theme')
+  function setDark(active) {
+    document.documentElement.classList.toggle('dark', active)
+    theme.setAttribute('aria-pressed', String(active))
+  }
+  setDark(matchMedia('(prefers-color-scheme: dark)').matches)
+  theme.addEventListener('click', () => setDark(theme.getAttribute('aria-pressed') === 'false'))
+</script>
+</html>

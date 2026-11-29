@@ -1,225 +1,638 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { NAV_LINKS } from '../constants.tsx';
-
-const ChevronDownIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1 transition-transform group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-  </svg>
-);
-
-interface HeaderProps {
-  solid?: boolean;
+'use client';
+ 
+import React, { useEffect, useRef, useState } from 'react';
+import NextLink from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link as LocaleLink, usePathname } from '../i18n/routing';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@fisherytrade/ui';
+import { ChevronDownIcon, LogOutIcon, MenuIcon, SearchIcon, UserIcon, BellIcon, ShoppingCartIcon, CloseIcon } from '@fisherytrade/ui/icons';
+import { useDraftCount } from '../lib/draft-store';
+import { signOutAction } from '../server/auth-actions';
+ 
+export interface HeaderUser {
+  name: string;
+  company: string | null;
+ }
+ 
+interface MenuLink {
+  href: string;
+  label: string;
+  desc?: string;
 }
 
-const Header: React.FC<HeaderProps> = ({ solid = false }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileDropdownOpen, setMobileDropdownOpen] = useState<string | null>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+interface Props {
+  locale: string;
+  user: HeaderUser | null;
+  commodities?: Array<{ slug: string; label: string }>;
+}
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+function IndonesiaFlag({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`rounded-full overflow-hidden shrink-0 shadow-2xs border border-slate-200/80 ${className}`} aria-hidden="true">
+      <rect width="24" height="12" fill="#E11D48" />
+      <rect y="12" width="24" height="12" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+function UKFlag({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`rounded-full overflow-hidden shrink-0 shadow-2xs border border-slate-200/80 ${className}`} aria-hidden="true">
+      <rect width="24" height="24" fill="#012169" />
+      <path d="M0 0l24 24M24 0L0 24" stroke="#FFFFFF" strokeWidth="3.5" />
+      <path d="M0 0l24 24M24 0L0 24" stroke="#C8102E" strokeWidth="1.8" />
+      <path d="M12 0v24M0 12h24" stroke="#FFFFFF" strokeWidth="5.5" />
+      <path d="M12 0v24M0 12h24" stroke="#C8102E" strokeWidth="3" />
+    </svg>
+  );
+}
+
+function useDropdown() {
+  const [open, setOpen] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+ 
+   useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(null);
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const trigger = rootRef.current?.querySelector<HTMLButtonElement>(`[data-menu="${open}"]`);
+        setOpen(null);
+        trigger?.focus();
+      }
+     };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
     };
+  }, [open]);
+ 
+  return { open, setOpen, rootRef };
+}
+ 
+export function Header({ locale, user, commodities = [] }: Props) {
+  const t = useTranslations('Nav');
+  const tc = useTranslations('Common');
+  const pathname = usePathname();
+  const draftCount = useDraftCount();
+  const { open, setOpen, rootRef } = useDropdown();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [notifRead, setNotifRead] = useState(false);
+  const [showNotifPopup, setShowNotifPopup] = useState(false);
+
+  // Ambil status notifikasi dari sessionStorage agar konsisten selama sesi
+  useEffect(() => {
+    try {
+      const isRead = sessionStorage.getItem('ft_notif_read') === 'true';
+      if (isRead) {
+        setNotifRead(true);
+        setShowNotifPopup(false);
+      }
+    } catch {
+      // ignore
+    }
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isMenuOpen) {
-        setIsMenuOpen(false);
-        setMobileDropdownOpen(null);
-        menuButtonRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMenuOpen]);
-
-  const handleLinkClick = () => {
-    if (isMenuOpen) {
-      setIsMenuOpen(false);
-      setMobileDropdownOpen(null);
+  const handleMarkNotifRead = () => {
+    setNotifRead(true);
+    setShowNotifPopup(false);
+    try {
+      sessionStorage.setItem('ft_notif_read', 'true');
+    } catch {
+      // ignore
     }
   };
 
-  const toggleMobileDropdown = (name: string) => {
-    setMobileDropdownOpen(mobileDropdownOpen === name ? null : name);
+  const handleDismissPopup = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowNotifPopup(false);
   };
 
-  const isLightHeader = solid || isScrolled;
-  const headerBg = isLightHeader
-    ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200"
-    : isMenuOpen
-      ? "bg-aruna-950 border-b border-aruna-800"
-      : "bg-transparent border-b border-transparent";
+  // Deteksi posisi scroll: transparan di puncak (hero) dan solid frosted saat di-scroll
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+     };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+   }, []);
+ 
+  // Tutup menu saat berpindah halaman.
+   useEffect(() => {
+    setOpen(null);
+    setSheetOpen(false);
+  }, [pathname, setOpen]);
+ 
+  const p = (path: string) => `/${locale}${path}`;
+  const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
-  const linkText = isLightHeader || isMenuOpen
-    ? "text-slate-700 hover:text-aruna-600"
-    : "text-white/90 hover:text-white";
+  // Selalu tampil solid frosted putih bersih sesuai acuan mockup aplikasi
+  const isTransparent = false;
+ 
+  const isCatalogActive = isActive('/produk') || isActive('/komoditas');
+  const resourceLinks: MenuLink[] = [
+    { href: p('/alat/kalkulator-kontainer'), label: t('calculator'), desc: t('calculatorDesc') },
+    { href: p('/faq'), label: t('faq'), desc: t('faqDesc') },
+  ];
+  const simpleLinks = [
+    { path: '/gudang', label: t('warehouses') },
+    { path: '/cara-membeli', label: t('howToBuy') },
+    { path: '/mutu', label: t('quality') },
+  ];
+  const accountLinks: MenuLink[] = [
+    { href: p('/akun'), label: t('overview') },
+    { href: p('/akun/pesanan'), label: t('orders') },
+    { href: p('/akun/invoice'), label: t('invoices') },
+    { href: p('/akun/profil'), label: t('company') },
+  ];
+ 
+  const navLinkClass = (active: boolean) =>
+    `inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+      isTransparent
+        ? active
+          ? 'text-white font-semibold drop-shadow-sm'
+          : 'text-slate-200 hover:text-white'
+        : active
+        ? 'text-ocean-700'
+        : 'text-slate-700 hover:text-slate-950'
+    }`;
 
-  return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${headerBg}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <div className="flex-shrink-0">
-            <a
-              href="/"
-              onClick={handleLinkClick}
-              className="flex items-center group min-h-11 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-              aria-label="FisheryTrade"
+  // Fungsi render biasa, bukan komponen, agar tombol tidak di-remount (fokus tetap) saat state berubah.
+  const dropdown = (id: string, label: string, active: boolean, children: React.ReactNode) => (
+    <div className="relative">
+      <button
+        type="button"
+        data-menu={id}
+        aria-expanded={open === id}
+        aria-controls={`menu-${id}`}
+        onClick={() => setOpen(open === id ? null : id)}
+        className={`${navLinkClass(active)} gap-1`}
+      >
+        {label}
+        <ChevronDownIcon
+          size={16}
+          aria-hidden="true"
+          className={`transition-transform ${open === id ? 'rotate-180' : ''} ${
+            isTransparent ? 'text-slate-300' : 'text-slate-400'
+          }`}
+        />
+      </button>
+      {open === id && (
+        <div
+          id={`menu-${id}`}
+          className="absolute left-0 top-full z-50 mt-1 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl text-slate-800"
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+
+  const menuItemClass = 'block rounded-lg px-3 py-2.5 text-sm text-slate-800 hover:bg-ocean-50 focus-visible:bg-ocean-50';
+
+  const languageSwitch = (_forceLight = false) => {
+    const isLangOpen = open === 'bahasa';
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          data-menu="bahasa"
+          aria-expanded={isLangOpen}
+          aria-controls="menu-bahasa"
+          onClick={() => setOpen(isLangOpen ? null : 'bahasa')}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
+          aria-label={t('language')}
+        >
+          {locale === 'id' ? <IndonesiaFlag className="w-4 h-4" /> : <UKFlag className="w-4 h-4" />}
+          <span className="uppercase font-bold text-slate-800">{locale}</span>
+          <ChevronDownIcon
+            size={13}
+            aria-hidden="true"
+            className={`text-slate-400 transition-transform duration-150 ${isLangOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        {isLangOpen && (
+          <div
+            id="menu-bahasa"
+            className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-100"
+          >
+            <LocaleLink
+              href={pathname}
+              locale="id"
+              onClick={() => setOpen(null)}
+              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
+                locale === 'id'
+                  ? 'bg-ocean-50 text-ocean-900 font-bold'
+                  : 'text-slate-700 hover:bg-slate-50 font-medium'
+              }`}
             >
-              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center p-1 shadow-md border border-slate-100 group-hover:border-aruna-300 transition-all">
-                <img src="/logo.png" alt="FisheryTrade" className="w-full h-full object-contain" />
-              </div>
-            </a>
+              <IndonesiaFlag className="w-4 h-4" />
+              <span>Bahasa Indonesia</span>
+            </LocaleLink>
+            <LocaleLink
+              href={pathname}
+              locale="en"
+              onClick={() => setOpen(null)}
+              className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors ${
+                locale === 'en'
+                  ? 'bg-ocean-50 text-ocean-900 font-bold'
+                  : 'text-slate-700 hover:bg-slate-50 font-medium'
+              }`}
+            >
+              <UKFlag className="w-4 h-4" />
+              <span>English</span>
+            </LocaleLink>
           </div>
+        )}
+      </div>
+    );
+  };
+ 
+   return (
+    <header
+      className={`sticky top-0 z-40 w-full transition-colors duration-300 ${
+        isTransparent
+          ? 'border-b border-transparent bg-gradient-to-b from-slate-950/80 via-slate-950/35 to-transparent'
+          : 'border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-sm'
+      }`}
+    >
+      <a
+        href="#konten"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-sm text-slate-900"
+      >
+        {tc('skipToContent')}
+      </a>
+      <div ref={rootRef} className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {user ? (
+          /* ========================================================
+             1. HEADER PEMBELI TERAUTENTIKASI (BUYER LOGGED-IN)
+             ======================================================== */
+          <>
+            {/* Mobile View (< lg): Logo di kiri, Lonceng di kanan (Profile J dihilangkan, navigasi akun lewat Bottom Nav) */}
+            <div className="flex w-full items-center justify-between lg:hidden">
+              {/* Kiri: Logo FisheryTrade */}
+              <NextLink href={p('')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade Beranda">
+                <img
+                  src="/logo-tulisan.png"
+                  alt="FisheryTrade"
+                  className="h-7 w-auto object-contain"
+                />
+              </NextLink>
 
-          <nav className="hidden lg:flex items-center space-x-7" aria-label="Navigasi utama">
-            {NAV_LINKS.map((link) => (
-              <div key={link.name} className="relative group">
-                {link.dropdownItems ? (
-                  <button
-                    type="button"
-                    className={`text-sm font-semibold transition-colors flex items-center min-h-11 px-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-400 ${linkText}`}
-                  >
-                    {link.name}
-                    <ChevronDownIcon />
-                  </button>
-                ) : (
-                  <a
-                    href={link.href}
-                    className={`text-sm font-semibold transition-colors flex items-center min-h-11 px-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-400 ${linkText}`}
-                  >
-                    {link.name}
-                  </a>
+              {/* Kanan: Lonceng Notifikasi */}
+              <NextLink
+                href={p('/akun/pesanan')}
+                onClick={handleMarkNotifRead}
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+                aria-label={locale === 'en' ? 'Orders & Notifications' : 'Pemberitahuan & Pesanan'}
+              >
+                <BellIcon size={20} aria-hidden="true" />
+                {!notifRead && (
+                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
+                    1
+                  </span>
                 )}
+              </NextLink>
+            </div>
 
-                {link.dropdownItems && (
-                  <div className="absolute top-full left-0 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 transform group-hover:translate-y-0 group-focus-within:translate-y-0 translate-y-1">
-                    <div className="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden min-w-[240px] py-1.5">
-                      {link.dropdownItems.map((item) => (
-                        <a
-                          key={item.name}
-                          href={item.href}
-                          target={item.isExternal ? "_blank" : undefined}
-                          rel={item.isExternal ? "noopener noreferrer" : undefined}
-                          className="flex items-center min-h-11 w-full px-4 py-2.5 text-xs font-medium text-slate-800 hover:bg-aruna-50 hover:text-aruna-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-aruna-500"
+            {/* Desktop View (>= lg): Brand Logo */}
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
+              <NextLink href={p('')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade">
+                <img src="/logo-tulisan.png" alt="FisheryTrade" className="h-8 w-auto object-contain" />
+              </NextLink>
+            </div>
+
+            {/* Desktop Navigation Pembeli (B2B Focused, Menu 1 Kata) */}
+            <nav aria-label={t('mainLabel')} className="hidden flex-1 items-center gap-1 lg:flex ml-4">
+              <NextLink href={p('/produk')} className={navLinkClass(isActive('/produk'))}>
+                {locale === 'en' ? 'Catalog' : 'Katalog'}
+              </NextLink>
+              <NextLink href={p('/akun/pesanan')} className={navLinkClass(isActive('/akun/pesanan'))}>
+                {locale === 'en' ? 'Orders' : 'Pesanan'}
+              </NextLink>
+              <NextLink href={p('/gudang')} className={navLinkClass(isActive('/gudang'))}>
+                {locale === 'en' ? 'Storage' : 'Gudang'}
+              </NextLink>
+              <NextLink href={p('/alat/kalkulator-kontainer')} className={navLinkClass(isActive('/alat/kalkulator-kontainer'))}>
+                {locale === 'en' ? 'Calculator' : 'Kalkulator'}
+              </NextLink>
+            </nav>
+
+            {/* Desktop Right: Switch Bahasa, Lonceng, Dropdown Akun */}
+            <div className="hidden lg:flex items-center gap-3 ml-auto">
+              {languageSwitch()}
+
+              <NextLink
+                href={p('/draft')}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                aria-label={locale === 'en' ? 'Purchase Draft' : 'Draft Penawaran'}
+              >
+                <ShoppingCartIcon size={18} aria-hidden="true" />
+                {draftCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[9px] font-black text-white ring-2 ring-white animate-in zoom-in-75">
+                    {draftCount > 99 ? '99+' : draftCount}
+                  </span>
+                )}
+              </NextLink>
+
+              {/* Notifikasi Lonceng & Floating Preview */}
+              <div
+                className="relative"
+                onMouseEnter={() => {
+                  if (!notifRead) setShowNotifPopup(true);
+                }}
+                onMouseLeave={() => {
+                  setShowNotifPopup(false);
+                }}
+                onFocus={() => {
+                  if (!notifRead) setShowNotifPopup(true);
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setShowNotifPopup(false);
+                  }
+                }}
+              >
+                <NextLink
+                  href={p('/akun/pesanan')}
+                  onClick={handleMarkNotifRead}
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                  aria-label={locale === 'en' ? 'Orders & Notifications' : 'Pemberitahuan & Pesanan'}
+                >
+                  <BellIcon size={18} aria-hidden="true" />
+                  {!notifRead && (
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white animate-in zoom-in-75">
+                      1
+                    </span>
+                  )}
+                </NextLink>
+
+                {/* Floating Notification Popover (Hanya muncul saat kursor berada di icon bel atau popover) */}
+                {!notifRead && showNotifPopup && !open && (
+                  <div
+                    className="absolute right-0 top-full z-30 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200 before:absolute before:-top-3 before:left-0 before:right-0 before:h-3 before:content-['']"
+                    role="status"
+                  >
+                    {/* Panah ke lonceng */}
+                    <div className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-slate-200 bg-white" />
+
+                    <div className="relative z-10">
+                      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                          <span className="text-xs font-bold text-slate-900">
+                            {locale === 'en' ? 'Order Update' : 'Update Pesanan'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleDismissPopup}
+                          className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                          aria-label={locale === 'en' ? 'Dismiss' : 'Tutup notifikasi'}
                         >
-                          {item.name}
-                        </a>
-                      ))}
+                          <CloseIcon size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <NextLink
+                        href={p('/akun/pesanan')}
+                        onClick={handleMarkNotifRead}
+                        className="mt-2 block rounded-lg bg-slate-50 p-2.5 hover:bg-ocean-50/70 border border-slate-100 transition-colors group"
+                      >
+                        <p className="text-xs font-semibold text-slate-800 group-hover:text-ocean-700">
+                          {locale === 'en' ? 'Order #FT-2026-001 updated' : 'Pesanan #FT-2026-001 diproses'}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-2">
+                          {locale === 'en'
+                            ? 'Your order is being prepared at Cold Storage Muara Baru.'
+                            : 'Pesanan Anda sedang disiapkan di Cold Storage Muara Baru.'}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="text-[10px] text-slate-400">
+                            {locale === 'en' ? 'Just now' : 'Baru saja'}
+                          </span>
+                          <span className="text-[11px] font-semibold text-ocean-600 group-hover:text-ocean-700">
+                            {locale === 'en' ? 'View details →' : 'Lihat pesanan →'}
+                          </span>
+                        </div>
+                      </NextLink>
                     </div>
                   </div>
                 )}
               </div>
-            ))}
-          </nav>
 
-          <div className="hidden lg:flex items-center space-x-3">
-            <a
-              href="https://wa.me/6282241114959?text=Halo%20FisheryTrade,%20saya%20ingin%20meminta%20penawaran%20harga%20pasokan%20ikan%20beku."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-coral-600 hover:bg-coral-700 text-aruna-950 hover:text-white text-xs font-bold min-h-11 py-2.5 px-5 rounded-lg shadow-sm transition-all flex items-center gap-2 hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-            >
-              <span>Minta Penawaran B2B</span>
-            </a>
-          </div>
-
-          <div className="lg:hidden flex items-center">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label={isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              aria-expanded={isMenuOpen}
-              aria-controls="mobile-navigation"
-              className={`min-h-11 min-w-11 p-2.5 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-400 ${
-                isLightHeader
-                  ? 'border-slate-200 text-slate-800 hover:bg-slate-100'
-                  : 'border-white/20 text-white hover:bg-white/10'
-              }`}
-            >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                {isMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {isMenuOpen && (
-        <div id="mobile-navigation" className="lg:hidden bg-white border-b border-slate-200 shadow-xl px-4 pt-3 pb-6 max-h-[85vh] overflow-y-auto" aria-label="Menu navigasi mobile">
-          <div className="space-y-1">
-            {NAV_LINKS.map((link) => (
-              <div key={link.name} className="border-b border-slate-100 last:border-0 pb-1">
-                {link.dropdownItems ? (
-                  <div>
-                    <button
-                      onClick={() => toggleMobileDropdown(link.name)}
-                      aria-expanded={mobileDropdownOpen === link.name}
-                      className="w-full flex items-center justify-between min-h-11 py-2.5 text-sm font-semibold text-slate-900 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aruna-500"
-                    >
-                      <span>{link.name}</span>
-                      <svg className={`w-4 h-4 transition-transform ${mobileDropdownOpen === link.name ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </button>
-                    {mobileDropdownOpen === link.name && (
-                      <div className="pl-3 pb-2 space-y-1 bg-slate-50 rounded-lg p-2 mb-2">
-                        {link.dropdownItems.map((item) => (
-                          <a
-                            key={item.name}
-                            href={item.href}
-                            onClick={handleLinkClick}
-                            target={item.isExternal ? "_blank" : undefined}
-                            rel={item.isExternal ? "noopener noreferrer" : undefined}
-                            className="flex items-center min-h-11 py-1.5 text-xs text-slate-700 hover:text-aruna-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aruna-500"
-                          >
-                            {item.name}
-                          </a>
-                        ))}
-                      </div>
-                    )}
+              {/* Profile Icon Button Only */}
+              <div className="relative">
+                <button
+                  type="button"
+                  data-menu="akun"
+                  aria-expanded={open === 'akun'}
+                  aria-controls="menu-akun"
+                  onClick={() => setOpen(open === 'akun' ? null : 'akun')}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-2xs"
+                  aria-label={user.company || user.name || (locale === 'en' ? 'Account Menu' : 'Menu Akun')}
+                >
+                  <UserIcon size={18} className="text-slate-700" aria-hidden="true" />
+                </button>
+                {open === 'akun' && (
+                  <div id="menu-akun" className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                    <div className="px-3 py-2 border-b border-slate-100">
+                      <p className="text-xs font-bold text-slate-900 truncate">{user.company || user.name}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{user.name}</p>
+                    </div>
+                    <div className="py-1">
+                      {accountLinks.map((l) => (
+                        <NextLink key={l.href} href={l.href} className={menuItemClass}>
+                          {l.label}
+                        </NextLink>
+                      ))}
+                    </div>
+                    <div className="my-1 border-t border-slate-100" />
+                    <form action={signOutAction}>
+                      <input type="hidden" name="locale" value={locale} />
+                      <button type="submit" className={`${menuItemClass} flex w-full items-center gap-2 text-left text-red-600 hover:bg-red-50 hover:text-red-700`}>
+                        <LogOutIcon size={16} aria-hidden="true" />
+                        {tc('logout')}
+                      </button>
+                    </form>
                   </div>
-                ) : (
-                  <a
-                    href={link.href}
-                    onClick={handleLinkClick}
-                    className="flex items-center min-h-11 py-2.5 text-sm font-semibold text-slate-900 hover:text-aruna-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-aruna-500"
-                  >
-                    {link.name}
-                  </a>
                 )}
               </div>
-            ))}
-          </div>
+            </div>
+          </>
+        ) : (
+          /* ========================================================
+             2. HEADER PENGUNJUNG PUBLIK (NON-LOGIN / GUEST)
+             ======================================================== */
+          <>
+            <NextLink href={p('')} prefetch={true} className="inline-flex min-h-11 shrink-0 items-center" aria-label="FisheryTrade">
+              <img
+                src="/logo-tulisan.png"
+                alt="FisheryTrade"
+                className="h-8 w-auto transition-opacity duration-200"
+              />
+            </NextLink>
 
-          <div className="mt-4 pt-3 border-t border-slate-100">
-            <a
-              href="https://wa.me/6282241114959?text=Halo%20FisheryTrade,%20saya%20ingin%20meminta%20penawaran%20harga%20pasokan%20ikan%20beku."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full bg-coral-600 hover:bg-coral-700 text-aruna-950 hover:text-white text-xs font-bold min-h-11 py-3 px-4 rounded-lg flex items-center justify-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-            >
-              <span>Minta Penawaran B2B (WhatsApp)</span>
-            </a>
-          </div>
-        </div>
-      )}
+            <nav aria-label={t('mainLabel')} className="hidden flex-1 items-center gap-1 lg:flex">
+              <NextLink
+                href={p('/produk')}
+                prefetch={true}
+                aria-current={isCatalogActive ? 'page' : undefined}
+                className={navLinkClass(isCatalogActive)}
+              >
+                {t('catalog')}
+              </NextLink>
+
+              {simpleLinks.map((l) => (
+                <NextLink
+                  key={l.path}
+                  href={p(l.path)}
+                  prefetch={true}
+                  aria-current={isActive(l.path) ? 'page' : undefined}
+                  className={navLinkClass(isActive(l.path))}
+                >
+                  {l.label}
+                </NextLink>
+              ))}
+
+              {dropdown('panduan', t('resources'), isActive('/alat') || isActive('/faq'), (
+                <>
+                  {resourceLinks.map((l) => (
+                    <NextLink key={l.href} href={l.href} className={menuItemClass}>
+                      <span className="block font-medium">{l.label}</span>
+                      {l.desc && <span className="block text-xs text-slate-500">{l.desc}</span>}
+                    </NextLink>
+                  ))}
+                </>
+              ))}
+
+              <NextLink
+                href={p('/tentang')}
+                prefetch={true}
+                aria-current={isActive('/tentang') ? 'page' : undefined}
+                className={navLinkClass(isActive('/tentang'))}
+              >
+                {t('about')}
+              </NextLink>
+            </nav>
+
+            <div className="ml-auto flex items-center gap-2">
+              <div className="hidden sm:block">{languageSwitch()}</div>
+
+              <NextLink
+                href={p('/draft')}
+                className="relative hidden lg:inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                aria-label={locale === 'en' ? 'Purchase Draft' : 'Draft Penawaran'}
+              >
+                <ShoppingCartIcon size={18} aria-hidden="true" />
+                {draftCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[9px] font-black text-white ring-2 ring-white animate-in zoom-in-75">
+                    {draftCount > 99 ? '99+' : draftCount}
+                  </span>
+                )}
+              </NextLink>
+
+              <NextLink
+                href={p('/produk')}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 lg:hidden transition-colors"
+                aria-label={t('search')}
+              >
+                <SearchIcon size={20} aria-hidden="true" />
+              </NextLink>
+
+              <div className="hidden items-center gap-2 lg:flex">
+                <NextLink
+                  href={p('/masuk')}
+                  className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-slate-800 hover:text-slate-950 transition-colors"
+                >
+                  {tc('login')}
+                </NextLink>
+                <NextLink
+                  href={p('/daftar')}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-ocean-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-ocean-700 transition-colors"
+                >
+                  {tc('registerBuyer')}
+                </NextLink>
+              </div>
+
+              <NextLink
+                href={p('/masuk')}
+                className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-slate-800 lg:hidden transition-colors"
+              >
+                {tc('login')}
+              </NextLink>
+
+              <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
+                <DialogTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-800 hover:bg-slate-100 lg:hidden transition-colors"
+                    aria-label={t('menu')}
+                  >
+                    <MenuIcon size={22} aria-hidden="true" />
+                  </button>
+                </DialogTrigger>
+                <DialogContent
+                  aria-describedby={undefined}
+                  closeLabel={t('closeMenu')}
+                  className="left-auto right-0 top-0 inset-y-0 flex h-dvh max-h-dvh w-full max-w-sm translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto rounded-none p-0 pb-[env(safe-area-inset-bottom)] data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100"
+                >
+                  <div className="flex h-16 items-center border-b border-slate-200 px-4">
+                    <DialogTitle className="text-base">{t('mainLabel')}</DialogTitle>
+                  </div>
+                  <nav aria-label={t('mainLabel')} className="flex-1 px-2 py-3">
+                    <NextLink
+                      href={p('/produk')}
+                      aria-current={isCatalogActive ? 'page' : undefined}
+                      className={`${menuItemClass} ${isCatalogActive ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
+                    >
+                      {t('catalog')}
+                    </NextLink>
+                    {simpleLinks.map((l) => (
+                      <NextLink
+                        key={l.path}
+                        href={p(l.path)}
+                        aria-current={isActive(l.path) ? 'page' : undefined}
+                        className={`${menuItemClass} ${isActive(l.path) ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
+                      >
+                        {l.label}
+                      </NextLink>
+                    ))}
+                    <p className="px-3 pb-1 pt-4 text-xs font-medium text-slate-500">{t('resources')}</p>
+                    {resourceLinks.map((l) => (
+                      <NextLink key={l.href} href={l.href} className={menuItemClass}>
+                        {l.label}
+                      </NextLink>
+                    ))}
+                    <NextLink href={p('/tentang')} className={menuItemClass}>
+                      {t('about')}
+                    </NextLink>
+                    <NextLink href={p('/kontak')} className={menuItemClass}>
+                      {t('contact')}
+                    </NextLink>
+                  </nav>
+                  <div className="space-y-3 border-t border-slate-200 p-4">
+                    {languageSwitch(true)}
+                    <NextLink
+                      href={p('/daftar')}
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-ocean-600 text-sm font-semibold text-white hover:bg-ocean-700"
+                    >
+                      {tc('registerBuyer')}
+                    </NextLink>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </>
+        )}
+      </div>
     </header>
   );
-};
-
-export default Header;
+}

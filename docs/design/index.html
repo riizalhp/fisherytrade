@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedoman desain · Fishery Trade</title><style>:root {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 211.84 60.49% 15.88%;
+  --card: 0 0% 100%;
+  --card-foreground: 211.84 60.49% 15.88%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 211.84 60.49% 15.88%;
+  --primary: 183.4 86.89% 23.92%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 184.14 86.14% 19.8%;
+  --primary-pressed: 184.29 83.33% 16.47%;
+  --secondary: 190.91 29.73% 92.75%;
+  --secondary-foreground: 205.09 52.38% 20.59%;
+  --muted: 192 21.74% 95.49%;
+  --muted-foreground: 201.18 18.68% 35.69%;
+  --accent: 171.82 45.83% 90.59%;
+  --accent-foreground: 183.64 67.35% 19.22%;
+  --destructive: 355.93 57.28% 40.39%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 192.86 20% 86.27%;
+  --input: 197.78 11.11% 52.35%;
+  --ring: 183.4 86.89% 23.92%;
+  --success: 144.71 41.46% 91.96%;
+  --success-foreground: 151.03 45.31% 25.1%;
+  --warning: 41.25 100% 90.59%;
+  --warning-foreground: 35.9 100% 22.94%;
+  --info: 210 53.33% 94.12%;
+  --info-foreground: 207.75 55.56% 28.24%;
+  --radius: 0.5rem;
+  --control-min: 2.75rem;
+  --duration-feedback: 120ms;
+  --duration-panel: 200ms;
+  --shadow-overlay: 0 8px 24px rgb(8 30 46 / 16%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 210 48% 9.8%;
+  --foreground: 192 38.46% 94.9%;
+  --card: 208.13 43.24% 14.51%;
+  --card-foreground: 192 38.46% 94.9%;
+  --popover: 206.67 39.13% 18.04%;
+  --popover-foreground: 192 38.46% 94.9%;
+  --primary: 177.03 55.19% 64.12%;
+  --primary-foreground: 188.33 66.67% 10.59%;
+  --primary-hover: 174.4 59.06% 75.1%;
+  --primary-pressed: 178.81 42.26% 53.14%;
+  --secondary: 204.32 32.74% 22.16%;
+  --secondary-foreground: 190.59 39.53% 91.57%;
+  --muted: 206.25 32.65% 19.22%;
+  --muted-foreground: 195 19.05% 75.29%;
+  --accent: 185.22 47.92% 18.82%;
+  --accent-foreground: 172.5 66.67% 83.53%;
+  --destructive: 356.7 100% 82.16%;
+  --destructive-foreground: 350.27 49.33% 14.71%;
+  --border: 203.64 22.45% 28.82%;
+  --input: 198.62 13% 56.27%;
+  --ring: 177.03 55.19% 64.12%;
+  --success: 163.33 43.9% 16.08%;
+  --success-foreground: 147.19 54.24% 76.86%;
+  --warning: 36.92 40.21% 19.02%;
+  --warning-foreground: 37.98 100% 78.63%;
+  --info: 208.64 40% 21.57%;
+  --info-foreground: 206.67 84% 85.29%;
+}
+*{box-sizing:border-box}
+body{margin:0;background:hsl(var(--background));color:hsl(var(--foreground));font:1rem/1.65 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid hsl(var(--border));padding:.65rem max(5vw,1rem);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header img{display:block;width:9rem;height:3.3rem;object-fit:contain;background:white;border-radius:4px}
+button,summary{font:inherit;color:inherit;cursor:pointer}button{border:1px solid hsl(var(--input));border-radius:8px;padding:.5rem 1rem;min-height:44px;background:hsl(var(--card))}
+.shell{width:min(84rem,92%);margin:2rem auto 5rem;display:grid;grid-template-columns:14rem minmax(0,1fr);gap:clamp(2rem,5vw,5rem)}
+aside{position:sticky;top:1rem;align-self:start}aside summary{font-weight:700;padding:.7rem 0}nav a{display:block;color:hsl(var(--muted-foreground));text-decoration:none;padding:.45rem 0;font-size:.93rem}nav a:hover,a:hover{text-decoration:underline;color:hsl(var(--primary))}
+article{min-width:0}h1,h2{line-height:1.15;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(2.4rem,5vw,4.25rem);margin:.2em 0}h2{font-size:clamp(1.6rem,3vw,2.25rem);margin:2.5rem 0 1rem;border-top:1px solid hsl(var(--border));padding-top:1.5rem}p,ol{max-width:74ch}p{margin:1rem 0}a{color:hsl(var(--primary));text-underline-offset:3px}
+.photos{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.45rem;margin:1.4rem 0}.photos img{width:100%;height:clamp(6rem,15vw,13rem);object-fit:cover;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid hsl(var(--border))}th{background:hsl(var(--muted));line-height:1.35}.scroll{overflow:auto}
+pre{overflow:auto;padding:1rem;background:hsl(var(--muted));border-radius:8px;font-size:.86rem}code{overflow-wrap:anywhere}li{margin:.45rem 0}.chip{display:inline-block;width:.8em;height:.8em;border:1px solid hsl(var(--input));margin-right:.25em;border-radius:2px}
+:focus-visible{outline:3px solid hsl(var(--ring));outline-offset:2px}
+@media(max-width:800px){.shell{display:block;width:calc(100% - 2rem);margin-top:.75rem}aside{position:static;border-bottom:1px solid hsl(var(--border));margin-bottom:1.5rem}nav a{min-height:44px}td,th{padding:.5rem}table{min-width:34rem}}
+</style></head><body><header><img src="../../apps/web/public/fisherytrade.png" alt="Fishery Trade"><button id="theme" aria-pressed="false">Tema gelap</button></header>
+<div class="shell"><aside><details id="contents" open><summary>Daftar isi</summary><nav aria-label="Daftar isi"><a href="#identitas-dan-komposisi">Identitas dan komposisi</a>
+<a href="#fondasi">Fondasi</a>
+<a href="#pola-layar-dan-alur-kerja">Pola layar dan alur kerja</a>
+<a href="#keadaan-dan-bahasa-antarmuka">Keadaan dan bahasa antarmuka</a>
+<a href="#kriteria-penerimaan">Kriteria penerimaan</a>
+<a href="#shadcn">Penerapan shadcn/ui pada Fishery Trade</a>
+<a href="#sambungan-ke-aplikasi">Sambungan ke aplikasi</a>
+<a href="#urutan-adopsi">Urutan adopsi</a>
+<a href="#token-css">Token CSS</a></nav></details></aside><main style="min-width:0"><article id="pedoman"><h1 id="fishery-trade-pedoman-desain">Fishery Trade · Pedoman desain</h1><div class="photos" aria-label="Contoh fotografi komoditas"><img src="../../apps/web/public/images/products/07-udang-vaname-pdto-kupas-bersih.webp" alt="Udang vaname kupas"><img src="../../apps/web/public/images/products/08-yellowfin-tuna-loin-beku.webp" alt="Loin tuna sirip kuning"><img src="../../apps/web/public/images/products/03-cumi-tube-kupas-bersih.webp" alt="Cumi tube kupas"></div>
+<p>Fishery Trade mempertemukan pembeli komoditas perikanan dengan tim penjualan dan gudang. Saat pembeli membuka katalog, ia perlu mengenali bentuk barang, membaca satuan, lalu meminta penawaran untuk produk yang tepat. Saat operator membuka inventori, ia perlu menemukan lot yang perlu ditindaklanjuti. Kedua pekerjaan memakai bahasa visual yang sama dengan kepadatan informasi yang berbeda.</p>
+<p><strong>Acuan visual.</strong> Gambar 18 November 2026 memperlihatkan tanda ikan dan gelombang, wordmark navy, bidang putih, aksi teal, foto komoditas, serta urutan pengiriman di bawah katalog. Warna dan ukuran di pedoman ini adalah pilihan implementasi dari referensi JPEG. Beranda, produk, transaksi, logistik, dan akun pada mockup merupakan arah navigasi untuk aplikasi mendatang. Web saat ini memiliki katalog dan detail produk di Astro, serta ruang kerja admin di Next.js.</p>
+<p><a href="preview.html">Lihat contoh visual</a> · <a href="#shadcn">Panduan implementasi shadcn/ui</a> · <a href="#token-css">Token CSS</a></p>
+<h2 id="identitas-dan-komposisi">Identitas dan komposisi</h2>
+<p><strong>ENERGY 2 / RHYTHM 2 / MOTION 1.</strong> Foto produk menjadi titik pertama yang dilihat pembeli. Pada layar operasional, posisi itu diambil oleh nama lot atau status yang memerlukan tindakan. Pola yang berulang ialah <strong>komoditas → bentuk olahan → satuan atau lot → langkah berikutnya</strong>. Pola ini tetap terbaca saat logo berada di luar layar.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Unsur referensi</th>
+<th>Keputusan desain</th>
+<th>Alasan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ikan dan wordmark</td>
+<td>Pakai aset merek resmi dengan rasio alaminya. Sisakan ruang kosong minimal setinggi huruf kecil pada wordmark. Di permukaan gelap, tempatkan versi berwarna pada bidang putih sampai tersedia master terbalik.</td>
+<td>Detail garis ikan dan akhiran domain harus tetap terbaca.</td>
+</tr>
+<tr>
+<td>Latar putih, judul navy</td>
+<td>Biarkan bidang terang dominan. Judul rata kiri, paragraf maksimal 65 karakter per baris.</td>
+<td>Nama panjang dan spesifikasi mudah dipindai dari titik awal yang sama.</td>
+</tr>
+<tr>
+<td>Aksen teal</td>
+<td>Pakai pada tindakan utama, fokus, dan penanda tahap aktif. Beri tautan dalam paragraf garis bawah.</td>
+<td>Pembaca dapat menemukan tindakan melalui posisi, bentuk, dan warna.</td>
+</tr>
+<tr>
+<td>Foto komoditas</td>
+<td>Kartu memakai rasio 4:3 dengan titik potong pada bentuk olahan. Detail boleh memakai gambar utuh. Untuk loin, tampilkan sisi potong. Untuk udang, pertahankan ciri kulit dan ekor.</td>
+<td>Pembeli bisa membedakan produk yang serupa namanya.</td>
+</tr>
+<tr>
+<td>Banner ekspor</td>
+<td>Di materi pemasaran, pisahkan judul dan foto ke dua bidang saat gambar terlalu ramai. Dalam katalog, dahulukan pencarian dan hasil.</td>
+<td>Pembeli yang sudah tahu kebutuhan bisa langsung bekerja.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Gunakan gambar katalog dari <code>apps/web/public/images/products</code>. Caption foto yang mewakili jenis barang berbunyi “Foto contoh produk”. Istilah “foto lot” memerlukan kaitan dengan lot aktual. Alt text menerangkan bentuk yang membantu identifikasi. Gambar dekoratif di sebelah teks yang sudah setara memakai alt kosong.</p>
+<h2 id="fondasi">Fondasi</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Peran warna</th>
+<th>Terang</th>
+<th>Gelap</th>
+<th>Pemakaian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latar / teks utama</td>
+<td><span class="chip" aria-hidden="true" style="background:#FFFFFF"></span>#FFFFFF / <span class="chip" aria-hidden="true" style="background:#102741"></span>#102741</td>
+<td><span class="chip" aria-hidden="true" style="background:#0D1925"></span>#0D1925 / <span class="chip" aria-hidden="true" style="background:#EDF5F7"></span>#EDF5F7</td>
+<td>Kanvas dan teks yang menentukan keputusan</td>
+</tr>
+<tr>
+<td>Aksi utama / label</td>
+<td><span class="chip" aria-hidden="true" style="background:#086C72"></span>#086C72 / <span class="chip" aria-hidden="true" style="background:#FFFFFF"></span>#FFFFFF</td>
+<td><span class="chip" aria-hidden="true" style="background:#71D6D1"></span>#71D6D1 / <span class="chip" aria-hidden="true" style="background:#09282D"></span>#09282D</td>
+<td>Satu tindakan utama per konteks</td>
+</tr>
+<tr>
+<td>Latar redup / teks pendamping</td>
+<td><span class="chip" aria-hidden="true" style="background:#F1F5F6"></span>#F1F5F6 / <span class="chip" aria-hidden="true" style="background:#4A606C"></span>#4A606C</td>
+<td><span class="chip" aria-hidden="true" style="background:#213341"></span>#213341 / <span class="chip" aria-hidden="true" style="background:#B4C6CC"></span>#B4C6CC</td>
+<td>Satuan, sumber, waktu pembaruan</td>
+</tr>
+<tr>
+<td>Sorotan pilihan / teks</td>
+<td><span class="chip" aria-hidden="true" style="background:#DCF2EF"></span>#DCF2EF / <span class="chip" aria-hidden="true" style="background:#104E52"></span>#104E52</td>
+<td><span class="chip" aria-hidden="true" style="background:#194347"></span>#194347 / <span class="chip" aria-hidden="true" style="background:#B9F1EA"></span>#B9F1EA</td>
+<td>Opsi terpilih dan sorotan menu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tema terang mengikuti poster. Tema gelap mempertahankan peran warna dengan kontras terbalik. Pada gambar komoditas pertahankan warna asli. Hijau menandai proses selesai, amber menandai tindakan tertunda, merah menandai kesalahan atau aksi destruktif. Sertakan label yang menyebut keadaan, misalnya “Perlu pemeriksaan”. Nilai lengkap kedua tema ada di <a href="#token-css">tokens.css</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Gaya huruf web</th>
+<th>Ukuran / tinggi baris</th>
+<th>Bobot</th>
+<th>Contoh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Display</td>
+<td>36/40 mobile, 56/60 desktop</td>
+<td>750–800</td>
+<td>Judul halaman pemasaran</td>
+</tr>
+<tr>
+<td>Judul halaman</td>
+<td>28/36 mobile, 36/44 desktop</td>
+<td>700</td>
+<td>Katalog produk</td>
+</tr>
+<tr>
+<td>Judul bagian</td>
+<td>20/28</td>
+<td>650–700</td>
+<td>Stok per gudang</td>
+</tr>
+<tr>
+<td>Nama produk</td>
+<td>18/24</td>
+<td>600</td>
+<td>Udang vaname kupas</td>
+</tr>
+<tr>
+<td>Isi / masukan</td>
+<td>16/24</td>
+<td>400</td>
+<td>Spesifikasi dan isian volume</td>
+</tr>
+<tr>
+<td>Label / data tabel</td>
+<td>14/20</td>
+<td>500–600</td>
+<td>Nama kolom, tombol, kuantitas</td>
+</tr>
+<tr>
+<td>Keterangan</td>
+<td>13/18</td>
+<td>400</td>
+<td>Sumber foto atau waktu pembaruan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pertahankan Inter yang digunakan kedua aplikasi untuk menghindari perubahan lebar kolom dan pemenggalan nama. Gunakan ukuran relatif dalam rem dan bobot terdekat yang tersedia. Nilai harga, berat, suhu, dan waktu memakai angka tabular. Ratakan angka ke kanan pada tabel. Tampilkan mata uang dan satuan bersama nilai, misalnya format Indonesia “Rp …/kg”. Pertahankan presisi dari data sumber. Harga kosong ditulis “Harga perlu dikonfirmasi”, stok nol ditulis “Stok habis”.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Token ukuran</th>
+<th>Nilai</th>
+<th>Keputusan penggunaan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jarak</td>
+<td>4, 8, 12, 16, 24, 32, 48, 64 px</td>
+<td>4 antara label dan nilai, 8 antarkontrol terkait, 16 isi kartu, 24 antarkelompok, 32–64 antarbagian</td>
+</tr>
+<tr>
+<td>Sudut</td>
+<td>4 / 8 / 12 px</td>
+<td>Label status / tombol dan input / foto dan panel</td>
+</tr>
+<tr>
+<td>Bidang sentuh</td>
+<td>Minimal 44 × 44 CSS px di web sentuh, 44 × 44 pt di iOS</td>
+<td>Termasuk tombol ikon, hapus filter dan tutup sheet</td>
+</tr>
+<tr>
+<td>Elevasi</td>
+<td>Garis 1 px pada bidang sejajar, bayangan overlay untuk menu atau dialog</td>
+<td>Perbedaan kedalaman menunjukkan lapisan yang sedang aktif</td>
+</tr>
+<tr>
+<td>Gerak</td>
+<td>120 ms umpan balik, 200 ms buka panel</td>
+<td>Perubahan warna saat ditekan, transisi pendek saat konteks berpindah. Reduce Motion meniadakan gerak spasial.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pola-layar-dan-alur-kerja">Pola layar dan alur kerja</h2>
+<p><strong>Katalog dan detail.</strong> Urutan katalog ialah judul, pencarian, filter, lalu hasil. Foto, nama, bentuk olahan, dan satuan memiliki posisi yang konsisten di setiap kartu. Seluruh judul menjadi tautan detail. Pada detail, dekatkan satuan dan ketersediaan dengan “Minta penawaran”. Beri keterangan “Melalui WhatsApp”. Membuka percakapan tetap menyisakan posisi pengguna di katalog. Pesan “Penawaran terkirim” hanya layak setelah sistem menerima konfirmasi pengiriman.</p>
+<p><strong>Inventori dan RFQ admin.</strong> Letakkan pencarian lot dan pilihan gudang sebelum tabel. Posisikan komoditas dan kode lot di kiri, jumlah dan satuan di kanan, status pemeriksaan di dekat tindakan baris. Di ponsel, gunakan baris bertingkat dengan jumlah dan status tetap terlihat. Detail lot menampung pemasok, gudang, dan rincian lanjutan. Data contoh pada halaman inventori perlu label “Data contoh” saat digunakan dalam presentasi.</p>
+<p><strong>Pengiriman pada rancangan aplikasi.</strong> Tampilkan tahap terkini, lokasi dan waktu kejadian terakhir terlebih dahulu, kemudian riwayat dalam daftar berurutan. Lingkaran bertanda centang menunjukkan selesai, lingkaran berisi menunjukkan tahap aktif, lingkaran kosong menunjukkan tahap mendatang. Setiap titik memiliki teks. Pada layar sempit gunakan daftar vertikal. Jika pelacakan belum tersedia, tampilkan “Belum ada pembaruan pengiriman”. Hanya tampilkan berita pasar bila tersedia judul, sumber, tanggal, serta tujuan baca.</p>
+<p><strong>Navigasi dan iOS.</strong> Tab bawah cocok untuk tujuan setara yang sudah tersedia. Pertahankan posisi gulir tiap tab. Detail produk dibuka satu tingkat lebih dalam. Filter singkat dibuka sebagai sheet dengan “Terapkan” dan “Batal”. Batal mengembalikan filter sebelumnya. Setelah kembali dari detail, pulihkan kueri, filter, dan posisi. Di aplikasi native, pakai judul navigator, gaya Body dan Headline sistem, Dynamic Type, simbol sistem serta safe-area perangkat. Di web, tambahkan inset bawah pada bilah tetap dan ruang gulir agar baris terakhir dapat dijangkau. Pastikan keyboard layar tidak menutup input aktif.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Lebar web</th>
+<th>Susunan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Di bawah 640 px</td>
+<td>Gutter 16 px. Detail satu kolom. Katalog satu kolom jika dua kartu tidak dapat memuat nama dan satuan. Filter dalam sheet.</td>
+</tr>
+<tr>
+<td>640–1023 px</td>
+<td>Gutter 24 px, katalog 2–3 kolom mengikuti lebar kartu minimal 224 px. Detail foto dan spesifikasi berdampingan saat cukup ruang.</td>
+</tr>
+<tr>
+<td>Mulai 1024 px</td>
+<td>Gutter 32 px, konten maksimal 1280 px. Katalog 3–4 kolom, filter yang sering dipakai terlihat. Tabel admin memakai lebar tersedia.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="keadaan-dan-bahasa-antarmuka">Keadaan dan bahasa antarmuka</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Keadaan</th>
+<th>Isi yang terlihat</th>
+<th>Langkah pengguna</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memuat pertama kali</td>
+<td>Skeleton mengikuti ukuran foto dan dua baris teks. Region hasil memakai aria-busy.</td>
+<td>Pencarian tetap dapat diakses</td>
+</tr>
+<tr>
+<td>Filter tanpa hasil</td>
+<td>“Tidak ada produk yang cocok dengan filter ini.”</td>
+<td>Hapus filter</td>
+</tr>
+<tr>
+<td>Katalog kosong</td>
+<td>“Belum ada produk di katalog.”</td>
+<td>Kembali ke beranda</td>
+</tr>
+<tr>
+<td>Pembaruan gagal</td>
+<td>Pertahankan hasil sebelumnya dan tampilkan waktu pembaruan bila diketahui.</td>
+<td>Coba lagi</td>
+</tr>
+<tr>
+<td>Data parsial</td>
+<td>Foto hilang memakai bidang netral. Kuantitas yang belum diketahui ditulis “Menunggu konfirmasi”.</td>
+<td>Lihat detail yang tersedia</td>
+</tr>
+<tr>
+<td>Form salah</td>
+<td>Sebut kolom dan koreksinya, misalnya “Masukkan volume lebih dari 0 kg.”</td>
+<td>Fokus ke kolom bermasalah, pertahankan isian lain</td>
+</tr>
+<tr>
+<td>Menyimpan / selesai</td>
+<td>Kunci pengiriman ganda saat proses berlangsung. Tampilkan hasil dan identitas lot yang terpengaruh setelah konfirmasi.</td>
+<td>Kembali ke daftar atau buka lot</td>
+</tr>
+</tbody>
+</table></div>
+<p>Gunakan bahasa Indonesia dengan kata kerja yang sesuai hasil tindakan. “Lihat produk” membuka detail, “Terapkan filter” memperbarui daftar, “Minta penawaran” memulai percakapan. Kode lot dapat disalin utuh. Waktu kejadian mencantumkan zona bila melibatkan gudang berbeda.</p>
+<h2 id="kriteria-penerimaan">Kriteria penerimaan</h2>
+<ol>
+<li>Pada lebar 320, 390, 768 dan 1280 px, coba nama produk panjang, stok nol, harga kosong dan filter tanpa hasil. Periksa pembesaran teks 200% dan reflow tanpa gulir horizontal halaman.</li>
+<li>Jalankan katalog → detail → kembali serta inventori → filter → batal dengan keyboard. Periksa urutan fokus, Escape, fokus kembali ke pemicu, dan penanda fokus 3 px dengan offset 2 px.</li>
+<li>Di kedua tema, cek teks normal minimal 4,5:1, teks besar minimal 3:1, indikator fokus dan batas kontrol esensial minimal 3:1 terhadap sekitarnya. Uji foto dan overlay pada ukuran sebenarnya. <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG 2.2, kontras teks</a></li>
+<li>Pada perangkat iOS, uji VoiceOver, Dynamic Type besar, Reduce Motion, safe area, keyboard dan gestur kembali. Rekam alur filter serta detail untuk memeriksa lompatan posisi, fokus yang hilang, atau kilatan tema. Ini adalah kriteria pengujian untuk implementasi.</li>
+</ol>
+<h2 id="shadcn">Penerapan shadcn/ui pada Fishery Trade</h2>
+<p><a href="#pedoman">Pedoman utama</a> menetapkan peran setiap warna dan perilaku layar. <a href="tokens.css">tokens.css</a> menyimpan nilai terang dan gelap sebagai kanal HSL. <a href="tailwind-theme.cjs">tailwind-theme.cjs</a> menghubungkan nama peran dengan utility Tailwind 3, termasuk modifier opacity. Ketiga berkas ini mendokumentasikan target adopsi. Preview lama di root masih mendokumentasikan palet Aruna.</p>
+<h2 id="sambungan-ke-aplikasi">Sambungan ke aplikasi</h2>
+<p>Kedua aplikasi memakai Tailwind 3.4. Saat mengadopsi tema, impor CSS satu kali pada layout global masing-masing aplikasi. Dari <code>apps/web/src/layouts</code> atau <code>apps/admin/src/app</code>, jalur import ialah <code>../../../../docs/design/tokens.css</code>. Pasang kelas <code>dark</code> pada elemen html untuk tema gelap. Tetapkan pilihan tema sebelum render pertama. Ikuti preferensi sistem sampai pengguna memilih sendiri.</p>
+<p>Pada konfigurasi Tailwind di root tiap aplikasi, impor extension dan gabungkan dengan tema lokal. Tempatkan extension semantik terakhir agar fallback warna lama tidak menimpa alias baru.</p>
+<pre><code class="language-js">import fishery from '../../docs/design/tailwind-theme.cjs'
+
+// Bagian konfigurasi Tailwind yang berkaitan dengan tema.
+export default {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: { ...fishery.colors },
+      borderRadius: { ...fishery.borderRadius },
+    },
+  },
+}
+</code></pre>
+<p>Gabungkan properti contoh dengan <code>content</code>, plugin, font, spacing dan warna lokal yang sudah ada. Saat memakai generator shadcn/ui, pilih CSS variables dan arahkan <code>tailwind.css</code> ke <code>src/styles/global.css</code> pada web atau <code>src/styles/globals.css</code> pada admin. Periksa alias impor aplikasi sebelum menambahkan komponen. Format kanal di token memerlukan pembungkus <code>hsl(var(--primary))</code> jika digunakan langsung dalam CSS. <a href="https://v3.shadcn.com/docs/theming">Dokumentasi theming shadcn/ui</a></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabel pedoman"><table>
+<thead>
+<tr>
+<th>Komponen</th>
+<th>Kontrak Fishery Trade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Button / tautan aksi</td>
+<td>Default memakai primary dan primary-foreground, hover memakai primary-hover, saat ditekan primary-pressed. Secondary untuk batal, ghost untuk aksi baris, destructive untuk konfirmasi hapus. Link WhatsApp tetap elemen a.</td>
+</tr>
+<tr>
+<td>Input / Label / Select</td>
+<td>Perimeter border-input, label terlihat, satuan di dekat nilai, bantuan terkait melalui aria-describedby. Kesalahan memakai aria-invalid dan teks spesifik.</td>
+</tr>
+<tr>
+<td>Card / AspectRatio</td>
+<td>Foto 4:3 untuk membandingkan komoditas. Gunakan card dan card-foreground. Tautkan nama produk. Hindari tombol bersarang dalam tautan kartu.</td>
+</tr>
+<tr>
+<td>Badge / Alert</td>
+<td>Pasangkan success, warning, info atau destructive dengan foreground masing-masing. Badge menjawab “apa statusnya”. Alert menerangkan dampak dan langkah perbaikan.</td>
+</tr>
+<tr>
+<td>Table</td>
+<td>Header memakai scope dan caption yang menerangkan dataset. Beri aria-sort pada kolom aktif yang dapat diurutkan. Tampilkan satuan di header atau bersama nilai.</td>
+</tr>
+<tr>
+<td>Sheet / Dialog</td>
+<td>Filter singkat dalam Sheet, konfirmasi tindakan penting dalam AlertDialog. Sertakan judul, tombol tutup berlabel, jebakan fokus, Escape dan pemulihan fokus.</td>
+</tr>
+<tr>
+<td>Skeleton / status</td>
+<td>Sisakan ukuran final, sembunyikan skeleton dari pembaca layar. Region status mengumumkan hasil sekali setelah pemuatan.</td>
+</tr>
+<tr>
+<td>Tabs / navigasi</td>
+<td>Tabs untuk panel dalam halaman. Gunakan tautan dan aria-current untuk perpindahan rute. Pertahankan filter saat kembali.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-astro">&lt;!-- Pada detail produk yang sudah menyediakan quoteUrl. --&gt;
+&lt;a href={quoteUrl} target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;
+   class=&quot;inline-flex min-h-11 items-center justify-center rounded-md
+          bg-primary px-4 font-semibold text-primary-foreground
+          hover:bg-primary-hover active:bg-primary-pressed
+          focus-visible:outline focus-visible:outline-[3px]
+          focus-visible:outline-offset-2 focus-visible:outline-ring&quot;&gt;
+  Minta penawaran melalui WhatsApp
+&lt;/a&gt;
+</code></pre>
+<h2 id="urutan-adopsi">Urutan adopsi</h2>
+<ol>
+<li>Terapkan pasangan background/foreground ke body pada stylesheet global. Kedua aplikasi saat ini juga menetapkan warna body sendiri. Periksa warna terhitung setelah import.</li>
+<li>Migrasikan detail produk sebagai satu alur, termasuk bilah aksi bawah. Ganti CTA coral dengan primary, judul aruna/navy dengan foreground dan teks pendamping dengan muted-foreground.</li>
+<li>Migrasikan katalog dan form admin per komponen. Gunakan border untuk pemisah dan input untuk batas kontrol yang harus terlihat. Untuk fokus, gunakan ring penuh pada latar kanvas. Periksa hasil akhir jika komponen bawaan memakai opacity.</li>
+<li>Di Astro, gunakan HTML biasa untuk tautan. Hydrate komponen React yang memerlukan interaksi seperti Sheet. Di Next.js, tempatkan interaksi dialog pada komponen klien. Uji navigasi normal di kedua aplikasi sebelum melanjutkan migrasi.</li>
+</ol>
+<h2 id="token-css">Token CSS</h2><p>Nilai tema terang dan gelap untuk implementasi. <a href="tokens.css">Buka berkas CSS</a>.</p><pre><code>:root {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 211.84 60.49% 15.88%;
+  --card: 0 0% 100%;
+  --card-foreground: 211.84 60.49% 15.88%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 211.84 60.49% 15.88%;
+  --primary: 183.4 86.89% 23.92%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 184.14 86.14% 19.8%;
+  --primary-pressed: 184.29 83.33% 16.47%;
+  --secondary: 190.91 29.73% 92.75%;
+  --secondary-foreground: 205.09 52.38% 20.59%;
+  --muted: 192 21.74% 95.49%;
+  --muted-foreground: 201.18 18.68% 35.69%;
+  --accent: 171.82 45.83% 90.59%;
+  --accent-foreground: 183.64 67.35% 19.22%;
+  --destructive: 355.93 57.28% 40.39%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 192.86 20% 86.27%;
+  --input: 197.78 11.11% 52.35%;
+  --ring: 183.4 86.89% 23.92%;
+  --success: 144.71 41.46% 91.96%;
+  --success-foreground: 151.03 45.31% 25.1%;
+  --warning: 41.25 100% 90.59%;
+  --warning-foreground: 35.9 100% 22.94%;
+  --info: 210 53.33% 94.12%;
+  --info-foreground: 207.75 55.56% 28.24%;
+  --radius: 0.5rem;
+  --control-min: 2.75rem;
+  --duration-feedback: 120ms;
+  --duration-panel: 200ms;
+  --shadow-overlay: 0 8px 24px rgb(8 30 46 / 16%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 210 48% 9.8%;
+  --foreground: 192 38.46% 94.9%;
+  --card: 208.13 43.24% 14.51%;
+  --card-foreground: 192 38.46% 94.9%;
+  --popover: 206.67 39.13% 18.04%;
+  --popover-foreground: 192 38.46% 94.9%;
+  --primary: 177.03 55.19% 64.12%;
+  --primary-foreground: 188.33 66.67% 10.59%;
+  --primary-hover: 174.4 59.06% 75.1%;
+  --primary-pressed: 178.81 42.26% 53.14%;
+  --secondary: 204.32 32.74% 22.16%;
+  --secondary-foreground: 190.59 39.53% 91.57%;
+  --muted: 206.25 32.65% 19.22%;
+  --muted-foreground: 195 19.05% 75.29%;
+  --accent: 185.22 47.92% 18.82%;
+  --accent-foreground: 172.5 66.67% 83.53%;
+  --destructive: 356.7 100% 82.16%;
+  --destructive-foreground: 350.27 49.33% 14.71%;
+  --border: 203.64 22.45% 28.82%;
+  --input: 198.62 13% 56.27%;
+  --ring: 177.03 55.19% 64.12%;
+  --success: 163.33 43.9% 16.08%;
+  --success-foreground: 147.19 54.24% 76.86%;
+  --warning: 36.92 40.21% 19.02%;
+  --warning-foreground: 37.98 100% 78.63%;
+  --info: 208.64 40% 21.57%;
+  --info-foreground: 206.67 84% 85.29%;
+}
+</code></pre></article></main></div><script>
+const menu=document.querySelector('#contents'), small=matchMedia('(max-width:800px)'), theme=document.querySelector('#theme');
+function layout(){menu.open=!small.matches} layout();small.addEventListener('change',layout);
+menu.querySelector('nav').addEventListener('click',()=>{if(small.matches)menu.open=false});
+function dark(on){document.documentElement.classList.toggle('dark',on);theme.setAttribute('aria-pressed',String(on))}
+dark(matchMedia('(prefers-color-scheme:dark)').matches);
+theme.onclick=()=>dark(theme.getAttribute('aria-pressed')==='false');
+</script></body></html>

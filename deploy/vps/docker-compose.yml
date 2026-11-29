@@ -1,0 +1,160 @@
+# FisheryTrade di VPS (Ubuntu 24.04 — Hostinger KVM 2)
+# Menjalankan: Caddy (HTTPS + proxy), Web (:4001), Admin (:4000), dan SeaweedFS (object storage).
+# PostgreSQL (fisherytrade-postgres) sudah berjalan di VPS dan dihubungkan lewat jaringan eksternal.
+
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.79
+    container_name: fisherytrade-seaweedfs
+    restart: unless-stopped
+    command: >
+      server
+      -dir=/data
+      -master.port=9333
+      -volume.port=8080
+      -filer=true
+      -filer.port=8888
+      -s3=true
+      -s3.port=8333
+      -ip=seaweedfs
+    mem_limit: 512m
+    cpus: 0.75
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - fishery_seaweedfs_data:/data
+    ports:
+      - "127.0.0.1:8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8888/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks: [fisherytrade]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://fisherytrade.com}
+        NEXT_PUBLIC_WEB_URL: ${NEXT_PUBLIC_WEB_URL:-https://fisherytrade.com}
+        NEXT_PUBLIC_ADMIN_URL: ${NEXT_PUBLIC_ADMIN_URL:-}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-6282241114959}
+    image: ${IMAGE_PREFIX:-ghcr.io/riizalhp/fisherytrade}/web:${IMAGE_TAG:-latest}
+    container_name: fisherytrade-web
+    restart: unless-stopped
+    init: true
+    mem_limit: 1024m
+    cpus: 1.25
+    stop_grace_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: production
+      PORT: "4001"
+      SEAWEEDFS_FILER_URL: http://seaweedfs:8888
+      SEAWEEDFS_NAMESPACE: ${SEAWEEDFS_NAMESPACE:-fisherytrade}
+      GIT_SHA: ${GIT_SHA:-unknown}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    networks: [fisherytrade]
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: admin
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://fisherytrade.com}
+        NEXT_PUBLIC_WEB_URL: ${NEXT_PUBLIC_WEB_URL:-https://fisherytrade.com}
+        NEXT_PUBLIC_ADMIN_URL: ${NEXT_PUBLIC_ADMIN_URL:-}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-6282241114959}
+    image: ${IMAGE_PREFIX:-ghcr.io/riizalhp/fisherytrade}/admin:${IMAGE_TAG:-latest}
+    container_name: fisherytrade-admin
+    restart: unless-stopped
+    init: true
+    mem_limit: 768m
+    cpus: 1.0
+    stop_grace_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      SEAWEEDFS_FILER_URL: http://seaweedfs:8888
+      SEAWEEDFS_NAMESPACE: ${SEAWEEDFS_NAMESPACE:-fisherytrade}
+      GIT_SHA: ${GIT_SHA:-unknown}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    networks: [fisherytrade]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: fisherytrade-caddy
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - ../../.env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - admin
+      - seaweedfs
+    networks: [fisherytrade]
+
+volumes:
+  fishery_seaweedfs_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  fisherytrade:
+    name: fisherytrade_net
+    external: true

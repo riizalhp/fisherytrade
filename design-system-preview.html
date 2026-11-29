@@ -307,8 +307,9 @@
           </div>
           <div class="flex items-center space-x-2">
             <span class="text-xs text-slate-500 font-medium">Mode Harga:</span>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              ✓ Harga Terbuka (IDR / kg)
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>Harga Terbuka (IDR / kg)</span>
             </span>
           </div>
         </div>
@@ -328,10 +329,10 @@
             <label class="block text-[11px] font-medium text-slate-600 mb-1">Pilih Lokasi Gudang Distribusi</label>
             <select class="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50">
               <option>Semua Lokasi Fasilitas</option>
-              <option>📍 Jakarta — Muara Baru</option>
-              <option>📍 Jawa Timur — Brondong (Lamongan)</option>
-              <option>📍 Bali — Pelabuhan Benoa</option>
-              <option>📍 Sulawesi Utara — Bitung</option>
+              <option>Jakarta — Muara Baru</option>
+              <option>Jawa Timur — Brondong (Lamongan)</option>
+              <option>Bali — Pelabuhan Benoa</option>
+              <option>Sulawesi Utara — Bitung</option>
             </select>
           </div>
           <div>
@@ -749,8 +750,8 @@
         <div>
           <label class="block font-medium text-slate-700 mb-1">Pilih Titik Gudang Distribusi Pengambilan</label>
           <select id="modal-warehouse" class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-50 text-slate-900">
-            <option value="Muara Baru (Jakarta)">📍 Gudang Muara Baru (Jakarta) — 4.500 kg Ready Stock</option>
-            <option value="Brondong (Lamongan)">📍 Gudang Brondong (Lamongan) — 2.200 kg Ready Stock</option>
+            <option value="Muara Baru (Jakarta)">Gudang Muara Baru (Jakarta) — 4.500 kg Ready Stock</option>
+            <option value="Brondong (Lamongan)">Gudang Brondong (Lamongan) — 2.200 kg Ready Stock</option>
           </select>
         </div>
 
@@ -776,8 +777,8 @@
           </div>
           
           <div class="text-[11px] text-slate-600 space-y-1 font-mono">
-            <div>🚚 Armada Dianjurkan: <strong class="text-slate-900 font-sans">1x Truk CDD Box (Kapasitas ~4 Ton)</strong></div>
-            <div>🚢 Skala Kontainer Ekspor: <strong class="text-slate-900 font-sans">~10% dari 1 Kontainer Standar 20ft (FCL)</strong></div>
+            <div class="flex items-center gap-1.5"><i data-lucide="truck" class="w-3.5 h-3.5 text-slate-500"></i><span>Armada Dianjurkan: <strong class="text-slate-900 font-sans">1x Truk CDD Box (Kapasitas ~4 Ton)</strong></span></div>
+            <div class="flex items-center gap-1.5"><i data-lucide="ship" class="w-3.5 h-3.5 text-slate-500"></i><span>Skala Kontainer Ekspor: <strong class="text-slate-900 font-sans">~10% dari 1 Kontainer Standar 20ft (FCL)</strong></span></div>
             <div class="text-aruna-700 font-semibold pt-1.5 border-t border-aruna-200 flex items-center">
               <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1 text-emerald-600"></i>
               <span>Live API Shipper.id: Cek tarif & tracking GPS terintegrasi otomatis.</span>
@@ -873,11 +874,11 @@
     }
 
     function copyWABlast() {
-      const text = `*UPDATE STOK READY FISHERY TRADE (13 NOV 2026)*\n\n📍 *CS Muara Baru (Jakarta):*\n• Yellowfin Tuna Loin (Grade A): 4.500 kg\n• Kakap Merah Utuh: 3.000 kg\n• Cumi Tube Kupas: 1.800 kg\n\n📍 *CS Brondong (Lamongan):*\n• Cumi Tube Kupas: 3.400 kg\n• Yellowfin Tuna Loin: 2.200 kg\n• Kakap Merah Utuh: 300 kg (Menipis)\n\nCek stok lengkap & order: https://fisherytrade.com/katalog`;
+      const text = `*UPDATE STOK READY FISHERY TRADE (13 NOV 2026)*\n\n*CS Muara Baru (Jakarta):*\n• Yellowfin Tuna Loin (Grade A): 4.500 kg\n• Kakap Merah Utuh: 3.000 kg\n• Cumi Tube Kupas: 1.800 kg\n\n*CS Brondong (Lamongan):*\n• Cumi Tube Kupas: 3.400 kg\n• Yellowfin Tuna Loin: 2.200 kg\n• Kakap Merah Utuh: 300 kg (Menipis)\n\nCek stok lengkap & order: https://fisherytrade.com/katalog`;
       
       navigator.clipboard.writeText(text).then(() => {
         const btnText = document.getElementById('btn-copy-text');
-        btnText.innerText = "✓ Berhasil Disalin ke Clipboard!";
+        btnText.innerText = "Berhasil Disalin ke Clipboard!";
         setTimeout(() => {
           btnText.innerText = "Salin Teks WA Hari Ini";
         }, 3000);

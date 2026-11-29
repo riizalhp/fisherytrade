@@ -1,0 +1,59 @@
+:root {
+  /* Skala Ocean (Warna Brand FisheryTrade) */
+  --ocean-50: #EEF7F8;
+  --ocean-100: #D6EDEE;
+  --ocean-200: #AEDDE0;
+  --ocean-300: #7CC6CB;
+  --ocean-400: #45A8B1;
+  --ocean-500: #108090;
+  --ocean-600: #107080; /* Warna Utama / CTA Utama */
+  --ocean-700: #106080;
+  --ocean-800: #104060;
+  --ocean-900: #102050; /* Header, Teks Brand, Footer */
+  --ocean-950: #002040; /* Section Gelap */
+
+  /* Mapping Variabel shadcn/ui */
+  --background: #FFFFFF;
+  --foreground: #0F172A;
+
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  --primary: #107080; /* ocean-600 */
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #EEF7F8; /* ocean-50 */
+  --secondary-foreground: #102050; /* ocean-900 */
+
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+
+  --accent: #D6EDEE; /* ocean-100 */
+  --accent-foreground: #102050;
+
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #107080;
+
+  /* Warna Status */
+  --success: #15803D;
+  --success-foreground: #FFFFFF;
+  --warning: #B45309;
+  --warning-foreground: #FFFFFF;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+
+  /* Radius B2B yang Rapi dan Tegas: satu nilai 10px untuk semua sudut */
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius: 10px;
+
+  /* Font Families */
+  --font-display: var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}

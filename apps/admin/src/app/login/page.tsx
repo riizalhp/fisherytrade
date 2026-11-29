@@ -1,53 +1,113 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
-import { Anchor, Loader2, LockKeyhole } from 'lucide-react';
+import React, { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@fisherytrade/ui';
+import { ShieldCheckIcon } from '@fisherytrade/ui/icons';
 
-export default function LoginPage() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+const ERROR_MESSAGES: Record<string, string> = {
+  unauthorized_email:
+    'Akun Google ini tidak terdaftar sebagai admin FisheryTrade.',
+  email_unverified: 'Email pada akun Google ini belum terverifikasi.',
+  oauth_not_configured: 'Konfigurasi login Google di server belum lengkap.',
+  allowlist_empty: 'Daftar email admin di server belum diatur.',
+  invalid_state: 'Sesi login Google kedaluwarsa. Silakan coba masuk lagi.',
+  oauth_cancelled: 'Proses masuk dengan Google dibatalkan.',
+  oauth_failed: 'Gagal memverifikasi akun Google. Silakan coba lagi.',
+};
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Login gagal.');
-      const requested = new URLSearchParams(window.location.search).get('next') || '/';
-      const next = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/';
-      window.location.replace(next);
-    } catch (issue) {
-      setError(issue instanceof Error ? issue.message : 'Login gagal. Coba kembali.');
-    } finally {
-      setLoading(false);
-    }
-  };
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
+
+function LoginFormCard() {
+  const searchParams = useSearchParams();
+  const [redirecting, setRedirecting] = useState(false);
+
+  const errorCode = searchParams.get('error') || '';
+  const nextPath = searchParams.get('next') || '';
+  const errorMessage = errorCode ? ERROR_MESSAGES[errorCode] || ERROR_MESSAGES.oauth_failed : '';
+
+  const googleLoginHref =
+    nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')
+      ? `/api/auth/google?next=${encodeURIComponent(nextPath)}`
+      : '/api/auth/google';
 
   return (
-    <main className="min-h-screen w-full flex items-center justify-center bg-slate-950 px-4 py-10">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-white shadow-2xl">
-        <div className="bg-slate-900 px-7 py-8 text-white">
-          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600"><Anchor className="h-6 w-6" /></div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">FisheryTrade · SAP-Lite</p>
-          <h1 className="mt-2 text-2xl font-black">Login Admin</h1>
-          <p className="mt-2 text-sm text-slate-300">Masuk untuk mengelola produk, harga, dan stok katalog.</p>
+    <Card className="w-full max-w-md shadow-xl border-slate-200 bg-white">
+      <CardHeader className="text-center pb-4">
+        <div className="mx-auto flex justify-center mb-3">
+          <img
+            src="/logo-tulisan.png"
+            alt="FisheryTrade Admin"
+            className="h-10 max-w-[220px] w-auto object-contain"
+          />
         </div>
-        <form onSubmit={submit} className="space-y-4 p-7">
-          <label className="block text-sm font-semibold text-slate-700">Username<input required autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 font-normal outline-none focus:ring-2 focus:ring-blue-500/20" /></label>
-          <label className="block text-sm font-semibold text-slate-700">Password<div className="relative mt-1.5"><LockKeyhole className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 font-normal outline-none focus:ring-2 focus:ring-blue-500/20" /></div></label>
-          {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
-          <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60">{loading && <Loader2 className="h-4 w-4 animate-spin" />}Masuk ke Admin</button>
-          {process.env.NODE_ENV !== 'production' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">Akun demo lokal: <b>admin</b> / <b>fisherytrade-demo</b>. Ganti dengan environment variables sebelum deployment.</p>}
-        </form>
-      </div>
-    </main>
+        <CardTitle className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          Login Admin Operasional
+        </CardTitle>
+        <CardDescription className="text-xs text-slate-500 mt-1">
+          Masuk menggunakan akun Google yang sudah terdaftar.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 leading-relaxed"
+          >
+            {errorMessage}
+          </div>
+        )}
+
+        <a
+          href={googleLoginHref}
+          onClick={() => setRedirecting(true)}
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-xs hover:bg-slate-50 hover:border-slate-400 active:bg-slate-100 transition-colors min-h-[46px]"
+        >
+          <GoogleIcon />
+          <span>{redirecting ? 'Mengalihkan ke Google...' : 'Masuk dengan Google'}</span>
+        </a>
+
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+          <ShieldCheckIcon size={14} className="text-[var(--ocean-600)]" />
+          <span>Akses Internal FisheryTrade</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <div className="flex h-full min-h-full w-full items-center justify-center p-4 sm:p-6 bg-slate-50 antialiased overflow-y-auto">
+      <Suspense
+        fallback={
+          <div className="text-xs text-slate-500">Memuat halaman login...</div>
+        }
+      >
+        <LoginFormCard />
+      </Suspense>
+    </div>
   );
 }

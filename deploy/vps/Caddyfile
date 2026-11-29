@@ -1,0 +1,40 @@
+# Caddyfile produksi untuk FisheryTrade (HTTPS otomatis + routing subdomain + media SeaweedFS)
+# Nilai WEB_DOMAIN dan ADMIN_DOMAIN dibaca dari .env di VPS.
+
+{$WEB_DOMAIN:fisherytrade.com} {
+	encode zstd gzip
+
+	# Gambar publik produk & banner di-serve langsung dari SeaweedFS Filer (tanpa beban Node.js)
+	handle_path /api/media/products/* {
+		rewrite * /{$SEAWEEDFS_NAMESPACE:fisherytrade}/products{uri}
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy seaweedfs:8888
+	}
+
+	handle_path /api/media/banners/* {
+		rewrite * /{$SEAWEEDFS_NAMESPACE:fisherytrade}/banners{uri}
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy seaweedfs:8888
+	}
+
+	# Bukti bayar (/api/media/proofs/*) & seluruh halaman lain melewati Next.js agar terotentikasi
+	reverse_proxy web:4001
+}
+
+{$ADMIN_DOMAIN:admin.fisherytrade.com} {
+	encode zstd gzip
+
+	handle_path /api/media/products/* {
+		rewrite * /{$SEAWEEDFS_NAMESPACE:fisherytrade}/products{uri}
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy seaweedfs:8888
+	}
+
+	handle_path /api/media/banners/* {
+		rewrite * /{$SEAWEEDFS_NAMESPACE:fisherytrade}/banners{uri}
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy seaweedfs:8888
+	}
+
+	reverse_proxy admin:4000
+}
