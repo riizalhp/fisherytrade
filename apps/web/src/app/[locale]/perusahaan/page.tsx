@@ -109,7 +109,7 @@ export default async function CompanyLandingPage({ params }: { params: Promise<{
         <Container className="relative z-10 py-10 sm:py-14 lg:py-16">
           <Breadcrumbs
             items={[
-              { label: tc('home'), href: href(loc) },
+              { label: tc('home'), href: href(loc, '/beranda') },
               { label: t('eyebrow'), href: href(loc, '/perusahaan') },
             ]}
           />

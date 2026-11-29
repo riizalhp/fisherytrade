@@ -23,10 +23,10 @@ export function MobileBottomNav({ locale }: MobileBottomNavProps) {
 
   const navItems = [
     {
-      href: `/${locale}`,
+      href: `/${locale}/beranda`,
       label: isEn ? 'Home' : 'Beranda',
       icon: HomeIcon,
-      isActive: pathname === '/' || pathname === '',
+      isActive: pathname === '/beranda',
     },
     {
       href: `/${locale}/produk`,

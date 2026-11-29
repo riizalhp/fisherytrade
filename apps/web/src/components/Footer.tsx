@@ -23,7 +23,7 @@ export async function Footer({ locale }: { locale: string }) {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link
-              href={href(loc, '/')}
+              href={href(loc, '/perusahaan')}
               className="inline-block rounded-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua focus-visible:ring-offset-2 focus-visible:ring-offset-brand-deep"
               aria-label={site.name}
             >
@@ -87,6 +87,7 @@ export async function Footer({ locale }: { locale: string }) {
             <h2 className="text-sm font-semibold text-white">{t('companyCol')}</h2>
             <ul className="mt-3 space-y-1">
               <li><Link href={href(loc, '/perusahaan')} className={linkClass}>{t('profile')}</Link></li>
+              <li><Link href={href(loc, '/beranda')} className={linkClass}>{loc === 'en' ? 'Storefront & Live Stock' : 'Etalase & Stok Live'}</Link></li>
               <li><Link href={href(loc, '/tentang')} className={linkClass}>{nav('about')}</Link></li>
               <li><Link href={href(loc, '/mutu')} className={linkClass}>{nav('quality')}</Link></li>
               <li><Link href={href(loc, '/gudang')} className={linkClass}>{nav('warehouses')}</Link></li>

@@ -5,7 +5,7 @@ import { getProducts, getWarehouses, warehouseSlug } from '../server/catalog';
 
 export const dynamic = 'force-dynamic';
 
-const STATIC_PATHS = ['', '/produk', '/gudang', '/cara-membeli', '/mutu', '/tentang', '/kontak', '/faq', '/alat/kalkulator-kontainer'];
+const STATIC_PATHS = ['/perusahaan', '/beranda', '/produk', '/gudang', '/cara-membeli', '/mutu', '/tentang', '/kontak', '/faq', '/alat/kalkulator-kontainer'];
 
 function entry(path: string, lastModified?: string): MetadataRoute.Sitemap[number] {
   return {

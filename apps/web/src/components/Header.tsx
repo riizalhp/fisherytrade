@@ -278,7 +278,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
             {/* Mobile View (< lg): Logo di kiri, Lonceng di kanan (Profile J dihilangkan, navigasi akun lewat Bottom Nav) */}
             <div className="flex w-full items-center justify-between lg:hidden">
               {/* Kiri: Logo FisheryTrade */}
-              <NextLink href={p('')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade Beranda">
+              <NextLink href={p('/beranda')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade Beranda">
                 <img
                   src="/logo-tulisan.png"
                   alt="FisheryTrade"
@@ -304,7 +304,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
             {/* Desktop View (>= lg): Brand Logo */}
             <div className="hidden lg:flex items-center gap-3 shrink-0">
-              <NextLink href={p('')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade">
+              <NextLink href={p('/beranda')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade">
                 <img src="/logo-tulisan.png" alt="FisheryTrade" className="h-8 w-auto object-contain" />
               </NextLink>
             </div>
@@ -472,7 +472,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
              2. HEADER PENGUNJUNG PUBLIK (NON-LOGIN / GUEST)
              ======================================================== */
           <>
-            <NextLink href={p('')} prefetch={true} className="inline-flex min-h-11 shrink-0 items-center" aria-label="FisheryTrade">
+            <NextLink href={p('/perusahaan')} prefetch={true} className="inline-flex min-h-11 shrink-0 items-center" aria-label="FisheryTrade">
               <img
                 src="/logo-tulisan.png"
                 alt="FisheryTrade"
@@ -481,6 +481,15 @@ export function Header({ locale, user, commodities = [] }: Props) {
             </NextLink>
 
             <nav aria-label={t('mainLabel')} className="hidden flex-1 items-center gap-1 lg:flex">
+              <NextLink
+                href={p('/beranda')}
+                prefetch={true}
+                aria-current={isActive('/beranda') ? 'page' : undefined}
+                className={navLinkClass(isActive('/beranda'))}
+              >
+                {locale === 'en' ? 'Storefront' : 'Etalase'}
+              </NextLink>
+
               <NextLink
                 href={p('/produk')}
                 prefetch={true}
@@ -588,6 +597,13 @@ export function Header({ locale, user, commodities = [] }: Props) {
                     <DialogTitle className="text-base">{t('mainLabel')}</DialogTitle>
                   </div>
                   <nav aria-label={t('mainLabel')} className="flex-1 px-2 py-3">
+                    <NextLink
+                      href={p('/beranda')}
+                      aria-current={isActive('/beranda') ? 'page' : undefined}
+                      className={`${menuItemClass} ${isActive('/beranda') ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
+                    >
+                      {locale === 'en' ? 'Storefront' : 'Etalase'}
+                    </NextLink>
                     <NextLink
                       href={p('/produk')}
                       aria-current={isCatalogActive ? 'page' : undefined}
