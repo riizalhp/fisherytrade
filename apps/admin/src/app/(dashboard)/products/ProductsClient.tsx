@@ -42,7 +42,6 @@ import {
   ManageProductOptionsModal,
   type ProductOptionItem,
 } from './ManageProductOptionsModal';
-import { EditProductModal } from './EditProductModal';
 import { deleteProductAction, toggleProductStatusAction } from './actions';
 
 function SettingsIcon({ size = 15, className = '' }: { size?: number; className?: string }) {
@@ -112,8 +111,6 @@ export function ProductsClient({
 
   // Modal & action states
   const [isManageOptionsOpen, setIsManageOptionsOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -200,19 +197,6 @@ export function ProductsClient({
         `Komoditas "${updated.nameId}" ${updated.isActive ? 'diaktifkan' : 'dinonaktifkan'}.`
       );
     });
-  };
-
-  const handleOpenEdit = (product: ProductItem) => {
-    setEditingProduct(product);
-    setIsEditOpen(true);
-  };
-
-  const handleEditSuccess = (updated: ProductItem) => {
-    setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    if (selectedProduct?.id === updated.id) {
-      setSelectedProduct(updated);
-    }
-    showToast(`Data produk "${updated.nameId}" berhasil diperbarui.`);
   };
 
   const handleOpenDelete = (product: ProductItem) => {
@@ -670,15 +654,6 @@ Rantai Dingin: -18°C s/d -22°C`;
           </div>
         )}
       </div>
-
-      {/* Edit Product Modal */}
-      <EditProductModal
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-        product={editingProduct}
-        options={options}
-        onSuccess={handleEditSuccess}
-      />
 
       {/* Delete Confirmation Modal */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
