@@ -63,8 +63,15 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false; data: T };
 // Path gambar lokal yang filenya tidak ada di /public dibuang di server, supaya halaman langsung
 // menampilkan bidang netral "Foto belum tersedia" tanpa ikon gambar rusak sebelum hydration.
 const publicDir = path.join(process.cwd(), 'public');
-const imageExists = (src: string) =>
-  !src.startsWith('/') || existsSync(path.join(publicDir, decodeURIComponent(src.split('?')[0])));
+const imageExistsCache = new Map<string, boolean>();
+const imageExists = (src: string) => {
+  if (!src.startsWith('/')) return true;
+  const cached = imageExistsCache.get(src);
+  if (cached !== undefined) return cached;
+  const exists = existsSync(path.join(publicDir, decodeURIComponent(src.split('?')[0])));
+  imageExistsCache.set(src, exists);
+  return exists;
+};
 
 const toIso = (value: unknown): string =>
   value instanceof Date ? value.toISOString() : String(value ?? '');
@@ -120,7 +127,8 @@ function normalize(p: any): CatalogProduct {
 
 const fetchProductsCached = unstable_cache(
   async () => {
-    return await api.product.list();
+    const rows = await api.product.list();
+    return rows.map(normalize);
   },
   ['catalog-products-list'],
   {
@@ -142,7 +150,9 @@ const fetchWarehousesCached = unstable_cache(
 
 const fetchProductBySlugCached = unstable_cache(
   async (slug: string) => {
-    return await api.product.bySlug({ slug });
+    const row = await api.product.bySlug({ slug });
+    if (!row.isActive) return null;
+    return normalize(row);
   },
   ['catalog-product-by-slug'],
   {
@@ -154,8 +164,8 @@ const fetchProductBySlugCached = unstable_cache(
 /** Semua produk aktif. Menggunakan cache server 60 detik untuk navigasi cepat. */
 export const getProducts = cache(async (): Promise<Loaded<CatalogProduct[]>> => {
   try {
-    const rows = await fetchProductsCached();
-    return { ok: true, data: rows.map(normalize) };
+    const data = await fetchProductsCached();
+    return { ok: true, data };
   } catch (error) {
     console.error('Gagal memuat katalog:', error);
     return { ok: false, data: [] };
@@ -165,9 +175,8 @@ export const getProducts = cache(async (): Promise<Loaded<CatalogProduct[]>> => 
 export const getProductBySlug = cache(
   async (slug: string): Promise<{ ok: boolean; product: CatalogProduct | null }> => {
     try {
-      const row = await fetchProductBySlugCached(slug);
-      if (!row.isActive) return { ok: true, product: null };
-      return { ok: true, product: normalize(row) };
+      const product = await fetchProductBySlugCached(slug);
+      return { ok: true, product };
     } catch (error: any) {
       if (error?.code === 'NOT_FOUND') return { ok: true, product: null };
       console.error('Gagal memuat produk:', error);

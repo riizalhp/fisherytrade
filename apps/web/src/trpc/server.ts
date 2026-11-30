@@ -23,7 +23,7 @@ export const getSession = cache(async () => {
 });
 
 /** Caller dengan sesi pengguna yang sedang masuk, untuk area /akun. */
-export async function getAuthedApi() {
+export const getAuthedApi = cache(async () => {
   const session = await getSession();
   return appRouter.createCaller(
     await createTRPCContext({
@@ -31,4 +31,15 @@ export async function getAuthedApi() {
       user: session?.user ?? null,
     })
   );
-}
+});
+
+/** Profil & perusahaan akun saat ini, di-cache per request agar tidak query ganda di layout & halaman. */
+export const getCurrentAccount = cache(async () => {
+  const session = await getSession();
+  if (!session?.user) return null;
+  try {
+    return await (await getAuthedApi()).account.me();
+  } catch {
+    return null;
+  }
+});

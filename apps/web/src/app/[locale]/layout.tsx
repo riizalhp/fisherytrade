@@ -16,7 +16,7 @@ import { JsonLd } from '../../components/JsonLd';
 import { COMMODITIES } from '../../lib/commodities';
 import { alternates, asLocale, site } from '../../lib/site';
 import { getProducts } from '../../server/catalog';
-import { getAuthedApi, getSession } from '../../trpc/server';
+import { getCurrentAccount, getSession } from '../../trpc/server';
 import '../../styles/globals.css';
 
 const inter = localFont({
@@ -53,14 +53,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 async function headerUser() {
   const session = await getSession();
   if (!session?.user) return null;
-  let company: string | null = null;
-  try {
-    const me = await (await getAuthedApi()).account.me();
-    company = me?.company?.name ?? null;
-  } catch {
-    company = null;
-  }
-  return { name: session.user.name || session.user.email, company };
+  const me = await getCurrentAccount();
+  return { name: session.user.name || session.user.email, company: me?.company?.name ?? null };
 }
 
 export default async function LocaleLayout({
@@ -74,10 +68,11 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as any)) notFound();
 
   const loc = asLocale(locale);
-  const messages = await getMessages();
-  const user = await headerUser();
-  // Menu komoditas hanya bermakna bila katalog sudah punya produk.
-  const productsRes = await getProducts();
+  const [messages, user, productsRes] = await Promise.all([
+    getMessages(),
+    headerUser(),
+    getProducts(),
+  ]);
   const commodities = productsRes.data.length > 0
     ? COMMODITIES.map((c) => ({ slug: c.slug, label: c.name[loc] }))
     : [];

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { asLocale } from '../../../lib/site';
+import { asLocale, site } from '../../../lib/site';
+import { getCompanyHero } from '../../../server/company-hero';
 import { DraftView } from './DraftView';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,6 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function DraftPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const loc = asLocale(locale);
+  const heroData = await getCompanyHero();
+  const waNumber = heroData.settings.whatsappNumber || site.whatsapp;
 
-  return <DraftView locale={loc} />;
+  return <DraftView locale={loc} whatsappNumber={waNumber} />;
 }

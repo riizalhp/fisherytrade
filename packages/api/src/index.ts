@@ -17,6 +17,17 @@ export {
   type RecordAuthEventOptions,
 } from './services/logger.js';
 export type { Banner, CreateBannerInput, UpdateBannerInput } from './services/banner-storage.js';
+export type {
+  CompanyHeroSettings,
+  CompanyHeroSlide,
+  CompanyHeroData,
+  CompanyHeroDraftSlide,
+  CompanyHeroDraft,
+  CompanyHeroAdminData,
+  UpdateCompanyHeroSettingsInput,
+  CreateCompanyHeroSlideInput,
+  UpdateCompanyHeroSlideInput,
+} from './services/company-hero-storage.js';
 export {
   isSeaweedEnabled,
   getSeaweedFilerUrl,

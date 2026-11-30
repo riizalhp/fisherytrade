@@ -12,10 +12,18 @@ import {
 } from '@fisherytrade/ui/icons';
 import { alternates, asLocale, formatPhone, href, site, whatsappUrl } from '../../../lib/site';
 import { getProducts, getWarehouses, warehouseSlug } from '../../../server/catalog';
-import { Breadcrumbs } from '../../../components/Breadcrumbs';
+import { getCompanyHero } from '../../../server/company-hero';
+import { CompanyHeroSection } from '../../../components/CompanyHeroSection';
 import { Container, SectionTitle } from '../../../components/PageShell';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
+
+function resolveHeroHref(loc: 'id' | 'en', rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return href(loc, '/produk');
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return href(loc, trimmed.startsWith('/') ? trimmed : `/${trimmed}`);
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -27,19 +35,43 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export default async function CompanyLandingPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function CompanyLandingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ preview?: string }>;
+}) {
+  const [{ locale }, { preview }] = await Promise.all([params, searchParams]);
   const loc = asLocale(locale);
   const isEn = loc === 'en';
+  const isPreview = preview === '1' || preview === 'draft';
 
   const t = await getTranslations({ locale: loc, namespace: 'Company' });
   const ta = await getTranslations({ locale: loc, namespace: 'About' });
-  const tc = await getTranslations({ locale: loc, namespace: 'Common' });
 
-  const [productsRes, warehousesRes] = await Promise.all([getProducts(), getWarehouses()]);
+  const [productsRes, warehousesRes, heroData] = await Promise.all([
+    getProducts(),
+    getWarehouses(),
+    getCompanyHero({ preview: isPreview }),
+  ]);
   const products = productsRes.data;
   const warehouses = warehousesRes.data.slice(0, 4);
   const countsReady = productsRes.ok && warehousesRes.ok && warehouses.length > 0;
+
+  const heroSettings = heroData.settings;
+  const waNumber = heroSettings.whatsappNumber || site.whatsapp;
+  const activeHeroSlides = heroData.slides
+    .filter((s) => s.isActive)
+    .slice(0, heroSettings.maxActiveSlides);
+  const heroTitle = isEn ? heroSettings.titleEn || t('heroTitle') : heroSettings.titleId || t('heroTitle');
+  const heroSubtitle = isEn ? heroSettings.subtitleEn || t('heroIntro') : heroSettings.subtitleId || t('heroIntro');
+  const primaryLabel = isEn
+    ? heroSettings.primaryBtnLabelEn || t('heroCtaPrimary')
+    : heroSettings.primaryBtnLabelId || t('heroCtaPrimary');
+  const secondaryLabel = isEn
+    ? heroSettings.secondaryBtnLabelEn || t('heroCtaSecondary')
+    : heroSettings.secondaryBtnLabelId || t('heroCtaSecondary');
 
   const pillars = [
     {
@@ -81,87 +113,28 @@ export default async function CompanyLandingPage({ params }: { params: Promise<{
   return (
     <>
       {/* ============================================================
-          HERO — foto perairan Indonesia + overlay navy agar teks terbaca
+          HERO — dikelola dari Admin (/company-hero), mendukung > 1 gambar slideshow
           ============================================================ */}
-      <section className="relative isolate overflow-hidden bg-brand-navy text-white">
-        <img
-          src="/videos/hero-poster.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-navy/95 via-brand-navy/85 to-brand-navy/55"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-navy/90 via-brand-navy/10 to-brand-navy/40"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -bottom-24 -z-10 h-48 opacity-30"
-          style={{
-            background:
-              'radial-gradient(120% 100% at 50% 100%, rgba(113,214,209,0.35) 0%, rgba(113,214,209,0) 60%)',
-          }}
-        />
-        <Container className="relative z-10 py-10 sm:py-14 lg:py-16">
-          <Breadcrumbs
-            items={[
-              { label: tc('home'), href: href(loc, '/beranda') },
-              { label: t('eyebrow'), href: href(loc, '/perusahaan') },
-            ]}
-          />
-
-          <div className="mt-8 max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-brand-aqua backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-aqua" aria-hidden="true" />
-              {t('eyebrow')}
-            </span>
-
-            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white text-balance sm:text-4xl lg:text-5xl">
-              {t('heroTitle')}
-            </h1>
-            <p className="mt-4 max-w-[62ch] text-sm leading-7 text-brand-mist text-pretty sm:text-base">
-              {t('heroIntro')}
-            </p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href={href(loc, '/produk')}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-brand-aqua px-6 text-sm font-bold text-brand-ink transition-colors hover:bg-ocean-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
-              >
-                {t('heroCtaPrimary')}
-                <ChevronRightIcon size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                href={href(loc, '/daftar')}
-                className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-aqua focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
-              >
-                {t('heroCtaSecondary')}
-              </Link>
-            </div>
-          </div>
-
-          {countsReady && (
-            <dl className="mt-10 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-[10px] border border-white/15 bg-white/5 px-4 py-3 backdrop-blur-sm">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-mist">{t('statWarehouses')}</dt>
-                <dd className="mt-1 text-2xl font-extrabold tabular-nums text-white">{warehouses.length}</dd>
-              </div>
-              <div className="rounded-[10px] border border-white/15 bg-white/5 px-4 py-3 backdrop-blur-sm">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-mist">{t('statProducts')}</dt>
-                <dd className="mt-1 text-2xl font-extrabold tabular-nums text-white">{products.length}</dd>
-              </div>
-              <div className="rounded-[10px] border border-white/15 bg-white/5 px-4 py-3 backdrop-blur-sm">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-brand-mist">{t('statOwnStock')}</dt>
-                <dd className="mt-1 text-2xl font-extrabold text-white">100%</dd>
-              </div>
-            </dl>
-          )}
-        </Container>
-      </section>
+      <CompanyHeroSection
+        locale={loc}
+        isPreview={isPreview}
+        slides={activeHeroSlides}
+        intervalSec={heroSettings.slideIntervalSec}
+        title={heroTitle}
+        subtitle={heroSubtitle}
+        showPrimaryBtn={heroSettings.showPrimaryBtn}
+        primaryBtnLabel={primaryLabel}
+        primaryBtnHref={resolveHeroHref(loc, heroSettings.primaryBtnUrl)}
+        showSecondaryBtn={heroSettings.showSecondaryBtn}
+        secondaryBtnLabel={secondaryLabel}
+        secondaryBtnHref={resolveHeroHref(loc, heroSettings.secondaryBtnUrl)}
+        countsReady={countsReady}
+        warehousesCount={warehouses.length}
+        productsCount={products.length}
+        statWarehousesLabel={t('statWarehouses')}
+        statProductsLabel={t('statProducts')}
+        statOwnStockLabel={t('statOwnStock')}
+      />
 
       {/* ============================================================
           TENTANG — gambar + tiga nilai operasi
@@ -358,12 +331,12 @@ export default async function CompanyLandingPage({ params }: { params: Promise<{
 
               <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
                 <a
-                  href={whatsappUrl(t('ctaWhatsappMessage'))}
+                  href={whatsappUrl(t('ctaWhatsappMessage'), waNumber)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-emerald-500 px-5 text-sm font-bold text-emerald-950 transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
                 >
-                  {t('ctaWhatsapp')} · {formatPhone(site.whatsapp)}
+                  {t('ctaWhatsapp')} · {formatPhone(waNumber)}
                 </a>
                 <Link
                   href={href(loc, '/kontak')}

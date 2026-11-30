@@ -90,11 +90,13 @@ export default async function CatalogPage({
 }) {
   const { locale } = await params;
   const loc = asLocale(locale);
-  const filters = parseFilters(await searchParams);
-  const t = await getTranslations({ locale: loc, namespace: 'Catalog' });
-  const tc = await getTranslations({ locale: loc, namespace: 'Common' });
-
-  const [productsRes, warehousesRes] = await Promise.all([getProducts(), getWarehouses()]);
+  const [filters, t, tc, productsRes, warehousesRes] = await Promise.all([
+    searchParams.then(parseFilters),
+    getTranslations({ locale: loc, namespace: 'Catalog' }),
+    getTranslations({ locale: loc, namespace: 'Common' }),
+    getProducts(),
+    getWarehouses(),
+  ]);
   const all = productsRes.data;
   const results = applyFilters(all, filters);
   const activeCount = [filters.komoditas, filters.bentuk, filters.grade, filters.gudang, filters.moq, filters.stok].filter(Boolean).length;

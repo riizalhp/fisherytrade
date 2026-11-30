@@ -7,6 +7,7 @@ import { invoiceRouter } from './routers/invoice.js';
 import { accountRouter } from './routers/account.js';
 import { buyerRouter } from './routers/buyer.js';
 import { bannerRouter } from './routers/banner.js';
+import { companyHeroRouter } from './routers/company-hero.js';
 import { logRouter } from './routers/log.js';
 import { productOptionRouter } from './routers/product-option.js';
 
@@ -19,6 +20,7 @@ export const appRouter = router({
   invoice: invoiceRouter,
   buyer: buyerRouter,
   banner: bannerRouter,
+  companyHero: companyHeroRouter,
   log: logRouter,
   productOption: productOptionRouter,
 });

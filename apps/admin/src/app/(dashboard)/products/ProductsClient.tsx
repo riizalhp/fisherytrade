@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useTransition } from 'react';
 import Link from 'next/link';
 import {
   Card,
@@ -15,6 +15,12 @@ import {
   TableHead,
   TableCell,
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Input,
   Toast,
 } from '@fisherytrade/ui';
@@ -26,7 +32,9 @@ import {
   ChevronRightIcon,
   AlertCircleIcon,
   CloseIcon,
+  EditIcon,
   FileTextIcon,
+  TrashIcon,
   WarehouseIcon,
   ShieldCheckIcon,
 } from '@fisherytrade/ui/icons';
@@ -34,6 +42,8 @@ import {
   ManageProductOptionsModal,
   type ProductOptionItem,
 } from './ManageProductOptionsModal';
+import { EditProductModal } from './EditProductModal';
+import { deleteProductAction, toggleProductStatusAction } from './actions';
 
 function SettingsIcon({ size = 15, className = '' }: { size?: number; className?: string }) {
   return (
@@ -57,17 +67,26 @@ function SettingsIcon({ size = 15, className = '' }: { size?: number; className?
 export interface ProductItem {
   id: string;
   sku: string;
+  slug?: string;
   nameId: string;
   nameEn: string;
   species: string;
+  scientificName?: string | null;
   form: string;
   grade?: string | null;
   packaging: string;
   minOrderKg: number;
   refPriceIdr: number;
+  refPriceUsd?: number | null;
+  descriptionId?: string | null;
+  descriptionEn?: string | null;
   isActive: boolean;
   stocks?: any[];
   images?: string[];
+  _count?: {
+    orderItems: number;
+    stockMutations: number;
+  };
 }
 
 export function ProductsClient({
@@ -82,7 +101,7 @@ export function ProductsClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [speciesFilter, setSpeciesFilter] = useState<string>('all');
-  
+
   // Toggle inspector visibility on desktop for ultra-wide view
   const [showInspector, setShowInspector] = useState(true);
 
@@ -91,9 +110,25 @@ export function ProductsClient({
     return initialProducts && initialProducts.length > 0 ? initialProducts[0] : null;
   });
 
-  // Modal states
+  // Modal & action states
   const [isManageOptionsOpen, setIsManageOptionsOpen] = useState(false);
-  const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deletingProduct, setDeletingProduct] = useState<ProductItem | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const [toastState, setToastState] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToastState({ type, message });
+    setTimeout(() => setToastState(null), 4500);
+  };
 
   // Unique species list for dropdown
   const speciesList = useMemo(() => {
@@ -146,22 +181,61 @@ export function ProductsClient({
   // Consolidated Telemetry
   const totalCount = products.length;
 
-  const handleToggleStatus = (id: string) => {
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id === id) {
-          const nextState = !p.isActive;
-          const updated = { ...p, isActive: nextState };
-          if (selectedProduct && selectedProduct.id === id) {
-            setSelectedProduct(updated);
-          }
-          return updated;
-        }
-        return p;
-      })
-    );
-    setSuccessToast(`Status komoditas diperbarui.`);
-    setTimeout(() => setSuccessToast(null), 3000);
+  const handleToggleStatus = (product: ProductItem) => {
+    const nextState = !product.isActive;
+    setTogglingId(product.id);
+    startTransition(async () => {
+      const res = await toggleProductStatusAction(product.id, nextState);
+      setTogglingId(null);
+      if (!res.success) {
+        showToast(res.error, 'error');
+        return;
+      }
+      const updated = res.product as ProductItem;
+      setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+      if (selectedProduct?.id === updated.id) {
+        setSelectedProduct(updated);
+      }
+      showToast(
+        `Komoditas "${updated.nameId}" ${updated.isActive ? 'diaktifkan' : 'dinonaktifkan'}.`
+      );
+    });
+  };
+
+  const handleOpenEdit = (product: ProductItem) => {
+    setEditingProduct(product);
+    setIsEditOpen(true);
+  };
+
+  const handleEditSuccess = (updated: ProductItem) => {
+    setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    if (selectedProduct?.id === updated.id) {
+      setSelectedProduct(updated);
+    }
+    showToast(`Data produk "${updated.nameId}" berhasil diperbarui.`);
+  };
+
+  const handleOpenDelete = (product: ProductItem) => {
+    setDeletingProduct(product);
+    setDeleteError(null);
+    setIsDeleteOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!deletingProduct) return;
+    setDeleteError(null);
+    startTransition(async () => {
+      const res = await deleteProductAction(deletingProduct.id);
+      if (!res.success) {
+        setDeleteError(res.error);
+        return;
+      }
+      const deletedName = deletingProduct.nameId;
+      setProducts((prev) => prev.filter((p) => p.id !== deletingProduct.id));
+      setIsDeleteOpen(false);
+      setDeletingProduct(null);
+      showToast(`Produk "${deletedName}" telah dihapus permanen.`);
+    });
   };
 
   const handleCopySpec = (product: ProductItem) => {
@@ -174,18 +248,17 @@ MOQ: ${product.minOrderKg.toLocaleString('id-ID')} kg
 Harga FOB: Rp ${product.refPriceIdr.toLocaleString('id-ID')} / kg
 Rantai Dingin: -18°C s/d -22°C`;
     navigator.clipboard?.writeText(text);
-    setSuccessToast(`Spesifikasi "${product.sku}" berhasil disalin.`);
-    setTimeout(() => setSuccessToast(null), 3000);
+    showToast(`Spesifikasi "${product.sku}" berhasil disalin.`);
   };
 
   return (
     <div className="space-y-4 w-full max-w-full">
       {/* Floating Toast Notification (Zero Layout Shift) */}
       <Toast
-        open={!!successToast}
-        type="success"
-        message={successToast}
-        onClose={() => setSuccessToast(null)}
+        open={!!toastState}
+        type={toastState?.type || 'success'}
+        message={toastState?.message || null}
+        onClose={() => setToastState(null)}
       />
 
       {/* Header & Primary CTA */}
@@ -303,6 +376,9 @@ Rantai Dingin: -18°C s/d -22°C`;
                       <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right min-w-[120px]">
                         Harga Acuan
                       </TableHead>
+                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right w-[100px]">
+                        Aksi
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -320,15 +396,22 @@ Rantai Dingin: -18°C s/d -22°C`;
                               isSelected
                                 ? 'bg-teal-50/50 hover:bg-teal-50/70 border-l-4 border-l-[var(--ocean-600)]'
                                 : 'hover:bg-slate-50/80'
-                            }`}
+                            } ${!p.isActive ? 'opacity-65' : ''}`}
                           >
                             <TableCell className="font-mono font-bold text-[var(--ocean-900)] text-xs px-4 py-3.5 whitespace-nowrap">
                               {p.sku}
                             </TableCell>
                             <TableCell className="px-4 py-3.5">
-                              <span className="block font-semibold text-slate-900 text-xs leading-snug">
-                                {p.nameId}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-slate-900 text-xs leading-snug">
+                                  {p.nameId}
+                                </span>
+                                {!p.isActive && (
+                                  <Badge variant="outline" className="text-[10px] text-slate-500">
+                                    Nonaktif
+                                  </Badge>
+                                )}
+                              </div>
                               <span className="block text-[11px] text-slate-600 font-normal italic mt-0.5">
                                 {p.species}
                               </span>
@@ -347,12 +430,36 @@ Rantai Dingin: -18°C s/d -22°C`;
                             <TableCell className="text-right font-bold tabular-nums text-[var(--ocean-600)] text-xs px-4 py-3.5 whitespace-nowrap">
                               Rp {p.refPriceIdr.toLocaleString('id-ID')}
                             </TableCell>
+                            <TableCell
+                              className="px-4 py-3.5 text-right whitespace-nowrap"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <Link
+                                  href={`/products/${p.id}/edit`}
+                                  aria-label={`Edit produk ${p.nameId}`}
+                                  title="Edit produk"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-[var(--ocean-700)] transition-colors"
+                                >
+                                  <EditIcon size={14} />
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenDelete(p)}
+                                  aria-label={`Hapus produk ${p.nameId}`}
+                                  title="Hapus produk"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                                >
+                                  <TrashIcon size={14} />
+                                </button>
+                              </div>
+                            </TableCell>
                           </TableRow>
                         );
                       })
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={5} className="text-center py-12 text-slate-500">
+                        <TableCell colSpan={6} className="text-center py-12 text-slate-500">
                           <div className="flex flex-col items-center justify-center space-y-2">
                             <AlertCircleIcon size={32} className="text-slate-300" />
                             <span className="text-xs font-semibold text-slate-700">
@@ -498,28 +605,56 @@ Rantai Dingin: -18°C s/d -22°C`;
                   </div>
 
                   {/* Inspector Actions */}
-                  <div className="pt-2 grid grid-cols-2 gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => handleCopySpec(selectedProduct)}
-                      className="text-xs min-h-[38px] flex items-center justify-center gap-1.5"
-                    >
-                      <FileTextIcon size={13} />
-                      <span>Salin Spec</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={selectedProduct.isActive ? 'outline' : 'default'}
-                      onClick={() => handleToggleStatus(selectedProduct.id)}
-                      className={`text-xs min-h-[38px] font-semibold ${
-                        selectedProduct.isActive
-                          ? 'border-amber-300 text-amber-700 hover:bg-amber-50'
-                          : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      }`}
-                    >
-                      {selectedProduct.isActive ? 'Non-aktifkan' : 'Aktifkan'}
-                    </Button>
+                  <div className="pt-2 space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link href={`/products/${selectedProduct.id}/edit`} className="w-full">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full text-xs min-h-[38px] flex items-center justify-center gap-1.5 font-semibold"
+                        >
+                          <EditIcon size={13} />
+                          <span>Edit Produk</span>
+                        </Button>
+                      </Link>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleCopySpec(selectedProduct)}
+                        className="text-xs min-h-[38px] flex items-center justify-center gap-1.5"
+                      >
+                        <FileTextIcon size={13} />
+                        <span>Salin Spec</span>
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant={selectedProduct.isActive ? 'outline' : 'default'}
+                        disabled={isPending && togglingId === selectedProduct.id}
+                        onClick={() => handleToggleStatus(selectedProduct)}
+                        className={`text-xs min-h-[38px] font-semibold ${
+                          selectedProduct.isActive
+                            ? 'border-amber-300 text-amber-700 hover:bg-amber-50'
+                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        }`}
+                      >
+                        {isPending && togglingId === selectedProduct.id
+                          ? 'Menyimpan...'
+                          : selectedProduct.isActive
+                            ? 'Non-aktifkan'
+                            : 'Aktifkan'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleOpenDelete(selectedProduct)}
+                        className="text-xs min-h-[38px] border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold flex items-center justify-center gap-1.5"
+                      >
+                        <TrashIcon size={13} />
+                        <span>Hapus</span>
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -535,6 +670,59 @@ Rantai Dingin: -18°C s/d -22°C`;
           </div>
         )}
       </div>
+
+      {/* Edit Product Modal */}
+      <EditProductModal
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        product={editingProduct}
+        options={options}
+        onSuccess={handleEditSuccess}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-rose-700">
+              <TrashIcon size={18} />
+              <span>Hapus Produk Permanen</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-600">
+              Anda yakin ingin menghapus komoditas{' '}
+              <strong className="text-slate-900">
+                {deletingProduct?.nameId} ({deletingProduct?.sku})
+              </strong>
+              ? Tindakan ini tidak dapat dibatalkan.
+            </DialogDescription>
+          </DialogHeader>
+
+          {deleteError && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+              {deleteError}
+            </div>
+          )}
+
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsDeleteOpen(false)}
+              className="text-xs min-h-[42px]"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              disabled={isPending}
+              onClick={handleDeleteConfirm}
+              className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold min-h-[42px]"
+            >
+              {isPending ? 'Menghapus...' : 'Ya, Hapus Produk'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

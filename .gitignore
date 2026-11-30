@@ -30,6 +30,19 @@ lerna-debug.log*
 
 # Agent / Tooling local caches
 .superpowers/
+scratch/
+
+# Temporary screenshots, PDFs & audit/test artifacts
+/hero-*.png
+/navbar-*.png
+/output-*.png
+/output-*.pdf
+/stock-table-*.png
+/tentang-*.png
+/test-playwright.mjs
+/create_banner.py
+scripts/crop_*.png
+scripts/audit-stocks-results.json
 
 # OS / Editor files
 .DS_Store

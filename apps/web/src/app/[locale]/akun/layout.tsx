@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { asLocale } from '../../../lib/site';
-import { getAuthedApi, getSession } from '../../../trpc/server';
+import { getCurrentAccount, getSession } from '../../../trpc/server';
 import { Container } from '../../../components/PageShell';
 import { AccountNav } from '../../../components/account/AccountNav';
 
@@ -23,17 +23,11 @@ export default async function AccountLayout({
 }) {
   const { locale } = await params;
   const loc = asLocale(locale);
-  const session = await getSession();
+  const [session, me] = await Promise.all([getSession(), getCurrentAccount()]);
 
-  let user: { name: string; company: string | null } | null = null;
-  if (session?.user) {
-    try {
-      const me = await (await getAuthedApi()).account.me();
-      user = { name: session.user.name || session.user.email, company: me?.company?.name ?? null };
-    } catch {
-      user = { name: session.user.name || session.user.email, company: null };
-    }
-  }
+  const user = session?.user
+    ? { name: session.user.name || session.user.email, company: me?.company?.name ?? null }
+    : null;
 
   return (
     <div className="w-full min-w-0 max-w-full bg-slate-50/70 py-3 sm:py-8 min-h-[calc(100vh-4rem)]">

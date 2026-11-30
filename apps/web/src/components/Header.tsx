@@ -132,16 +132,15 @@ export function Header({ locale, user, commodities = [] }: Props) {
   const p = (path: string) => `/${locale}${path}`;
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
-  // Selalu tampil solid frosted putih bersih sesuai acuan mockup aplikasi
-  const isTransparent = false;
- 
-  const isCatalogActive = isActive('/produk') || isActive('/komoditas');
+  // Transparan dan menyatu dengan hero section pada halaman /perusahaan saat di puncak (belum di-scroll)
+  const isCompanyHero = pathname === '/perusahaan';
+  const isTransparent = isCompanyHero && !isScrolled;
+
   const resourceLinks: MenuLink[] = [
     { href: p('/alat/kalkulator-kontainer'), label: t('calculator'), desc: t('calculatorDesc') },
     { href: p('/faq'), label: t('faq'), desc: t('faqDesc') },
   ];
   const simpleLinks = [
-    { path: '/gudang', label: t('warehouses') },
     { path: '/cara-membeli', label: t('howToBuy') },
     { path: '/mutu', label: t('quality') },
   ];
@@ -196,8 +195,9 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
   const menuItemClass = 'block rounded-lg px-3 py-2.5 text-sm text-slate-800 hover:bg-ocean-50 focus-visible:bg-ocean-50';
 
-  const languageSwitch = (_forceLight = false) => {
+  const languageSwitch = (forceLight = false) => {
     const isLangOpen = open === 'bahasa';
+    const transparentLang = isTransparent && !forceLight;
     return (
       <div className="relative">
         <button
@@ -206,15 +206,19 @@ export function Header({ locale, user, commodities = [] }: Props) {
           aria-expanded={isLangOpen}
           aria-controls="menu-bahasa"
           onClick={() => setOpen(isLangOpen ? null : 'bahasa')}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors shadow-2xs ${
+            transparentLang
+              ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
           aria-label={t('language')}
         >
           {locale === 'id' ? <IndonesiaFlag className="w-4 h-4" /> : <UKFlag className="w-4 h-4" />}
-          <span className="uppercase font-bold text-slate-800">{locale}</span>
+          <span className={`uppercase font-bold ${transparentLang ? 'text-white' : 'text-slate-800'}`}>{locale}</span>
           <ChevronDownIcon
             size={13}
             aria-hidden="true"
-            className={`text-slate-400 transition-transform duration-150 ${isLangOpen ? 'rotate-180' : ''}`}
+            className={`transition-transform duration-150 ${transparentLang ? 'text-white/75' : 'text-slate-400'} ${isLangOpen ? 'rotate-180' : ''}`}
           />
         </button>
 
@@ -257,9 +261,9 @@ export function Header({ locale, user, commodities = [] }: Props) {
  
    return (
     <header
-      className={`sticky top-0 z-40 w-full transition-colors duration-300 ${
+      className={`${isCompanyHero ? 'fixed inset-x-0 top-0' : 'sticky top-0'} z-40 w-full transition-colors duration-300 ${
         isTransparent
-          ? 'border-b border-transparent bg-gradient-to-b from-slate-950/80 via-slate-950/35 to-transparent'
+          ? 'border-b border-transparent bg-transparent'
           : 'border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-sm'
       }`}
     >
@@ -282,7 +286,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
                 <img
                   src="/logo-tulisan.png"
                   alt="FisheryTrade"
-                  className="h-7 w-auto object-contain"
+                  className={`h-7 w-auto object-contain ${isTransparent ? 'brightness-0 invert' : ''}`}
                 />
               </NextLink>
 
@@ -290,7 +294,11 @@ export function Header({ locale, user, commodities = [] }: Props) {
               <NextLink
                 href={p('/akun/pesanan')}
                 onClick={handleMarkNotifRead}
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+                className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                  isTransparent
+                    ? 'text-white hover:bg-white/10 active:bg-white/20'
+                    : 'text-slate-700 hover:bg-slate-100 active:bg-slate-200'
+                }`}
                 aria-label={locale === 'en' ? 'Orders & Notifications' : 'Pemberitahuan & Pesanan'}
               >
                 <BellIcon size={20} aria-hidden="true" />
@@ -305,7 +313,11 @@ export function Header({ locale, user, commodities = [] }: Props) {
             {/* Desktop View (>= lg): Brand Logo */}
             <div className="hidden lg:flex items-center gap-3 shrink-0">
               <NextLink href={p('/beranda')} prefetch={true} className="inline-flex min-h-11 items-center" aria-label="FisheryTrade">
-                <img src="/logo-tulisan.png" alt="FisheryTrade" className="h-8 w-auto object-contain" />
+                <img
+                  src="/logo-tulisan.png"
+                  alt="FisheryTrade"
+                  className={`h-8 w-auto object-contain ${isTransparent ? 'brightness-0 invert' : ''}`}
+                />
               </NextLink>
             </div>
 
@@ -331,7 +343,11 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
               <NextLink
                 href={p('/draft')}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                  isTransparent
+                    ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
                 aria-label={locale === 'en' ? 'Purchase Draft' : 'Draft Penawaran'}
               >
                 <ShoppingCartIcon size={18} aria-hidden="true" />
@@ -363,7 +379,11 @@ export function Header({ locale, user, commodities = [] }: Props) {
                 <NextLink
                   href={p('/akun/pesanan')}
                   onClick={handleMarkNotifRead}
-                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                  className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                    isTransparent
+                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+                      : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
                   aria-label={locale === 'en' ? 'Orders & Notifications' : 'Pemberitahuan & Pesanan'}
                 >
                   <BellIcon size={18} aria-hidden="true" />
@@ -436,10 +456,14 @@ export function Header({ locale, user, commodities = [] }: Props) {
                   aria-expanded={open === 'akun'}
                   aria-controls="menu-akun"
                   onClick={() => setOpen(open === 'akun' ? null : 'akun')}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-2xs"
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                    isTransparent
+                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
                   aria-label={user.company || user.name || (locale === 'en' ? 'Account Menu' : 'Menu Akun')}
                 >
-                  <UserIcon size={18} className="text-slate-700" aria-hidden="true" />
+                  <UserIcon size={18} className={isTransparent ? 'text-white' : 'text-slate-700'} aria-hidden="true" />
                 </button>
                 {open === 'akun' && (
                   <div id="menu-akun" className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
@@ -476,7 +500,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
               <img
                 src="/logo-tulisan.png"
                 alt="FisheryTrade"
-                className="h-8 w-auto transition-opacity duration-200"
+                className={`h-8 w-auto transition-opacity duration-200 ${isTransparent ? 'brightness-0 invert' : ''}`}
               />
             </NextLink>
 
@@ -488,15 +512,6 @@ export function Header({ locale, user, commodities = [] }: Props) {
                 className={navLinkClass(isActive('/beranda'))}
               >
                 {locale === 'en' ? 'Storefront' : 'Etalase'}
-              </NextLink>
-
-              <NextLink
-                href={p('/produk')}
-                prefetch={true}
-                aria-current={isCatalogActive ? 'page' : undefined}
-                className={navLinkClass(isCatalogActive)}
-              >
-                {t('catalog')}
               </NextLink>
 
               {simpleLinks.map((l) => (
@@ -537,7 +552,11 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
               <NextLink
                 href={p('/draft')}
-                className="relative hidden lg:inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
+                className={`relative hidden lg:inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                  isTransparent
+                    ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
                 aria-label={locale === 'en' ? 'Purchase Draft' : 'Draft Penawaran'}
               >
                 <ShoppingCartIcon size={18} aria-hidden="true" />
@@ -550,7 +569,9 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
               <NextLink
                 href={p('/produk')}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 lg:hidden transition-colors"
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-md lg:hidden transition-colors ${
+                  isTransparent ? 'text-white hover:bg-white/10' : 'text-slate-700 hover:bg-slate-100'
+                }`}
                 aria-label={t('search')}
               >
                 <SearchIcon size={20} aria-hidden="true" />
@@ -559,7 +580,9 @@ export function Header({ locale, user, commodities = [] }: Props) {
               <div className="hidden items-center gap-2 lg:flex">
                 <NextLink
                   href={p('/masuk')}
-                  className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-slate-800 hover:text-slate-950 transition-colors"
+                  className={`inline-flex min-h-11 items-center px-3 text-sm font-medium transition-colors ${
+                    isTransparent ? 'text-white/90 hover:text-white' : 'text-slate-800 hover:text-slate-950'
+                  }`}
                 >
                   {tc('login')}
                 </NextLink>
@@ -573,7 +596,9 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
               <NextLink
                 href={p('/masuk')}
-                className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-slate-800 lg:hidden transition-colors"
+                className={`inline-flex min-h-11 items-center px-2 text-sm font-medium lg:hidden transition-colors ${
+                  isTransparent ? 'text-white/90 hover:text-white' : 'text-slate-800'
+                }`}
               >
                 {tc('login')}
               </NextLink>
@@ -582,7 +607,9 @@ export function Header({ locale, user, commodities = [] }: Props) {
                 <DialogTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-800 hover:bg-slate-100 lg:hidden transition-colors"
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-md lg:hidden transition-colors ${
+                      isTransparent ? 'text-white hover:bg-white/10' : 'text-slate-800 hover:bg-slate-100'
+                    }`}
                     aria-label={t('menu')}
                   >
                     <MenuIcon size={22} aria-hidden="true" />
@@ -603,13 +630,6 @@ export function Header({ locale, user, commodities = [] }: Props) {
                       className={`${menuItemClass} ${isActive('/beranda') ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
                     >
                       {locale === 'en' ? 'Storefront' : 'Etalase'}
-                    </NextLink>
-                    <NextLink
-                      href={p('/produk')}
-                      aria-current={isCatalogActive ? 'page' : undefined}
-                      className={`${menuItemClass} ${isCatalogActive ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
-                    >
-                      {t('catalog')}
                     </NextLink>
                     {simpleLinks.map((l) => (
                       <NextLink

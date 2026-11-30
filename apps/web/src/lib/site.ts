@@ -14,8 +14,9 @@ export const site = {
 };
 
 /** Tautan chat WhatsApp dengan pesan awal. */
-export function whatsappUrl(message: string): string {
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+export function whatsappUrl(message: string, phoneNumber?: string): string {
+  const num = (phoneNumber || site.whatsapp).replace(/\D/g, '') || site.whatsapp;
+  return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
 }
 
 /** Tampilkan nomor dalam format +62 822-4111-4959. */

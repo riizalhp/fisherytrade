@@ -28,7 +28,11 @@ import {
   StarIcon,
 } from '@fisherytrade/ui/icons';
 import { createProductOptionAction } from '../../settings/actions';
-import { createProductAction, CreateProductInput } from '../actions';
+import {
+  createProductAction,
+  CreateProductInput,
+  updateProductAction,
+} from '../actions';
 import { ImageCropModal } from './ImageCropModal';
 import { ExportPackagingInput } from '../ExportPackagingInput';
 
@@ -145,23 +149,48 @@ const PACKAGING_PRESETS = [
   'Interleaved 10kg master carton',
 ];
 
+export interface InitialProductForEdit {
+  id: string;
+  sku: string;
+  nameId: string;
+  nameEn: string;
+  species: string;
+  scientificName?: string | null;
+  form: string;
+  grade?: string | null;
+  packaging: string;
+  minOrderKg: number;
+  refPriceIdr: number;
+  refPriceUsd?: number | null;
+  images?: string[];
+  descriptionId?: string | null;
+  descriptionEn?: string | null;
+  isActive: boolean;
+}
+
 export function NewProductClient({
   formOptions,
   gradeOptions,
   initialInnerOptions = [],
   initialMasterOptions = [],
+  mode = 'create',
+  initialProduct,
 }: {
   formOptions: string[];
   gradeOptions: string[];
   initialInnerOptions?: string[];
   initialMasterOptions?: string[];
+  mode?: 'create' | 'edit';
+  initialProduct?: InitialProductForEdit;
 }) {
+  const isEdit = mode === 'edit' && Boolean(initialProduct);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [showPresetGallery, setShowPresetGallery] = useState(false);
+  const [isActive, setIsActive] = useState<boolean>(initialProduct?.isActive ?? true);
 
   // Crop Modal state
   const [cropModal, setCropModal] = useState<{
@@ -175,8 +204,20 @@ export function NewProductClient({
   });
 
   // Local state for options to enable dynamic quick-add without page reload
-  const [localFormOptions, setLocalFormOptions] = useState<string[]>(formOptions);
-  const [localGradeOptions, setLocalGradeOptions] = useState<string[]>(gradeOptions);
+  const [localFormOptions, setLocalFormOptions] = useState<string[]>(() => {
+    const list = [...formOptions];
+    if (initialProduct?.form && !list.includes(initialProduct.form)) {
+      list.unshift(initialProduct.form);
+    }
+    return list;
+  });
+  const [localGradeOptions, setLocalGradeOptions] = useState<string[]>(() => {
+    const list = [...gradeOptions];
+    if (initialProduct?.grade && !list.includes(initialProduct.grade)) {
+      list.unshift(initialProduct.grade);
+    }
+    return list;
+  });
 
   // Quick Add state for Bentuk Olahan
   const [showAddFormInline, setShowAddFormInline] = useState(false);
@@ -190,21 +231,41 @@ export function NewProductClient({
   const [isSavingGrade, setIsSavingGrade] = useState(false);
   const [gradeQuickError, setGradeQuickError] = useState<string | null>(null);
 
-  // Form State - SKU auto-filled with unique code
-  const [form, setForm] = useState<CreateProductInput>({
-    sku: generateUniqueSku('FISH', formOptions[0]),
-    nameId: '',
-    nameEn: '',
-    species: '',
-    scientificName: '',
-    form: formOptions[0] ?? '',
-    grade: gradeOptions[0] ?? '',
-    packaging: 'IQF 10kg master carton (10x1kg polybag)',
-    minOrderKg: 100,
-    refPriceIdr: 75000,
-    refPriceUsd: 4.8,
-    images: [],
-    descriptionId: '',
+  // Form State - SKU auto-filled with unique code on create, prefilled on edit
+  const [form, setForm] = useState<CreateProductInput>(() => {
+    if (isEdit && initialProduct) {
+      return {
+        sku: initialProduct.sku,
+        nameId: initialProduct.nameId,
+        nameEn: initialProduct.nameEn || '',
+        species: initialProduct.species,
+        scientificName: initialProduct.scientificName || '',
+        form: initialProduct.form || formOptions[0] || '',
+        grade: initialProduct.grade || '',
+        packaging: initialProduct.packaging || 'IQF 10kg master carton (10x1kg polybag)',
+        minOrderKg: initialProduct.minOrderKg ?? 100,
+        refPriceIdr: initialProduct.refPriceIdr ?? 75000,
+        refPriceUsd: initialProduct.refPriceUsd ?? undefined,
+        images: initialProduct.images ?? [],
+        descriptionId: initialProduct.descriptionId || '',
+        descriptionEn: initialProduct.descriptionEn || '',
+      };
+    }
+    return {
+      sku: generateUniqueSku('FISH', formOptions[0]),
+      nameId: '',
+      nameEn: '',
+      species: '',
+      scientificName: '',
+      form: formOptions[0] ?? '',
+      grade: gradeOptions[0] ?? '',
+      packaging: 'IQF 10kg master carton (10x1kg polybag)',
+      minOrderKg: 100,
+      refPriceIdr: 75000,
+      refPriceUsd: 4.8,
+      images: [],
+      descriptionId: '',
+    };
   });
 
   // Calculate completeness progress
@@ -396,6 +457,34 @@ export function NewProductClient({
     }
 
     startTransition(async () => {
+      if (isEdit && initialProduct) {
+        const res = await updateProductAction({
+          id: initialProduct.id,
+          sku: form.sku,
+          nameId: form.nameId,
+          nameEn: form.nameEn,
+          species: form.species,
+          scientificName: form.scientificName?.trim() || null,
+          form: form.form,
+          grade: form.grade?.trim() || null,
+          packaging: form.packaging,
+          minOrderKg: form.minOrderKg,
+          refPriceIdr: form.refPriceIdr,
+          refPriceUsd: form.refPriceUsd ?? null,
+          images: form.images,
+          descriptionId: form.descriptionId?.trim() || null,
+          descriptionEn: form.descriptionEn?.trim() || null,
+          isActive,
+        });
+        if (res.success) {
+          router.push('/products');
+          router.refresh();
+        } else {
+          setErrorMessage(res.error || 'Terjadi kesalahan saat memperbarui komoditas.');
+        }
+        return;
+      }
+
       const res = await createProductAction(form);
       if (res.success) {
         router.push('/products');
@@ -411,10 +500,12 @@ export function NewProductClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Tambah Komoditas Baru
+            {isEdit ? `Edit Komoditas (${initialProduct?.sku})` : 'Tambah Komoditas Baru'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Lengkapi detail produk, kemasan, dan harga acuan untuk katalog.
+            {isEdit
+              ? 'Perbarui detail produk, foto, kemasan, harga acuan, atau status tayang katalog.'
+              : 'Lengkapi detail produk, kemasan, dan harga acuan untuk katalog.'}
           </p>
         </div>
 
@@ -1048,6 +1139,30 @@ export function NewProductClient({
               </CardContent>
             </Card>
 
+            {isEdit && (
+              <Card className="border-slate-200 shadow-xs">
+                <CardContent className="p-4 sm:p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">Status Tayang Katalog</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      Komoditas nonaktif disembunyikan dari katalog publik dan pembuatan order baru.
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={isActive}
+                      onChange={(e) => setIsActive(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-[var(--ocean-600)] focus:ring-[var(--ocean-600)]"
+                    />
+                    <span className={isActive ? 'text-emerald-700' : 'text-slate-500'}>
+                      {isActive ? 'Aktif (Tayang)' : 'Nonaktif'}
+                    </span>
+                  </label>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Bottom Actions Bar */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
               <Link href="/products" className="w-full sm:w-auto">
@@ -1067,12 +1182,12 @@ export function NewProductClient({
                 {isPending ? (
                   <>
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Menyimpan ke Master Data...</span>
+                    <span>{isEdit ? 'Menyimpan Perubahan...' : 'Menyimpan ke Master Data...'}</span>
                   </>
                 ) : (
                   <>
                     <CheckIcon size={16} />
-                    <span>Daftarkan Komoditas Sekarang</span>
+                    <span>{isEdit ? 'Simpan Perubahan' : 'Daftarkan Komoditas Sekarang'}</span>
                   </>
                 )}
               </Button>

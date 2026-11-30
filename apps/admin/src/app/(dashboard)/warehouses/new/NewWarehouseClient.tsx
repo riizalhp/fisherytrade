@@ -12,26 +12,55 @@ import {
   ShieldCheckIcon,
   WarehouseIcon,
 } from '@fisherytrade/ui/icons';
-import { createWarehouseAction } from '../actions';
+import { createWarehouseAction, updateWarehouseAction } from '../actions';
 import { WarehouseFormFields, type WarehouseFormValues } from '../WarehouseFormFields';
 import { inferWarehouseRegion } from '../warehouse-helpers';
 
-interface NewWarehouseClientProps {
-  existingCodes?: string[];
+export interface InitialWarehouseForEdit {
+  id: string;
+  code: string;
+  name: string;
+  city: string;
+  province: string;
+  address: string | null;
+  isActive: boolean;
 }
 
-export function NewWarehouseClient({ existingCodes = [] }: NewWarehouseClientProps) {
+interface NewWarehouseClientProps {
+  existingCodes?: string[];
+  mode?: 'create' | 'edit';
+  initialWarehouse?: InitialWarehouseForEdit;
+}
+
+export function NewWarehouseClient({
+  existingCodes = [],
+  mode = 'create',
+  initialWarehouse,
+}: NewWarehouseClientProps) {
+  const isEdit = mode === 'edit' && Boolean(initialWarehouse);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [form, setForm] = useState<WarehouseFormValues>({
-    code: '',
-    name: '',
-    city: '',
-    province: '',
-    address: '',
-    isActive: true,
+  const [form, setForm] = useState<WarehouseFormValues>(() => {
+    if (isEdit && initialWarehouse) {
+      return {
+        code: initialWarehouse.code,
+        name: initialWarehouse.name,
+        city: initialWarehouse.city,
+        province: initialWarehouse.province,
+        address: initialWarehouse.address || '',
+        isActive: initialWarehouse.isActive,
+      };
+    }
+    return {
+      code: '',
+      name: '',
+      city: '',
+      province: '',
+      address: '',
+      isActive: true,
+    };
   });
 
   const inferredRegion = useMemo(
@@ -62,6 +91,25 @@ export function NewWarehouseClient({ existingCodes = [] }: NewWarehouseClientPro
     }
 
     startTransition(async () => {
+      if (isEdit && initialWarehouse) {
+        const res = await updateWarehouseAction({
+          id: initialWarehouse.id,
+          code: form.code,
+          name: form.name,
+          city: form.city,
+          province: form.province,
+          address: form.address,
+          isActive: form.isActive,
+        });
+        if (res.success) {
+          router.push('/warehouses');
+          router.refresh();
+        } else {
+          setErrorMessage(res.error || 'Terjadi kesalahan saat memperbarui data gudang.');
+        }
+        return;
+      }
+
       const res = await createWarehouseAction(form);
       if (res.success) {
         router.push('/warehouses');
@@ -83,17 +131,21 @@ export function NewWarehouseClient({ existingCodes = [] }: NewWarehouseClientPro
           <span>Data Gudang</span>
         </Link>
         <span className="text-slate-300">/</span>
-        <span className="text-slate-900 font-semibold">Tambah Gudang Baru</span>
+        <span className="text-slate-900 font-semibold">
+          {isEdit ? `Edit Gudang (${initialWarehouse?.code})` : 'Tambah Gudang Baru'}
+        </span>
       </nav>
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Tambah Gudang Baru
+            {isEdit ? `Edit Gudang (${initialWarehouse?.code})` : 'Tambah Gudang Baru'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Daftarkan titik gudang baru untuk pencatatan stok dan pengiriman.
+            {isEdit
+              ? 'Perbarui identitas fasilitas cold storage, alamat operasional, atau status aktif gudang.'
+              : 'Daftarkan titik gudang baru untuk pencatatan stok dan pengiriman.'}
           </p>
         </div>
 
@@ -181,7 +233,7 @@ export function NewWarehouseClient({ existingCodes = [] }: NewWarehouseClientPro
                 ) : (
                   <>
                     <CheckIcon size={16} />
-                    <span>Simpan &amp; Daftarkan Gudang</span>
+                    <span>{isEdit ? 'Simpan Perubahan' : 'Simpan & Daftarkan Gudang'}</span>
                   </>
                 )}
               </Button>

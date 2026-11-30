@@ -195,6 +195,41 @@ model Banner {
   @@map("banners")
 }
 
+model CompanyHeroSetting {
+  id                  String   @id @default("default")
+  titleId             String
+  titleEn             String
+  subtitleId          String   @db.Text
+  subtitleEn          String   @db.Text
+  showPrimaryBtn      Boolean  @default(true)
+  primaryBtnLabelId   String   @default("Lihat katalog")
+  primaryBtnLabelEn   String   @default("Browse the catalog")
+  primaryBtnUrl       String   @default("/produk")
+  showSecondaryBtn    Boolean  @default(true)
+  secondaryBtnLabelId String   @default("Daftar sebagai buyer")
+  secondaryBtnLabelEn String   @default("Register as a buyer")
+  secondaryBtnUrl     String   @default("/daftar")
+  slideIntervalSec    Int      @default(6)
+  maxActiveSlides     Int      @default(5)
+  whatsappNumber      String   @default("6282241114959")
+  draftJson           String?  @db.Text
+  updatedAt           DateTime @updatedAt
+
+  @@map("company_hero_settings")
+}
+
+model CompanyHeroSlide {
+  id        String   @id @default(cuid())
+  imageUrl  String
+  altText   String?
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("company_hero_slides")
+}
+
 // Pilihan master untuk form produk (bentuk olahan, grade, dll). Dikelola dari /settings.
 model ProductOption {
   id        String   @id @default(cuid())

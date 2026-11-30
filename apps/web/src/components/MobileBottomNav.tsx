@@ -70,6 +70,7 @@ export function MobileBottomNav({ locale }: MobileBottomNavProps) {
             <NextLink
               key={item.href}
               href={item.href}
+              prefetch={true}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 transition-all select-none ${
                 active

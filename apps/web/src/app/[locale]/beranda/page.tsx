@@ -39,12 +39,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const loc = asLocale(locale);
   const isEn = loc === 'en';
 
-  const t = await getTranslations({ locale: loc, namespace: 'Home' });
-  const tc = await getTranslations({ locale: loc, namespace: 'Common' });
-  const tn = await getTranslations({ locale: loc, namespace: 'Nav' });
-  const ts = await getTranslations({ locale: loc, namespace: 'Steps' });
-
-  const [productsRes, warehousesRes, banners] = await Promise.all([
+  const [t, tc, tn, ts, productsRes, warehousesRes, banners] = await Promise.all([
+    getTranslations({ locale: loc, namespace: 'Home' }),
+    getTranslations({ locale: loc, namespace: 'Common' }),
+    getTranslations({ locale: loc, namespace: 'Nav' }),
+    getTranslations({ locale: loc, namespace: 'Steps' }),
     getProducts(),
     getWarehouses(),
     getBanners({ onlyActive: true }),

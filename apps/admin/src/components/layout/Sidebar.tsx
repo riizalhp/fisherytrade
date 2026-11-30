@@ -65,6 +65,7 @@ const navItems: NavItem[] = [
   { name: 'Order & Invoice', href: '/orders', icon: FileTextIcon },
   { name: 'Buyer', href: '/buyers', icon: UserIcon },
   { name: 'Banner & Gambar Hero', href: '/banners', icon: ImageIcon },
+  { name: 'Hero Perusahaan', href: '/company-hero', icon: ImageIcon },
   { name: 'Log & Keamanan', href: '/logs', icon: AlertCircleIcon },
 ];
 

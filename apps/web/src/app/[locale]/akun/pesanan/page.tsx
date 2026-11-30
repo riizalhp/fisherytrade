@@ -11,15 +11,21 @@ export default async function OrdersPage({ params }: { params: Promise<{ locale:
   const { locale } = await params;
   const loc = asLocale(locale);
   await requireUser(loc, href(loc, '/akun/pesanan'));
-  const t = await getTranslations({ locale: loc, namespace: 'Account' });
-  const tc = await getTranslations({ locale: loc, namespace: 'Common' });
 
-  let orders: any[] | null = null;
-  try {
-    orders = await (await getAuthedApi()).order.list();
-  } catch (error) {
-    console.error('Gagal memuat pesanan:', error);
-  }
+  const loadOrders = async () => {
+    try {
+      return await (await getAuthedApi()).order.list();
+    } catch (error) {
+      console.error('Gagal memuat pesanan:', error);
+      return null;
+    }
+  };
+
+  const [t, tc, orders] = await Promise.all([
+    getTranslations({ locale: loc, namespace: 'Account' }),
+    getTranslations({ locale: loc, namespace: 'Common' }),
+    loadOrders(),
+  ]);
 
   return (
     <div>

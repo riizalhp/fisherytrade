@@ -8,7 +8,7 @@ export default async function ProductsPage() {
 
   try {
     const [fetchedProducts, fetchedOptions] = await Promise.all([
-      api.product.list({ isActive: true }),
+      api.product.listAll(),
       api.productOption.list(),
     ]);
     products = fetchedProducts;

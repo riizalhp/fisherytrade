@@ -23,9 +23,10 @@ import { href } from '../../../lib/site';
 
 interface DraftViewProps {
   locale: string;
+  whatsappNumber?: string;
 }
 
-export function DraftView({ locale }: DraftViewProps) {
+export function DraftView({ locale, whatsappNumber }: DraftViewProps) {
   const isEn = locale === 'en';
   const items = useDraftItems();
   const [mounted, setMounted] = useState(false);
@@ -89,7 +90,7 @@ export function DraftView({ locale }: DraftViewProps) {
       // ignore
     }
 
-    const waUrl = formatWhatsAppCheckoutUrl(items, info, locale);
+    const waUrl = formatWhatsAppCheckoutUrl(items, info, locale, whatsappNumber);
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { createHmac, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
@@ -12,6 +13,7 @@ export interface AdminSession {
   email: string;
   name: string;
   picture: string | null;
+  authMethod?: 'google' | 'credentials';
   exp: number;
 }
 
@@ -63,6 +65,23 @@ export function isAllowedAdminEmail(email?: string | null): boolean {
   const normalized = email.trim().toLowerCase();
   const allowed = getAllowedAdminEmails();
   return allowed.includes(normalized);
+}
+
+export function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  if (left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
+}
+
+/**
+ * Kredensial login biasa sementara sebelum dikembalikan ke Google OAuth.
+ */
+export function getTemporaryAdminCredentials() {
+  return {
+    username: process.env.ADMIN_TEMP_USERNAME?.trim() || 'admin',
+    password: process.env.ADMIN_TEMP_PASSWORD?.trim() || 'admin123',
+  };
 }
 
 export function safeNextPath(value: unknown, fallback = '/'): string {
@@ -180,12 +199,14 @@ export function createAdminSession(input: {
   email: string;
   name: string;
   picture?: string | null;
+  authMethod?: 'google' | 'credentials';
 }) {
   const payload: AdminSession = {
     userId: input.userId,
     email: input.email.trim().toLowerCase(),
     name: input.name,
     picture: input.picture ?? null,
+    authMethod: input.authMethod ?? 'google',
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
   };
   const { token } = signToken(payload);
@@ -195,15 +216,19 @@ export function createAdminSession(input: {
 export function verifyAdminSession(token?: string | null): AdminSession | null {
   const decoded = verifyToken<AdminSession>(token);
   if (!decoded?.userId || !decoded.email) return null;
+  // Login sementara via username/password tidak memakai allowlist email Google.
+  if (decoded.authMethod === 'credentials') {
+    return decoded;
+  }
   // Re-verifikasi terhadap allowlist agar jika email dicabut dari env, sesi lama langsung tidak berlaku.
   if (!isAllowedAdminEmail(decoded.email)) return null;
   return decoded;
 }
 
-export async function getAdminSession(): Promise<AdminSession | null> {
+export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   const cookieStore = await cookies();
   return verifyAdminSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
-}
+});
 
 export async function hasAdminSession(): Promise<boolean> {
   const session = await getAdminSession();

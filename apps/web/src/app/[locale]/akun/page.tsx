@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { asLocale, href } from '../../../lib/site';
 import { formatDateTime, formatIdr } from '../../../lib/format';
-import { getAuthedApi } from '../../../trpc/server';
+import { getAuthedApi, getCurrentAccount } from '../../../trpc/server';
 import { requireUser } from '../../../server/require-user';
 import { Notice } from '../../../components/PageShell';
 import {
@@ -22,29 +22,38 @@ export default async function AccountOverviewPage({ params }: { params: Promise<
   const { locale } = await params;
   const loc = asLocale(locale);
   const session = await requireUser(loc, href(loc, '/akun'));
-  const t = await getTranslations({ locale: loc, namespace: 'Account' });
-  const tc = await getTranslations({ locale: loc, namespace: 'Common' });
   const isEn = loc === 'en';
 
-  let data: { conversations: any[]; orders: any[]; me: any } | null = null;
-  try {
-    const caller = await getAuthedApi();
-    const [conversations, orders, me] = await Promise.all([
-      caller.conversation.list(),
-      caller.order.list(),
-      caller.account.me(),
-    ]);
-    data = { conversations, orders, me };
-  } catch (error) {
-    console.error('Gagal memuat ringkasan akun:', error);
-  }
+  const loadAccountData = async () => {
+    try {
+      const caller = await getAuthedApi();
+      const [conversations, orders, me] = await Promise.all([
+        caller.conversation.list(),
+        caller.order.list(),
+        getCurrentAccount(),
+      ]);
+      return { conversations, orders, me };
+    } catch (error) {
+      console.error('Gagal memuat ringkasan akun:', error);
+      return null;
+    }
+  };
+
+  const [t, tc, data] = await Promise.all([
+    getTranslations({ locale: loc, namespace: 'Account' }),
+    getTranslations({ locale: loc, namespace: 'Common' }),
+    loadAccountData(),
+  ]);
 
   if (!data) return <Notice tone="warning">{tc('loadError')}</Notice>;
 
   const company = data.me?.company ?? null;
   const companyName = company?.name ?? null;
   const activeOrders = data.orders.filter((o) => ACTIVE_ORDER.includes(o.status));
-  const unpaid = data.orders.filter((o) => o.invoice?.status === 'UNPAID');
+  const unpaid = data.orders.filter(
+    (o): o is (typeof data.orders)[number] & { invoice: NonNullable<(typeof data.orders)[number]['invoice']> } =>
+      o.invoice?.status === 'UNPAID'
+  );
   const openConversations = data.conversations.filter((c) => c.status === 'OPEN');
 
   const next: Array<{ label: string; href: string; type: 'invoice' | 'profile'; amount?: number }> = [

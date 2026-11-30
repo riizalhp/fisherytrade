@@ -185,6 +185,16 @@ export const Header: React.FC<HeaderProps> = ({
       );
     }
 
+    if (normalizedPath === '/company-hero' || normalizedPath.startsWith('/company-hero')) {
+      return (
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-slate-600 min-w-0 overflow-x-auto no-scrollbar py-1">
+          <span className="shrink-0 text-slate-600">Konten &amp; Etalase</span>
+          <span className="text-slate-300 shrink-0">/</span>
+          <span className="text-slate-900 font-semibold shrink-0">Hero Perusahaan</span>
+        </nav>
+      );
+    }
+
     return (
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-slate-500 min-w-0 overflow-x-auto no-scrollbar py-1">
         <span className="shrink-0 text-slate-600">Dashboard & Monitoring</span>

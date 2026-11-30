@@ -497,17 +497,18 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
                               </Button>
                             </Link>
 
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleOpenEdit(wh)}
-                              className="h-8 text-[11px] font-semibold border-slate-200 text-slate-700 hover:bg-slate-100 gap-1"
-                              title="Edit data gudang"
-                            >
-                              <EditIcon size={13} />
-                              <span>Edit</span>
-                            </Button>
+                            <Link href={`/warehouses/${wh.id}/edit`}>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="h-8 text-[11px] font-semibold border-slate-200 text-slate-700 hover:bg-slate-100 gap-1"
+                                title="Edit data gudang"
+                              >
+                                <EditIcon size={13} />
+                                <span>Edit</span>
+                              </Button>
+                            </Link>
 
                             <Button
                               type="button"

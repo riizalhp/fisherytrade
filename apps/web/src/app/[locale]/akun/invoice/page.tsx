@@ -11,25 +11,33 @@ export default async function InvoicesPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   const loc = asLocale(locale);
   await requireUser(loc, href(loc, '/akun/invoice'));
-  const t = await getTranslations({ locale: loc, namespace: 'Account' });
-  const tc = await getTranslations({ locale: loc, namespace: 'Common' });
 
   // Tidak ada endpoint daftar invoice untuk buyer; ringkasan invoice ikut di daftar order.
-  let rows: Array<{ id: string; invoiceNumber: string; status: string; totalAmount: number; orderNumber: string }> | null = null;
-  try {
-    const orders = await (await getAuthedApi()).order.list();
-    rows = orders
-      .filter((o) => o.invoice)
-      .map((o) => ({
-        id: o.invoice!.id,
-        invoiceNumber: o.invoice!.invoiceNumber,
-        status: o.invoice!.status,
-        totalAmount: o.invoice!.totalAmount,
-        orderNumber: o.orderNumber,
-      }));
-  } catch (error) {
-    console.error('Gagal memuat invoice:', error);
-  }
+  const loadInvoices = async (): Promise<
+    Array<{ id: string; invoiceNumber: string; status: string; totalAmount: number; orderNumber: string }> | null
+  > => {
+    try {
+      const orders = await (await getAuthedApi()).order.list();
+      return orders
+        .filter((o) => o.invoice)
+        .map((o) => ({
+          id: o.invoice!.id,
+          invoiceNumber: o.invoice!.invoiceNumber,
+          status: o.invoice!.status,
+          totalAmount: o.invoice!.totalAmount,
+          orderNumber: o.orderNumber,
+        }));
+    } catch (error) {
+      console.error('Gagal memuat invoice:', error);
+      return null;
+    }
+  };
+
+  const [t, tc, rows] = await Promise.all([
+    getTranslations({ locale: loc, namespace: 'Account' }),
+    getTranslations({ locale: loc, namespace: 'Common' }),
+    loadInvoices(),
+  ]);
 
   return (
     <div>
