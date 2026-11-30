@@ -94,54 +94,6 @@ function generateUniqueSku(nameOrSpecies?: string, formType?: string): string {
   return `SKU-${prefix}-${formCode}-${timeToken}${randToken}`;
 }
 
-const PRESET_SAMPLE_PHOTOS = [
-  {
-    name: 'Yellowfin Tuna Loin Beku',
-    species: 'Thunnus albacares',
-    url: '/images/products/08-yellowfin-tuna-loin-beku.webp',
-  },
-  {
-    name: 'Cakalang Utuh Beku',
-    species: 'Katsuwonus pelamis',
-    url: '/images/products/02-cakalang-utuh-beku.webp',
-  },
-  {
-    name: 'Udang Vaname Beku Fresh',
-    species: 'Litopenaeus vannamei',
-    url: '/images/products/06-udang-vaname-beku-fresh.webp',
-  },
-  {
-    name: 'Udang Vaname PDTO Kupas',
-    species: 'Litopenaeus vannamei',
-    url: '/images/products/07-udang-vaname-pdto-kupas-bersih.webp',
-  },
-  {
-    name: 'Cumi Tube Kupas Bersih',
-    species: 'Loligo / Uroteuthis',
-    url: '/images/products/03-cumi-tube-kupas-bersih.webp',
-  },
-  {
-    name: 'Kakap Merah Utuh Beku',
-    species: 'Lutjanus campechanus',
-    url: '/images/products/05-kakap-merah-utuh-beku.webp',
-  },
-  {
-    name: 'Atlantic Salmon Portion Beku',
-    species: 'Salmo salar',
-    url: '/images/products/01-atlantic-salmon-portion-beku.webp',
-  },
-  {
-    name: 'Dori / Pangasius Fillet Beku',
-    species: 'Pangasius hypophthalmus',
-    url: '/images/products/04-dori-pangasius-fillet-beku.webp',
-  },
-  {
-    name: 'Gurita Beku Ball Shape',
-    species: 'Octopus vulgaris',
-    url: '/images/products/09-gurita-beku-ball-shape.webp',
-  },
-];
-
 const PACKAGING_PRESETS = [
   'IQF 10kg master carton (10x1kg polybag)',
   'Block Frozen 2x10kg carton',
@@ -189,7 +141,6 @@ export function NewProductClient({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [showPresetGallery, setShowPresetGallery] = useState(false);
   const [isActive, setIsActive] = useState<boolean>(initialProduct?.isActive ?? true);
 
   // Crop Modal state
@@ -422,17 +373,6 @@ export function NewProductClient({
       return {
         ...prev,
         images: current,
-      };
-    });
-  };
-
-  const handleSelectPreset = (url: string) => {
-    setForm((prev) => {
-      const current = prev.images || [];
-      if (current.includes(url)) return prev;
-      return {
-        ...prev,
-        images: [...current, url],
       };
     });
   };
@@ -992,72 +932,6 @@ export function NewProductClient({
                     </div>
                   </div>
                 )}
-
-                {/* Preset Library Quick Selector */}
-                <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <PackageIcon size={16} className="text-[var(--ocean-600)]" />
-                      <span className="text-xs font-bold text-slate-800">
-                        Galeri Preset Master Komoditas
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowPresetGallery(!showPresetGallery)}
-                      className="text-xs h-7 px-2 text-[var(--ocean-600)] hover:text-[var(--ocean-700)]"
-                    >
-                      {showPresetGallery ? 'Tutup Koleksi' : 'Pilih dari Koleksi Standar'}
-                    </Button>
-                  </div>
-
-                  {showPresetGallery && (
-                    <div className="pt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-slate-200">
-                      {PRESET_SAMPLE_PHOTOS.map((preset) => {
-                        const isAlreadyChosen = form.images?.includes(preset.url);
-                        return (
-                          <button
-                            key={preset.url}
-                            type="button"
-                            onClick={() => handleSelectPreset(preset.url)}
-                            disabled={isAlreadyChosen}
-                            className={`flex items-center gap-2 p-1.5 rounded-lg border text-left transition-all ${
-                              isAlreadyChosen
-                                ? 'bg-emerald-50 border-emerald-300 opacity-60 cursor-default'
-                                : 'bg-white border-slate-200 hover:border-[var(--ocean-500)] hover:shadow-xs'
-                            }`}
-                          >
-                            <div className="w-10 h-10 rounded overflow-hidden shrink-0 bg-slate-100">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={preset.url}
-                                alt={preset.name}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="block text-[11px] font-bold text-slate-800 truncate">
-                                {preset.name}
-                              </span>
-                              <span className="block text-[10px] text-slate-500 italic truncate">
-                                {isAlreadyChosen ? (
-                                  <span className="inline-flex items-center gap-1 not-italic font-medium text-emerald-700">
-                                    <CheckIcon size={10} />
-                                    <span>Terpilih</span>
-                                  </span>
-                                ) : (
-                                  preset.species
-                                )}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
               </CardContent>
             </Card>
 

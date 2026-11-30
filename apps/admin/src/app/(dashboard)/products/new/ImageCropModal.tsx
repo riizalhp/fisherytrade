@@ -10,6 +10,8 @@ interface ImageCropModalProps {
   imageUrl: string;
   onClose: () => void;
   onApplyCrop: (newCroppedUrl: string) => void;
+  uploadEndpoint?: string;
+  title?: string;
 }
 
 interface CropBox {
@@ -33,6 +35,8 @@ export function ImageCropModal({
   imageUrl,
   onClose,
   onApplyCrop,
+  uploadEndpoint = '/api/upload-product',
+  title = 'Sesuaikan Potongan Foto Produk',
 }: ImageCropModalProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -331,7 +335,7 @@ export function ImageCropModal({
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/upload-product', {
+      const res = await fetch(uploadEndpoint, {
         method: 'POST',
         body: formData,
       });
@@ -375,7 +379,7 @@ export function ImageCropModal({
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--ocean-600)]" />
             <h3 className="text-sm font-bold text-slate-900">
-              Sesuaikan Potongan Foto Produk
+              {title}
             </h3>
             <Badge variant="outline" className="text-[10px] bg-white border-slate-200 text-slate-600 font-semibold ml-1">
               Rasio Layout 4:3

@@ -5,7 +5,7 @@ import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Link as LocaleLink, usePathname } from '../i18n/routing';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@fisherytrade/ui';
-import { ChevronDownIcon, LogOutIcon, MenuIcon, SearchIcon, UserIcon, BellIcon, ShoppingCartIcon, CloseIcon } from '@fisherytrade/ui/icons';
+import { ChevronDownIcon, LogOutIcon, MenuIcon, SearchIcon, UserIcon, BellIcon, ShoppingCartIcon } from '@fisherytrade/ui/icons';
 import { useDraftCount } from '../lib/draft-store';
 import { signOutAction } from '../server/auth-actions';
  
@@ -28,7 +28,7 @@ interface Props {
 
 function IndonesiaFlag({ className = 'w-4 h-4' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={`rounded-full overflow-hidden shrink-0 shadow-2xs border border-slate-200/80 ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`rounded-full overflow-hidden shrink-0 shadow-sm border border-slate-200/80 ${className}`} aria-hidden="true">
       <rect width="24" height="12" fill="#E11D48" />
       <rect y="12" width="24" height="12" fill="#FFFFFF" />
     </svg>
@@ -37,7 +37,7 @@ function IndonesiaFlag({ className = 'w-4 h-4' }: { className?: string }) {
 
 function UKFlag({ className = 'w-4 h-4' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={`rounded-full overflow-hidden shrink-0 shadow-2xs border border-slate-200/80 ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`rounded-full overflow-hidden shrink-0 shadow-sm border border-slate-200/80 ${className}`} aria-hidden="true">
       <rect width="24" height="24" fill="#012169" />
       <path d="M0 0l24 24M24 0L0 24" stroke="#FFFFFF" strokeWidth="3.5" />
       <path d="M0 0l24 24M24 0L0 24" stroke="#C8102E" strokeWidth="1.8" />
@@ -82,36 +82,6 @@ export function Header({ locale, user, commodities = [] }: Props) {
   const { open, setOpen, rootRef } = useDropdown();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [notifRead, setNotifRead] = useState(false);
-  const [showNotifPopup, setShowNotifPopup] = useState(false);
-
-  // Ambil status notifikasi dari sessionStorage agar konsisten selama sesi
-  useEffect(() => {
-    try {
-      const isRead = sessionStorage.getItem('ft_notif_read') === 'true';
-      if (isRead) {
-        setNotifRead(true);
-        setShowNotifPopup(false);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const handleMarkNotifRead = () => {
-    setNotifRead(true);
-    setShowNotifPopup(false);
-    try {
-      sessionStorage.setItem('ft_notif_read', 'true');
-    } catch {
-      // ignore
-    }
-  };
-
-  const handleDismissPopup = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setShowNotifPopup(false);
-  };
 
   // Deteksi posisi scroll: transparan di puncak (hero) dan solid frosted saat di-scroll
   useEffect(() => {
@@ -136,14 +106,29 @@ export function Header({ locale, user, commodities = [] }: Props) {
   const isCompanyHero = pathname === '/perusahaan';
   const isTransparent = isCompanyHero && !isScrolled;
 
-  const resourceLinks: MenuLink[] = [
-    { href: p('/alat/kalkulator-kontainer'), label: t('calculator'), desc: t('calculatorDesc') },
-    { href: p('/faq'), label: t('faq'), desc: t('faqDesc') },
+  const companyLinks: MenuLink[] = [
+    {
+      href: p('/perusahaan'),
+      label: t('about'),
+      desc: t('aboutDesc'),
+    },
+    {
+      href: p('/perusahaan#vision-mission'),
+      label: t('visionMission'),
+      desc: t('visionMissionDesc'),
+    },
+    {
+      href: p('/mutu'),
+      label: t('quality'),
+      desc: t('qualityDesc'),
+    },
+    {
+      href: p('/perusahaan#our-commitment'),
+      label: t('ourCommitment'),
+      desc: t('ourCommitmentDesc'),
+    },
   ];
-  const simpleLinks = [
-    { path: '/cara-membeli', label: t('howToBuy') },
-    { path: '/mutu', label: t('quality') },
-  ];
+
   const accountLinks: MenuLink[] = [
     { href: p('/akun'), label: t('overview') },
     { href: p('/akun/pesanan'), label: t('orders') },
@@ -163,7 +148,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
     }`;
 
   // Fungsi render biasa, bukan komponen, agar tombol tidak di-remount (fokus tetap) saat state berubah.
-  const dropdown = (id: string, label: string, active: boolean, children: React.ReactNode) => (
+  const dropdown = (id: string, label: string, active: boolean, children: React.ReactNode, menuWidth = 'w-72') => (
     <div className="relative">
       <button
         type="button"
@@ -177,7 +162,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
         <ChevronDownIcon
           size={16}
           aria-hidden="true"
-          className={`transition-transform ${open === id ? 'rotate-180' : ''} ${
+          className={`transition-transform duration-200 ${open === id ? 'rotate-180' : ''} ${
             isTransparent ? 'text-slate-300' : 'text-slate-400'
           }`}
         />
@@ -185,7 +170,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
       {open === id && (
         <div
           id={`menu-${id}`}
-          className="absolute left-0 top-full z-50 mt-1 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl text-slate-800"
+          className={`absolute left-0 top-full z-50 mt-1 ${menuWidth} rounded-xl border border-slate-200 bg-white p-2 shadow-xl text-slate-800 animate-in fade-in zoom-in-95 duration-100`}
         >
           {children}
         </div>
@@ -206,7 +191,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
           aria-expanded={isLangOpen}
           aria-controls="menu-bahasa"
           onClick={() => setOpen(isLangOpen ? null : 'bahasa')}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors shadow-2xs ${
+          className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors shadow-sm ${
             transparentLang
               ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -290,23 +275,17 @@ export function Header({ locale, user, commodities = [] }: Props) {
                 />
               </NextLink>
 
-              {/* Kanan: Lonceng Notifikasi */}
+              {/* Kanan: Tombol Pesanan */}
               <NextLink
                 href={p('/akun/pesanan')}
-                onClick={handleMarkNotifRead}
                 className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                   isTransparent
                     ? 'text-white hover:bg-white/10 active:bg-white/20'
                     : 'text-slate-700 hover:bg-slate-100 active:bg-slate-200'
                 }`}
-                aria-label={locale === 'en' ? 'Orders & Notifications' : 'Pemberitahuan & Pesanan'}
+                aria-label={t('orders')}
               >
                 <BellIcon size={20} aria-hidden="true" />
-                {!notifRead && (
-                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
-                    1
-                  </span>
-                )}
               </NextLink>
             </div>
 
@@ -343,7 +322,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
               <NextLink
                 href={p('/draft')}
-                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-sm ${
                   isTransparent
                     ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
                     : 'border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -358,95 +337,18 @@ export function Header({ locale, user, commodities = [] }: Props) {
                 )}
               </NextLink>
 
-              {/* Notifikasi Lonceng & Floating Preview */}
-              <div
-                className="relative"
-                onMouseEnter={() => {
-                  if (!notifRead) setShowNotifPopup(true);
-                }}
-                onMouseLeave={() => {
-                  setShowNotifPopup(false);
-                }}
-                onFocus={() => {
-                  if (!notifRead) setShowNotifPopup(true);
-                }}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                    setShowNotifPopup(false);
-                  }
-                }}
+              {/* Tombol Pesanan */}
+              <NextLink
+                href={p('/akun/pesanan')}
+                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-sm ${
+                  isTransparent
+                    ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
+                aria-label={t('orders')}
               >
-                <NextLink
-                  href={p('/akun/pesanan')}
-                  onClick={handleMarkNotifRead}
-                  className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
-                    isTransparent
-                      ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
-                      : 'border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                  aria-label={locale === 'en' ? 'Orders & Notifications' : 'Pemberitahuan & Pesanan'}
-                >
-                  <BellIcon size={18} aria-hidden="true" />
-                  {!notifRead && (
-                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white animate-in zoom-in-75">
-                      1
-                    </span>
-                  )}
-                </NextLink>
-
-                {/* Floating Notification Popover (Hanya muncul saat kursor berada di icon bel atau popover) */}
-                {!notifRead && showNotifPopup && !open && (
-                  <div
-                    className="absolute right-0 top-full z-30 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200 before:absolute before:-top-3 before:left-0 before:right-0 before:h-3 before:content-['']"
-                    role="status"
-                  >
-                    {/* Panah ke lonceng */}
-                    <div className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-slate-200 bg-white" />
-
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                        <div className="flex items-center gap-1.5">
-                          <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-                          <span className="text-xs font-bold text-slate-900">
-                            {locale === 'en' ? 'Order Update' : 'Update Pesanan'}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleDismissPopup}
-                          className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
-                          aria-label={locale === 'en' ? 'Dismiss' : 'Tutup notifikasi'}
-                        >
-                          <CloseIcon size={14} aria-hidden="true" />
-                        </button>
-                      </div>
-
-                      <NextLink
-                        href={p('/akun/pesanan')}
-                        onClick={handleMarkNotifRead}
-                        className="mt-2 block rounded-lg bg-slate-50 p-2.5 hover:bg-ocean-50/70 border border-slate-100 transition-colors group"
-                      >
-                        <p className="text-xs font-semibold text-slate-800 group-hover:text-ocean-700">
-                          {locale === 'en' ? 'Order #FT-2026-001 updated' : 'Pesanan #FT-2026-001 diproses'}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-2">
-                          {locale === 'en'
-                            ? 'Your order is being prepared at Cold Storage Muara Baru.'
-                            : 'Pesanan Anda sedang disiapkan di Cold Storage Muara Baru.'}
-                        </p>
-                        <div className="mt-2 flex items-center justify-between">
-                          <span className="text-[10px] text-slate-400">
-                            {locale === 'en' ? 'Just now' : 'Baru saja'}
-                          </span>
-                          <span className="text-[11px] font-semibold text-ocean-600 group-hover:text-ocean-700">
-                            {locale === 'en' ? 'View details →' : 'Lihat pesanan →'}
-                          </span>
-                        </div>
-                      </NextLink>
-                    </div>
-                  </div>
-                )}
-              </div>
+                <BellIcon size={18} aria-hidden="true" />
+              </NextLink>
 
               {/* Profile Icon Button Only */}
               <div className="relative">
@@ -456,7 +358,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
                   aria-expanded={open === 'akun'}
                   aria-controls="menu-akun"
                   onClick={() => setOpen(open === 'akun' ? null : 'akun')}
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors shadow-sm ${
                     isTransparent
                       ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900'
@@ -505,45 +407,63 @@ export function Header({ locale, user, commodities = [] }: Props) {
             </NextLink>
 
             <nav aria-label={t('mainLabel')} className="hidden flex-1 items-center gap-1 lg:flex">
-              <NextLink
-                href={p('/beranda')}
-                prefetch={true}
-                aria-current={isActive('/beranda') ? 'page' : undefined}
-                className={navLinkClass(isActive('/beranda'))}
-              >
-                {locale === 'en' ? 'Storefront' : 'Etalase'}
-              </NextLink>
-
-              {simpleLinks.map((l) => (
-                <NextLink
-                  key={l.path}
-                  href={p(l.path)}
-                  prefetch={true}
-                  aria-current={isActive(l.path) ? 'page' : undefined}
-                  className={navLinkClass(isActive(l.path))}
-                >
-                  {l.label}
-                </NextLink>
-              ))}
-
-              {dropdown('panduan', t('resources'), isActive('/alat') || isActive('/faq'), (
-                <>
-                  {resourceLinks.map((l) => (
-                    <NextLink key={l.href} href={l.href} className={menuItemClass}>
-                      <span className="block font-medium">{l.label}</span>
-                      {l.desc && <span className="block text-xs text-slate-500">{l.desc}</span>}
+              {/* 1. Company Dropdown */}
+              {dropdown(
+                'company',
+                t('company'),
+                isActive('/perusahaan') || isActive('/tentang') || isActive('/mutu'),
+                <div className="space-y-1">
+                  {companyLinks.map((item) => (
+                    <NextLink
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(null)}
+                      className="group block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-ocean-50 focus-visible:bg-ocean-50"
+                    >
+                      <span className="block text-sm font-semibold text-slate-900 group-hover:text-ocean-700 transition-colors">
+                        {item.label}
+                      </span>
+                      {item.desc && (
+                        <span className="mt-0.5 block text-xs text-slate-500 group-hover:text-slate-600 transition-colors">
+                          {item.desc}
+                        </span>
+                      )}
                     </NextLink>
                   ))}
-                </>
-              ))}
+                </div>,
+                'w-80'
+              )}
 
+              {/* 2. Products */}
               <NextLink
-                href={p('/tentang')}
-                prefetch={true}
-                aria-current={isActive('/tentang') ? 'page' : undefined}
-                className={navLinkClass(isActive('/tentang'))}
+                href={p('/produk')}
+                className={navLinkClass(isActive('/produk') || isActive('/beranda'))}
               >
-                {t('about')}
+                {t('catalog')}
+              </NextLink>
+
+              {/* 3. Operations */}
+              <NextLink
+                href={p('/perusahaan#our-journey')}
+                className={navLinkClass(isActive('/gudang'))}
+              >
+                {t('operations')}
+              </NextLink>
+
+              {/* 4. How to Buy */}
+              <NextLink
+                href={p('/cara-membeli')}
+                className={navLinkClass(isActive('/cara-membeli'))}
+              >
+                {t('howToBuy')}
+              </NextLink>
+
+              {/* 5. Contact */}
+              <NextLink
+                href={p('/kontak')}
+                className={navLinkClass(isActive('/kontak'))}
+              >
+                {t('contact')}
               </NextLink>
             </nav>
 
@@ -552,7 +472,7 @@ export function Header({ locale, user, commodities = [] }: Props) {
 
               <NextLink
                 href={p('/draft')}
-                className={`relative hidden lg:inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors shadow-2xs ${
+                className={`relative hidden lg:inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors shadow-sm ${
                   isTransparent
                     ? 'border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm'
                     : 'border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -624,33 +544,59 @@ export function Header({ locale, user, commodities = [] }: Props) {
                     <DialogTitle className="text-base">{t('mainLabel')}</DialogTitle>
                   </div>
                   <nav aria-label={t('mainLabel')} className="flex-1 px-2 py-3">
+                    {/* 1. Company Group */}
+                    <div className="pb-2 mb-2 border-b border-slate-100">
+                      <p className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-ocean-700">
+                        {t('company')}
+                      </p>
+                      <div className="space-y-0.5">
+                        {companyLinks.map((item) => (
+                          <NextLink
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setSheetOpen(false)}
+                            className="block rounded-lg px-3 py-2 transition-colors hover:bg-ocean-50 text-slate-800"
+                          >
+                            <span className="block text-sm font-semibold text-slate-900">{item.label}</span>
+                            {item.desc && <span className="block text-xs text-slate-500">{item.desc}</span>}
+                          </NextLink>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 2. Products */}
                     <NextLink
-                      href={p('/beranda')}
-                      aria-current={isActive('/beranda') ? 'page' : undefined}
-                      className={`${menuItemClass} ${isActive('/beranda') ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
+                      href={p('/produk')}
+                      onClick={() => setSheetOpen(false)}
+                      className={`${menuItemClass} font-semibold ${isActive('/produk') || isActive('/beranda') ? 'text-ocean-700 bg-ocean-50' : ''}`}
                     >
-                      {locale === 'en' ? 'Storefront' : 'Etalase'}
+                      {t('catalog')}
                     </NextLink>
-                    {simpleLinks.map((l) => (
-                      <NextLink
-                        key={l.path}
-                        href={p(l.path)}
-                        aria-current={isActive(l.path) ? 'page' : undefined}
-                        className={`${menuItemClass} ${isActive(l.path) ? 'font-semibold text-ocean-700 bg-ocean-50' : ''}`}
-                      >
-                        {l.label}
-                      </NextLink>
-                    ))}
-                    <p className="px-3 pb-1 pt-4 text-xs font-medium text-slate-500">{t('resources')}</p>
-                    {resourceLinks.map((l) => (
-                      <NextLink key={l.href} href={l.href} className={menuItemClass}>
-                        {l.label}
-                      </NextLink>
-                    ))}
-                    <NextLink href={p('/tentang')} className={menuItemClass}>
-                      {t('about')}
+
+                    {/* 3. Operations */}
+                    <NextLink
+                      href={p('/perusahaan#our-journey')}
+                      onClick={() => setSheetOpen(false)}
+                      className={`${menuItemClass} font-semibold`}
+                    >
+                      {t('operations')}
                     </NextLink>
-                    <NextLink href={p('/kontak')} className={menuItemClass}>
+
+                    {/* 4. How to Buy */}
+                    <NextLink
+                      href={p('/cara-membeli')}
+                      onClick={() => setSheetOpen(false)}
+                      className={`${menuItemClass} font-semibold ${isActive('/cara-membeli') ? 'text-ocean-700 bg-ocean-50' : ''}`}
+                    >
+                      {t('howToBuy')}
+                    </NextLink>
+
+                    {/* 5. Contact */}
+                    <NextLink
+                      href={p('/kontak')}
+                      onClick={() => setSheetOpen(false)}
+                      className={`${menuItemClass} font-semibold ${isActive('/kontak') ? 'text-ocean-700 bg-ocean-50' : ''}`}
+                    >
                       {t('contact')}
                     </NextLink>
                   </nav>

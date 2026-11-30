@@ -146,6 +146,23 @@ export const ChevronDownIcon: React.FC<IconProps> = ({ className = '', size = 20
   </svg>
 );
 
+export const ChevronUpIcon: React.FC<IconProps> = ({ className = '', size = 20, ...props }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    {...props}
+  >
+    <path d="m18 15-6-6-6 6" />
+  </svg>
+);
+
 export const ChevronLeftIcon: React.FC<IconProps> = ({ className = '', size = 20, ...props }) => (
   <svg
     width={size}
@@ -608,6 +625,24 @@ export const StarIcon: React.FC<IconProps> = ({ className = '', size = 20, ...pr
     {...props}
   >
     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
+);
+
+export const CropIcon: React.FC<IconProps> = ({ className = '', size = 20, ...props }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    {...props}
+  >
+    <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+    <path d="M18 22V8a2 2 0 0 0-2-2H2" />
   </svg>
 );
 

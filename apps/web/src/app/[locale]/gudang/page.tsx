@@ -38,28 +38,36 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
   const warehouses = warehousesRes.data;
   const totalStockKg = products.reduce((acc, p) => acc + p.totalStockKg, 0);
 
+  const warehouseCountLabel = warehousesRes.ok && warehouses.length > 0 ? String(warehouses.length) : '—';
+
   const stats = [
     {
       label: t('statsFacilities'),
-      value: t('statsFacilitiesVal'),
-      sub: isEn ? 'Licensed cold storage' : 'Cold storage terverifikasi KKP',
+      value: warehousesRes.ok && warehouses.length > 0
+        ? (isEn ? `${warehouses.length} Facilities` : `${warehouses.length} Fasilitas`)
+        : '—',
+      sub: isEn ? 'Active cold storage locations' : 'Titik cold storage aktif',
       icon: WarehouseIcon,
     },
     {
       label: t('statsTemp'),
       value: t('statsTempVal'),
-      sub: isEn ? 'Controlled cold chain' : 'Rantai dingin terintegrasi',
+      sub: isEn ? 'Controlled cold chain' : 'Rantai dingin terpantau',
       icon: ClockIcon,
     },
     {
       label: t('statsStock'),
-      value: formatKg(totalStockKg, loc),
-      sub: isEn ? 'Available across all hubs' : 'Tersedia di 4 titik simpan',
+      value: productsRes.ok ? formatKg(totalStockKg, loc) : '—',
+      sub: warehousesRes.ok && warehouses.length > 0
+        ? (isEn ? `Across ${warehouses.length} storage points` : `Tersebar di ${warehouses.length} titik simpan`)
+        : (isEn ? 'From warehouse stock system' : 'Dari sistem stok gudang'),
       icon: PackageIcon,
     },
     {
       label: t('statsPorts'),
-      value: t('statsPortsVal'),
+      value: warehouseCountLabel === '—'
+        ? '—'
+        : (isEn ? `${warehouseCountLabel} Port Corridors` : `${warehouseCountLabel} Koridor Pelabuhan`),
       sub: isEn ? 'Direct maritime & air routes' : 'Akses laut & kargo udara',
       icon: ShieldCheckIcon,
     },
@@ -107,8 +115,8 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
       commodities: isEn ? 'Vannamei Shrimp, Loligo Squid, White Meat Fish' : 'Udang Vaname, Cumi Loligo, Ikan Dasar',
       routes: isEn ? 'Direct export via Tanjung Perak Port Surabaya' : 'Pengapalan via Pelabuhan Tanjung Perak Surabaya',
       desc: isEn
-        ? 'Positioned in East Java’s coastal aquaculture belt with direct access to Surabaya’s port. Features modern blast freezing and certified HACCP packing lines.'
-        : 'Berada di sentra budidaya tambak pesisir utara Jawa Timur dan dekat Pelabuhan Tanjung Perak Surabaya. Mengoperasikan fasilitas packing bersertifikasi HACCP.',
+        ? 'Positioned in East Java’s coastal aquaculture belt with direct access to Surabaya’s port. Features blast freezing and export packing lines.'
+        : 'Berada di sentra budidaya tambak pesisir utara Jawa Timur dan dekat Pelabuhan Tanjung Perak Surabaya. Mengoperasikan fasilitas blast freezing dan pengemasan ekspor.',
     },
   ];
 
@@ -126,16 +134,16 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
         : 'Setiap kontainer reefer 20ft dan 40ft didinginkan terlebih dahulu hingga suhu target sebelum proses pemuatan (stuffing) dimulai.',
     },
     {
-      title: isEn ? 'Official Processing Feasibility (SKP) & HACCP' : 'Sertifikasi SKP & HACCP Resmi KKP',
+      title: isEn ? 'Documented Grading & Hygienic Handling' : 'Grading & Penanganan Higienis Terdokumentasi',
       desc: isEn
-        ? 'Every facility operates with certified Good Handling Practices (SKP) and international HACCP standards approved by Indonesian authorities.'
-        : 'Seluruh fasilitas beroperasi dengan Sertifikat Kelayakan Pengolahan (SKP) dan sistem HACCP yang diakui resmi oleh KKP RI.',
+        ? 'Every batch is sorted by grade, glazed, and packed into labeled master cartons. Facility and product certificates are provided upon request.'
+        : 'Setiap batch disortir berdasarkan grade, diberi glazing, dan dikemas dalam master carton berlabel. Dokumen sertifikat fasilitas tersedia berdasarkan permintaan.',
     },
     {
-      title: isEn ? 'Health Certificate & Quarantine Clearance' : 'Karantina & Health Certificate Resmi',
+      title: isEn ? 'Export Documentation & Quarantine Prep' : 'Persiapan Dokumen Ekspor & Karantina',
       desc: isEn
-        ? 'Each export consignment undergoes strict veterinary inspection by Indonesian Quarantine (BKIPM) before seals are secured.'
-        : 'Setiap partai barang melalui uji mutu laboratorium dan inspeksi karantina ikan (BKIPM) sebelum segel kontainer dipasang.',
+        ? 'Required shipment documents—including Health Certificate, Certificate of Origin, and Packing List—are prepared per destination country rules.'
+        : 'Dokumen pengiriman termasuk Health Certificate, Certificate of Origin, dan Packing List disiapkan sesuai ketentuan negara tujuan.',
     },
   ];
 
@@ -203,7 +211,7 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
           <div className="flex items-center justify-between">
             <div>
               <h2 id="daftar-gudang" className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                {isEn ? 'Certified Cold Storage Facilities' : 'Fasilitas Cold Storage Berizin'}
+                {isEn ? 'Active Cold Storage Facilities' : 'Fasilitas Cold Storage Aktif'}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 {isEn

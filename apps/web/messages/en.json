@@ -8,8 +8,8 @@
     "warehousesDescription": "FisheryTrade cold storage locations and the products stored in each warehouse.",
     "howToBuyTitle": "How to buy from FisheryTrade",
     "howToBuyDescription": "The buying flow from checking stock and negotiating in chat to price lock, invoice, manual payment, and shipping.",
-    "qualityTitle": "Quality, certificates, and export documents",
-    "qualityDescription": "FisheryTrade certificates and an explanation of the documents that usually accompany frozen seafood shipments.",
+    "qualityTitle": "Quality & Certifications",
+    "qualityDescription": "Learn about FisheryTrade's approach to seafood quality, cold chain management, business verification, and export documentation requirements.",
     "aboutTitle": "About FisheryTrade",
     "aboutDescription": "FisheryTrade is the single seller of frozen Indonesian seafood for business buyers.",
     "contactTitle": "Contact FisheryTrade",
@@ -80,7 +80,14 @@
     "calculatorDesc": "Estimate 20ft and 40ft reefer loads",
     "faq": "FAQ",
     "faqDesc": "MOQ, reference prices, payment, and accounts",
-    "about": "About",
+    "about": "About Us",
+    "aboutDesc": "Company profile and identity",
+    "visionMission": "Vision & Mission",
+    "visionMissionDesc": "Company vision and strategic mission",
+    "qualityDesc": "Certifications and export legality",
+    "ourCommitment": "Our Commitment",
+    "ourCommitmentDesc": "Quality, reliability, and trust",
+    "operations": "Operations",
     "contact": "Contact",
     "menu": "Open menu",
     "closeMenu": "Close menu",
@@ -92,7 +99,7 @@
     "negotiations": "Negotiations",
     "orders": "Orders",
     "invoices": "Invoices",
-    "company": "Company profile",
+    "company": "Company",
     "messages": "Messages"
   },
   "Footer": {
@@ -153,10 +160,26 @@
   },
   "Direct": {
     "rows": [
-      { "topic": "Seller", "us": "One seller: us.", "broker": "A third party that passes your order to a supplier." },
-      { "topic": "Stock", "us": "Checked per warehouse on the site, with the update time.", "broker": "Asked through the broker, who then asks the supplier." },
-      { "topic": "Price", "us": "Reference prices are public. The final price is locked into the order when you accept a quote.", "broker": "Depends on the broker and the margin they take." },
-      { "topic": "Invoice", "us": "Issued directly by our team.", "broker": "Issued by the broker." }
+      {
+        "topic": "Seller",
+        "us": "One seller: us.",
+        "broker": "A third party that passes your order to a supplier."
+      },
+      {
+        "topic": "Stock",
+        "us": "Checked per warehouse on the site, with the update time.",
+        "broker": "Asked through the broker, who then asks the supplier."
+      },
+      {
+        "topic": "Price",
+        "us": "Reference prices are public. The final price is locked into the order when you accept a quote.",
+        "broker": "Depends on the broker and the margin they take."
+      },
+      {
+        "topic": "Invoice",
+        "us": "Issued directly by our team.",
+        "broker": "Issued by the broker."
+      }
     ],
     "limits": [
       "Our range is limited to the products in this catalog.",
@@ -165,21 +188,60 @@
   },
   "Steps": {
     "short": [
-      { "title": "Check stock and specs", "desc": "See processing form, grade, MOQ, and stock at each warehouse." },
-      { "title": "Negotiate in chat", "desc": "Register, then open a chat from the product page. Our sales team replies in the same chat." },
-      { "title": "Price locked into an order", "desc": "Sales sends a quote card with quantity and price. When you accept it, the price is locked." },
-      { "title": "Pay the invoice", "desc": "Our admin issues an invoice. Pay by bank transfer or QRIS, then send proof of payment." },
-      { "title": "Prepared and shipped", "desc": "Once payment is verified, the order is prepared at the origin warehouse and shipped." }
+      {
+        "title": "Check stock and specs",
+        "desc": "See processing form, grade, MOQ, and stock at each warehouse."
+      },
+      {
+        "title": "Negotiate in chat",
+        "desc": "Register, then open a chat from the product page. Our sales team replies in the same chat."
+      },
+      {
+        "title": "Price locked into an order",
+        "desc": "Sales sends a quote card with quantity and price. When you accept it, the price is locked."
+      },
+      {
+        "title": "Pay the invoice",
+        "desc": "Our admin issues an invoice. Pay by bank transfer or QRIS, then send proof of payment."
+      },
+      {
+        "title": "Prepared and shipped",
+        "desc": "Once payment is verified, the order is prepared at the origin warehouse and shipped."
+      }
     ],
     "full": [
-      { "title": "Find a product", "desc": "Open the catalog and filter by commodity, processing form, or warehouse. Check the MOQ and stock at each warehouse." },
-      { "title": "Open a negotiation chat", "desc": "Press Request a quote on the product page. If you do not have an account yet, register first. Write your volume, preferred warehouse, and destination country." },
-      { "title": "Receive a quote card", "desc": "Sales sends a quote card with product, warehouse, quantity, and price per kg. When you accept it, the price is locked into an order." },
-      { "title": "Receive the invoice", "desc": "Our admin issues an invoice for the order, with an invoice number and payment deadline." },
-      { "title": "Pay and send proof", "desc": "Pay the invoice amount by bank transfer or QRIS, then send proof of payment as an image or PDF." },
-      { "title": "Payment verification", "desc": "Our admin checks the proof of payment. Once verified, the invoice is marked paid and warehouse stock is deducted for your order." },
-      { "title": "Order preparation", "desc": "The warehouse team prepares the order at the origin warehouse stated on the order." },
-      { "title": "Order shipped", "desc": "Our admin records the shipment. You can follow the order status in your account." }
+      {
+        "title": "Find a product",
+        "desc": "Open the catalog and filter by commodity, processing form, or warehouse. Check the MOQ and stock at each warehouse."
+      },
+      {
+        "title": "Open a negotiation chat",
+        "desc": "Press Request a quote on the product page. If you do not have an account yet, register first. Write your volume, preferred warehouse, and destination country."
+      },
+      {
+        "title": "Receive a quote card",
+        "desc": "Sales sends a quote card with product, warehouse, quantity, and price per kg. When you accept it, the price is locked into an order."
+      },
+      {
+        "title": "Receive the invoice",
+        "desc": "Our admin issues an invoice for the order, with an invoice number and payment deadline."
+      },
+      {
+        "title": "Pay and send proof",
+        "desc": "Pay the invoice amount by bank transfer or QRIS, then send proof of payment as an image or PDF."
+      },
+      {
+        "title": "Payment verification",
+        "desc": "Our admin checks the proof of payment. Once verified, the invoice is marked paid and warehouse stock is deducted for your order."
+      },
+      {
+        "title": "Order preparation",
+        "desc": "The warehouse team prepares the order at the origin warehouse stated on the order."
+      },
+      {
+        "title": "Order shipped",
+        "desc": "Our admin records the shipment. You can follow the order status in your account."
+      }
     ]
   },
   "HowToBuy": {
@@ -197,28 +259,296 @@
     "keyStep": "Key step"
   },
   "Quality": {
-    "title": "Quality & certificates",
-    "intro": "This page lists the FisheryTrade certificates whose numbers we can show, and explains the documents that usually accompany frozen seafood shipments.",
-    "certTitle": "Certificates",
-    "certNumber": "Number",
-    "certIssuer": "Issuer",
+    "breadcrumbCompany": "Company",
+    "breadcrumbQuality": "Quality & Certifications",
+    "ogTitle": "Quality at Every Stage | FisheryTrade",
+    "ogDescription": "Explore seafood quality considerations, certification information, and documentation inquiries for international trade.",
+    "heroEyebrow": "QUALITY & CERTIFICATIONS",
+    "heroTitleLine1": "Quality at Every Stage.",
+    "heroTitleLine2": "Confidence in Every Shipment.",
+    "heroDesc": "Our approach to seafood quality combines careful product handling, cold chain management, and transparent documentation to support international trade.",
+    "heroPrimaryCta": "Explore Certifications",
+    "heroSecondaryCta": "Request Documents",
+    "heroImageAlt": "Seafood handling and quality inspection inside a cold processing workspace",
+    "commitEyebrow": "OUR QUALITY COMMITMENT",
+    "commitTitle": "Quality Is Not Just a Final Inspection.",
+    "commitBody1": "At FisheryTrade, quality begins with sourcing and continues throughout every stage of the seafood supply chain.",
+    "commitBody2": "Our approach focuses on responsible handling, product consistency, temperature control, and documentation aligned with agreed buyer requirements.",
+    "commitImageAlt": "Workers manually inspecting and handling seafood under hygienic conditions",
+    "commitImageCaption": "Illustrative operational photo showing manual seafood inspection and hygienic handling.",
+    "commitPrinciples": [
+      {
+        "key": "food-safety",
+        "title": "Food Safety",
+        "desc": "Hygienic handling and appropriate food safety controls."
+      },
+      {
+        "key": "temperature",
+        "title": "Temperature Control",
+        "desc": "Maintaining suitable conditions throughout the cold chain."
+      },
+      {
+        "key": "inspection",
+        "title": "Product Inspection",
+        "desc": "Evaluation of product condition, size, grade, and specifications."
+      },
+      {
+        "key": "transparency",
+        "title": "Document Transparency",
+        "desc": "Clear access to relevant quality and trade documentation."
+      }
+    ],
+    "processEyebrow": "QUALITY CONTROL PROCESS",
+    "processTitle": "From Sourcing to Shipment.",
+    "processIntro": "Quality considerations are integrated throughout the seafood handling and distribution process. Specific inspection responsibilities and third-party facility procedures are confirmed per order.",
+    "processStepPrefix": "STAGE",
+    "processSteps": [
+      {
+        "num": "01",
+        "title": "Raw Material Inspection",
+        "desc": "Evaluating incoming seafood based on freshness, physical condition, and agreed product specifications.",
+        "alt": "Evaluating incoming seafood catch during landing and reception"
+      },
+      {
+        "num": "02",
+        "title": "Sorting & Grading",
+        "desc": "Manual sorting, weighing, and classification according to species, size, grade, and product requirements.",
+        "alt": "Workers manually sorting, weighing, and grading seafood by species and size"
+      },
+      {
+        "num": "03",
+        "title": "Freezing & Temperature Control",
+        "desc": "Maintaining appropriate freezing and storage conditions based on product requirements.",
+        "alt": "Temperature-controlled cold storage facility preserving frozen seafood inventory"
+      },
+      {
+        "num": "04",
+        "title": "Packaging & Labeling",
+        "desc": "Preparing product packaging, identification, weight information, and relevant batch details.",
+        "alt": "Manual packing, carton preparation, and product labeling in processing room"
+      },
+      {
+        "num": "05",
+        "title": "Pre-Shipment Verification",
+        "desc": "Reviewing product condition, order specifications, packaging, and relevant export documentation before dispatch.",
+        "alt": "Loading prepared seafood cartons into refrigerated transport after verification"
+      }
+    ],
+    "certEyebrow": "CERTIFICATIONS & COMPLIANCE",
+    "certTitle": "Standards That Support Global Seafood Trade.",
+    "certIntro": "Certification requirements may vary depending on the product, processing facility, and destination market. Contact our team to confirm the applicable documentation for your order.",
+    "certVerifiedHeading": "Verified Public Certificates",
+    "certStatusActive": "Verified Active",
+    "certHolder": "Certificate holder",
+    "certNumber": "Certificate number",
+    "certIssuer": "Issuing authority",
+    "certFacility": "Facility / site",
+    "certScope": "Scope",
+    "certIssued": "Issue date",
     "certValid": "Valid until {date}",
-    "certEmptyTitle": "Product certificates upon request",
-    "certEmpty": "For copies of facility or product-specific certificates (such as HACCP, GMP, or destination country registrations), ask our team directly via the negotiation chat.",
-    "ctaTitle": "Ready to order seafood commodities with complete documentation?",
-    "ctaText": "Explore active inventory in the catalog and request a quote. Export documentation details are prepared directly by our team.",
-    "ctaCatalog": "Browse product catalog",
-    "ctaContact": "Contact sales team",
-    "docsTitle": "Export documents importers usually ask for",
-    "docsIntro": "The documents that accompany a shipment differ by destination country and product type. The documents for your order are discussed in the negotiation chat before the price is locked.",
+    "certView": "View Certificate",
+    "certDownload": "Download PDF",
+    "certRequestFallback": "Request Documents",
+    "certEmptyTitle": "Certification Information",
+    "certEmpty": "Contact our team to confirm which certificates and facility approvals apply to your product and destination market.",
+    "certEmptyCta": "Request Documents",
+    "standardsTitle": "Reference Standards & Documentation Scope",
+    "standardsNote": "The items below explain commonly referenced seafood trade standards and practices. This list is informational and does not represent a claim that every facility or product holds each listed document.",
+    "standards": [
+      {
+        "code": "HACCP",
+        "name": "Hazard Analysis and Critical Control Points",
+        "desc": "Food safety management and hazard control during seafood processing."
+      },
+      {
+        "code": "SKP",
+        "name": "Sertifikat Kelayakan Pengolahan (Processing Eligibility Certificate)",
+        "desc": "Indonesian certification for eligible fish processing facilities."
+      },
+      {
+        "code": "GMP / SSOP",
+        "name": "Good Manufacturing Practices / Sanitation Standard Operating Procedures",
+        "desc": "Manufacturing, hygiene, and sanitation practices."
+      },
+      {
+        "code": "Halal",
+        "name": "Halal Certification",
+        "desc": "Halal compliance documentation for applicable products and facilities."
+      },
+      {
+        "code": "Export Approval",
+        "name": "Destination Country Registration or Facility Approval",
+        "desc": "Facility registration and approval for applicable international markets."
+      }
+    ],
+    "legalityEyebrow": "COMPANY LEGALITY",
+    "legalityTitle": "Transparent Business Identity.",
+    "legalityBody": "We understand the importance of business verification in international trade. Buyers may contact our team to confirm relevant company registration details and legal documentation.",
+    "legalityBrandLabel": "Trading Identity",
+    "legalityBrandValue": "FisheryTrade — Indonesian Seafood Supplier",
+    "legalityRegisteredName": "Registered Company Name",
+    "legalityNib": "Business Registration Number (NIB)",
+    "legalityAddress": "Registered Business Address",
+    "legalityActivities": "Business Activities (KBLI)",
+    "legalityExportApproval": "Export Registration / Approval",
+    "legalityEmail": "Official Contact Email",
+    "legalityPhone": "Official Contact Phone",
+    "legalityFallback": "Contact our team for business verification.",
+    "legalityFallbackNote": "Verified company registration records and tax identification references are shared directly with prospective buyers during due diligence.",
+    "legalityCta": "Request Verification Details",
+    "docsEyebrow": "EXPORT DOCUMENTATION",
+    "docsTitle": "Prepared for International Trade.",
+    "docsIntro": "Export documentation depends on the seafood product, destination country, and agreed shipping terms. Relevant requirements should be confirmed before an order is finalized.",
+    "docsSelectAction": "Include in request",
     "docs": [
-      { "name": "Commercial invoice", "desc": "The trade invoice used for customs clearance in the destination country." },
-      { "name": "Packing list", "desc": "Shipment contents: number of cartons and net and gross weight per product." },
-      { "name": "Bill of lading (B/L)", "desc": "Issued by the ocean carrier as a receipt for the goods and a document of title to the shipment." },
-      { "name": "Health certificate", "desc": "Issued by the Indonesian quarantine authority, stating that the product meets the health requirements of the destination country." },
-      { "name": "Certificate of origin (COO)", "desc": "States the country of origin. Importers use it to claim preferential tariffs where a trade agreement applies." },
-      { "name": "Catch certificate", "desc": "States the origin and legality of wild-caught fish. Required for example for wild-caught fish exported to the European Union. Not used for farmed products." }
-    ]
+      {
+        "key": "other:Commercial Invoice",
+        "name": "Commercial Invoice",
+        "desc": "Commercial transaction details, product value, and agreed payment terms."
+      },
+      {
+        "key": "other:Packing List",
+        "name": "Packing List",
+        "desc": "Product quantities, carton count, packaging details, and shipment weight."
+      },
+      {
+        "key": "health-certificate",
+        "name": "Health Certificate (SMKHP, where applicable)",
+        "desc": "Official seafood quality and safety documentation for applicable export shipments."
+      },
+      {
+        "key": "certificate-of-origin",
+        "name": "Certificate of Origin (COO)",
+        "desc": "Documentation confirming the country of origin of the goods."
+      },
+      {
+        "key": "other:Bill of Lading (B/L)",
+        "name": "Bill of Lading (B/L)",
+        "desc": "Ocean transport documentation issued by the carrier."
+      },
+      {
+        "key": "other:Catch Certificate",
+        "name": "Catch Certificate",
+        "desc": "Catch origin and legality documentation for applicable wild-caught seafood."
+      },
+      {
+        "key": "certificate-of-analysis",
+        "name": "Certificate of Analysis (COA)",
+        "desc": "Laboratory analysis results where required by the buyer or destination market."
+      },
+      {
+        "key": "product-specification",
+        "name": "Product Specification Sheet",
+        "desc": "Detailed information about species, grade, size, processing form, and packaging."
+      }
+    ],
+    "traceEyebrow": "COLD CHAIN & TRACEABILITY",
+    "traceTitle": "Controlled Conditions. Clear Product Information.",
+    "traceBody": "Our approach to seafood supply emphasizes temperature management, product identification, and clear documentation throughout the handling and distribution process.",
+    "traceImageAlt": "Wide view of cold storage facility storing frozen seafood inventory",
+    "traceImageCaption": "Cold storage warehouse environment supporting frozen inventory handling.",
+    "traceAreas": [
+      "Temperature Monitoring",
+      "Batch Identification",
+      "Warehouse Records",
+      "Shipment Documentation"
+    ],
+    "formEyebrow": "DOCUMENT INQUIRY",
+    "formTitle": "Request Quality & Compliance Documents",
+    "formDesc": "Let us know your documentation requirements for your next seafood shipment.",
+    "formCompany": "Company Name",
+    "formCompanyPlaceholder": "Your company or trading entity name",
+    "formEmail": "Business Email",
+    "formEmailPlaceholder": "procurement@company.com",
+    "formCountry": "Destination Country",
+    "formCountryPlaceholder": "Select or type destination country",
+    "formProduct": "Seafood Product",
+    "formProductPlaceholder": "e.g. Yellowfin Tuna Loin, Vannamei Shrimp",
+    "formDocsLegend": "Required Documents",
+    "formDocsHint": "Select at least one document type to include in your inquiry.",
+    "formOtherLabel": "Specify Other Documents",
+    "formOtherPlaceholder": "e.g. Commercial Invoice, Packing List, Catch Certificate",
+    "formNotes": "Additional Requirements",
+    "formNotesPlaceholder": "Optional: target grade, packaging, container volume, or market-specific requirements",
+    "formSubmitWhatsapp": "Request Documents via WhatsApp",
+    "formSubmitEmail": "Send Request via Email",
+    "formDirectSales": "Go to Contact Sales",
+    "formPrivacy": "We will use the information you provide to review and respond to your documentation request. Please do not include sensitive personal information in this form.",
+    "formChannelNote": "Requests open directly with our sales team via WhatsApp or email so applicable product and facility documents can be confirmed before order finalization.",
+    "formPreparedNotice": "Your structured documentation request has been prepared and opened in {channel}. Our team will review the applicable product, facility scope, and destination requirements before confirming availability.",
+    "formChannelWhatsapp": "WhatsApp",
+    "formChannelEmail": "your email client",
+    "formErrCompany": "Please enter your company name.",
+    "formErrEmail": "Please enter a valid business email address.",
+    "formErrCountry": "Please enter a destination country.",
+    "formErrProduct": "Please enter the seafood product you are inquiring about.",
+    "formErrDocs": "Please select at least one required document.",
+    "formErrOther": "Please specify the other document(s) you need.",
+    "formErrFail": "We couldn't open the inquiry channel. Please contact our sales team directly.",
+    "formPreselectedNotice": "Added \"{doc}\" to your document request checklist below.",
+    "formDocOptions": [
+      {
+        "id": "haccp",
+        "label": "HACCP Certificate"
+      },
+      {
+        "id": "skp",
+        "label": "SKP Certificate"
+      },
+      {
+        "id": "company-registration",
+        "label": "Company Registration"
+      },
+      {
+        "id": "health-certificate",
+        "label": "Health Certificate"
+      },
+      {
+        "id": "certificate-of-origin",
+        "label": "Certificate of Origin"
+      },
+      {
+        "id": "certificate-of-analysis",
+        "label": "Certificate of Analysis"
+      },
+      {
+        "id": "product-specification",
+        "label": "Product Specification"
+      },
+      {
+        "id": "other",
+        "label": "Other Documents"
+      }
+    ],
+    "faqEyebrow": "FREQUENTLY ASKED QUESTIONS",
+    "faqTitle": "Frequently Asked Questions",
+    "faqs": [
+      {
+        "q": "Can I request copies of your certificates?",
+        "a": "Contact our sales team to confirm the availability, validity, and scope of certificates relevant to your product and destination market."
+      },
+      {
+        "q": "Do all products have the same export requirements?",
+        "a": "No. Documentation requirements may vary depending on species, processing method, destination country, and applicable regulations."
+      },
+      {
+        "q": "Can I request a product specification sheet?",
+        "a": "Please provide the required species, grade, size, and processing form so our team can review your specifications."
+      },
+      {
+        "q": "Can I request third-party laboratory testing?",
+        "a": "Testing requirements, availability, costs, and lead times can be discussed before order confirmation."
+      },
+      {
+        "q": "When are export documents prepared?",
+        "a": "Documentation requirements should be agreed before order confirmation. Individual documents are issued at the appropriate stage of the shipment."
+      }
+    ],
+    "finalEyebrow": "TRADE WITH CONFIDENCE",
+    "finalTitle": "Your Requirements. Our Commitment.",
+    "finalBody": "Discuss your seafood specifications, quality standards, and export documentation requirements directly with our team.",
+    "finalPrimaryCta": "Contact Sales",
+    "finalSecondaryCta": "Explore Products"
   },
   "Catalog": {
     "title": "Products",
@@ -295,8 +625,8 @@
     "stockTitle": "Products at this warehouse",
     "stockEmpty": "No stock is recorded at this warehouse yet.",
     "detailIntro": "{name} is located in {city}, {province}. The list below shows the products with stock recorded at this warehouse.",
-    "statsFacilities": "Certified Facilities",
-    "statsFacilitiesVal": "4 Certified Hubs",
+    "statsFacilities": "Cold Storage",
+    "statsFacilitiesVal": "Active Warehouses",
     "statsTemp": "Temperature Standards",
     "statsTempVal": "-25°C to -40°C",
     "statsPorts": "Export Hubs",
@@ -334,60 +664,200 @@
     "coldChainGuarantee": "Verified cold chain from landing port to storage"
   },
   "Company": {
-    "metaTitle": "Company profile — FisheryTrade",
-    "metaDescription": "FisheryTrade is the single seller of frozen Indonesian seafood, with its own cold storage network near export ports.",
-    "eyebrow": "Company profile",
-    "heroTitle": "Frozen Indonesian seafood, shipped directly from our own cold storage",
-    "heroIntro": "FisheryTrade buys, freezes, stores, and ships the seafood it sells. One seller, own stock, one chain of custody from landing to export port.",
-    "heroCtaPrimary": "Browse the catalog",
-    "heroCtaSecondary": "Register as a buyer",
-    "statWarehouses": "Cold storage points",
-    "statProducts": "Products in catalog",
-    "statOwnStock": "Stock owned directly",
-    "imageBadgeLabel": "Cold chain standard",
+    "metaTitle": "About FisheryTrade | Indonesian Seafood Supplier",
+    "metaDescription": "Discover FisheryTrade, an Indonesian seafood supplier connecting global buyers with direct sourcing, cold storage, and transparent B2B seafood trade.",
+    "eyebrow": "ABOUT FISHERYTRADE",
+    "heroTitle": "Rooted in Indonesian Waters. Connected to Global Markets.",
+    "heroIntro": "Connecting Indonesia's rich marine resources with global seafood buyers through direct sourcing, reliable cold chain operations, and transparent trade.",
+    "heroCtaPrimary": "Explore Products",
+    "heroCtaSecondary": "Request Documents",
+    "statWarehouses": "Active cold storages",
+    "statProducts": "Catalog products",
+    "statOwnStock": "Trading model",
+    "statDirectVal": "Single Seller",
+    "glanceTitle": "Company at a Glance",
+    "glanceIntro": "Verified operational data from our inventory and warehouse system.",
+    "glanceStockLabel": "Total recorded stock",
+    "glanceModelLabel": "Supply model",
+    "glanceModelValue": "Direct Single-Seller",
+    "glancePortFact": "Near Export Seaports",
+    "glanceTempFact": "-25°C to -40°C Cold Chain",
+    "glancePackingFact": "Wholesale & Reefer Loads",
+    "aboutEyebrow": "ABOUT US",
+    "aboutTitle": "One Supplier. One Supply Chain.",
+    "aboutBody": "FisheryTrade connects buyers directly with Indonesian frozen seafood inventory, helping simplify product sourcing, negotiation, and shipment coordination without intermediary brokers.",
+    "aboutCta": "Learn About Our Company",
+    "imageBadgeLabel": "Cold chain handling",
     "imageBadgeTitle": "Quick freezing and monitored storage",
-    "aboutPoint1Title": "We own the stock we sell",
-    "aboutPoint1Desc": "No other vendors, brokers, or commissions. Every kilogram comes from our own warehouses.",
+    "aboutPoint1Title": "Direct inventory, single seller",
+    "aboutPoint1Desc": "Every product in our catalog is managed and sold directly by FisheryTrade—no third-party marketplace vendors or broker commissions.",
     "aboutPoint2Title": "Cold chain from landing to loading",
-    "aboutPoint2Desc": "Quick freezing, monitored storage temperature, and reefer loading at the port of origin.",
-    "aboutPoint3Title": "Documents prepared for export",
-    "aboutPoint3Desc": "Specifications, packaging, and shipping documents are agreed before the container is loaded.",
+    "aboutPoint2Desc": "Sorted, frozen, and held in monitored cold rooms near Indonesian export seaports until reefer loading.",
+    "aboutPoint3Title": "Structured B2B export workflow",
+    "aboutPoint3Desc": "Specifications, packaging, reference pricing, and required export documents are agreed clearly before an order is locked.",
     "contactTeam": "Contact the team",
-    "pillarsTitle": "What we operate",
-    "pillarsIntro": "Three parts of the business that determine whether your shipment arrives on spec.",
-    "pillar1Title": "Cold storage network",
-    "pillar1Desc": "Strategic inventory points across Indonesia, close to export ports, with stock recorded per warehouse.",
-    "pillar1Link": "See warehouses",
-    "pillar2Title": "Quality and specifications",
-    "pillar2Desc": "Form, grade, packaging, and glazing are written into the offer, so what you approve is what is loaded.",
-    "pillar2Link": "See quality standards",
-    "pillar3Title": "Export logistics",
-    "pillar3Desc": "Reefer container planning from the origin warehouse to your destination port, with documents prepared in advance.",
-    "pillar3Link": "How buying works",
-    "warehousesTitle": "Our cold storage points",
-    "warehousesIntro": "Inventory held near the ports we ship from.",
-    "warehousesAll": "All warehouses",
-    "warehousesEmpty": "Warehouse data is not available right now.",
+    "opsEyebrow": "OUR OPERATIONS",
+    "opsTitle": "From Ocean to Global Markets",
+    "opsIntro": "Four operational stages connecting Indonesian fishing partners and cold storage handling to international buyers.",
+    "op1Title": "Fishing & Sourcing",
+    "op1Desc": "Sourced directly from partner fishing vessels and coastal aquaculture landings across Indonesian waters.",
+    "op2Title": "Grading & Processing",
+    "op2Desc": "Manual sorting, weighing, trimming, and quality inspection by trained workers to meet buyer specifications.",
+    "op3Title": "Freezing & Cold Storage",
+    "op3Desc": "Quick freezing and organized master carton stacking inside temperature-monitored cold storage rooms.",
+    "op4Title": "Export & Shipping",
+    "op4Desc": "Reefer container loading from origin warehouses with customs and quarantine documentation prepared in advance.",
+    "catalogEyebrow": "PRODUCT CATALOG",
+    "catalogTitle": "Explore Our Seafood",
+    "catalogIntro": "Live product specifications, MOQ, reference pricing, and warehouse availability from our catalog.",
+    "catalogAll": "View All Products",
+    "catalogEmpty": "Our active product catalog is currently being updated. Send your product inquiry directly to our sales team.",
+    "catalogEmptyCta": "Send Inquiry",
+    "warehousesEyebrow": "COLD STORAGE NETWORK",
+    "warehousesTitle": "Our Cold Storage Network",
+    "warehousesIntro": "Strategic cold storage locations near major Indonesian seaports and air freight corridors.",
+    "warehousesAll": "Explore Cold Storage Locations",
+    "warehousesEmpty": "Warehouse details are currently being updated. Contact our team for origin port availability.",
     "seaportLabel": "Nearest port",
     "warehouseLink": "See warehouse",
-    "stepsTitle": "How an order moves",
-    "stepsIntro": "The same sequence for every shipment, from stock check to container.",
-    "step1Title": "Check stock",
-    "step1Desc": "Pick the product, grade, and origin warehouse. Availability is read from our stock system.",
-    "step2Title": "Negotiate",
-    "step2Desc": "Agree price, volume, packaging, and shipping terms directly with our sales team in chat.",
-    "step3Title": "Lock the order",
-    "step3Desc": "The agreed price is locked and an official invoice is issued for payment.",
-    "step4Title": "Load and ship",
-    "step4Desc": "Reefer loading at the origin warehouse, then delivery to your destination port.",
-    "ctaTitle": "Ready to check stock for your next shipment?",
-    "ctaIntro": "Send the commodity, volume, and destination port. Our team replies with availability and a reference price.",
-    "ctaWhatsapp": "WhatsApp",
-    "ctaWhatsappMessage": "Hello FisheryTrade, I would like to ask about stock and export pricing.",
-    "ctaContact": "Contact page",
+    "qualityEyebrow": "QUALITY & CERTIFICATIONS",
+    "qualityTitle": "Quality Without Compromise",
+    "qualityIntro": "Consistent grading, temperature discipline, and export documentation tailored to your destination country.",
+    "qualityPoint1Title": "Food Safety & Handling",
+    "qualityPoint1Desc": "Controlled receiving, hygienic trimming, and batch traceability from landing to packing.",
+    "qualityPoint2Title": "Cold Chain Discipline",
+    "qualityPoint2Desc": "Continuous storage monitoring (-25°C to -40°C) and reefer pre-cooling prior to container stuffing.",
+    "qualityPoint3Title": "Grading & Master Carton Packing",
+    "qualityPoint3Desc": "Form, grade, glazing, and carton weights documented clearly in every quotation.",
+    "qualityPoint4Title": "Export Documentation",
+    "qualityPoint4Desc": "Commercial Invoice, Packing List, Bill of Lading, Health Certificate, COO, and Catch Certificate (where applicable).",
+    "qualityCta": "Request Quality Documents",
+    "qualityPageLink": "View Quality & Documents",
+    "stepsEyebrow": "HOW TO BUY",
+    "stepsTitle": "Trade Directly with Us",
+    "stepsIntro": "A clear five-step workflow from product browsing to quotation confirmation and shipment coordination.",
+    "step1Title": "Browse Products",
+    "step1Desc": "Review species, cut, grade, MOQ, reference prices, and stock per warehouse.",
+    "step2Title": "Discuss Requirements",
+    "step2Desc": "Share volume, packaging, origin warehouse, and destination port directly with our sales team.",
+    "step3Title": "Confirm Quotation",
+    "step3Desc": "Review the quote card and lock the agreed price and quantity into an official order.",
+    "step4Title": "Invoice & Payment",
+    "step4Desc": "Receive an official invoice and complete payment via bank transfer or QRIS with admin verification.",
+    "step5Title": "Shipment Coordination",
+    "step5Desc": "Track preparation, reefer loading, and shipment status from your buyer account.",
+    "stepsCta": "Start Your Inquiry",
+    "stepsGuide": "See Detailed Buying Guide",
+    "ctaTitle": "Let's Talk About Your Next Shipment.",
+    "ctaIntro": "Share your seafood requirements with our sales team to check availability, lead time, and export pricing.",
+    "ctaWhatsapp": "Chat via WhatsApp",
+    "ctaWhatsappMessage": "Hello FisheryTrade, I am interested in sourcing Indonesian frozen seafood for my business.",
+    "ctaContact": "Contact Page",
+    "inquiryTitle": "Direct Sales Inquiry",
+    "inquiryIntro": "Send structured requirements directly to our sales team via WhatsApp or email—no account required.",
+    "inquiryCompany": "Company Name",
+    "inquiryCompanyPlaceholder": "e.g. Pacific Seafood Imports Ltd.",
+    "inquiryEmail": "Business Email",
+    "inquiryEmailPlaceholder": "buyer@company.com",
+    "inquiryCountry": "Destination Country",
+    "inquiryCountryPlaceholder": "e.g. Japan, United States, UAE",
+    "inquiryProduct": "Species / Product",
+    "inquiryProductPlaceholder": "e.g. Yellowfin Tuna Loin, Vannamei Shrimp",
+    "inquiryGrade": "Grade / Cut",
+    "inquiryGradePlaceholder": "e.g. Grade AAA, HLSO 26/30",
+    "inquiryVolume": "Estimated Volume (kg)",
+    "inquiryVolumePlaceholder": "e.g. 5000",
+    "inquiryMessage": "Additional Notes (Optional)",
+    "inquiryMessagePlaceholder": "Preferred warehouse, packaging, or target delivery window",
+    "inquirySendWhatsapp": "Send Inquiry via WhatsApp",
+    "inquirySendEmail": "Send via Email",
+    "inquiryRegister": "Or register a buyer account",
+    "inquiryErrRequired": "Please complete company name, business email, destination country, and product.",
+    "inquiryErrEmail": "Enter a valid business email address.",
+    "inquiryErrVolume": "Enter an estimated volume greater than 0 kg.",
     "legalNameLabel": "Legal entity",
     "addressLabel": "Address",
-    "emailLabel": "Email"
+    "emailLabel": "Email",
+    "heroTitleLine1": "Rooted in Indonesian Waters.",
+    "heroTitleLine2": "Connected to Global Markets.",
+    "heroBadgeDirect": "100% Direct Supplier",
+    "heroBadgeColdChain": "Verified Cold Chain",
+    "heroBadgeOrigin": "Indonesian Waters Origin",
+    "whoEyebrow": "WHO WE ARE",
+    "whoTitle": "More Than a Seafood Supplier.",
+    "whoBody1": "FisheryTrade is an Indonesian seafood supplier focused on connecting quality marine products with international markets.",
+    "whoBody2": "From sourcing and handling to cold storage and export distribution, we bring essential seafood supply chain processes together to simplify international procurement.",
+    "whoBody3": "We operate as a direct supplier, not a marketplace, allowing buyers to communicate, negotiate, and purchase directly from us.",
+    "whoImageAlt": "Workers manually sorting and inspecting fish in a seafood handling facility",
+    "whoCaption": "Manual catch sorting and inspection at Indonesian coastal handling facility",
+    "diffEyebrow": "OUR DIFFERENCE",
+    "diffTitle": "Direct Supply. Fewer Layers. Greater Transparency.",
+    "diffIntro": "Our approach is built around simplifying seafood procurement by connecting buyers directly with our supply and operations.",
+    "diffPillar1Title": "Direct Supplier",
+    "diffPillar1Desc": "Work directly with our team without unnecessary marketplace intermediaries.",
+    "diffPillar2Title": "Inventory-Based Supply",
+    "diffPillar2Desc": "Explore product availability and inventory information before making purchasing decisions.",
+    "diffPillar3Title": "Cold Chain Management",
+    "diffPillar3Desc": "Preserve product quality through appropriate handling, freezing, storage, and distribution.",
+    "diffPillar4Title": "Transparent Transactions",
+    "diffPillar4Desc": "Communicate directly, negotiate commercial terms, and manage orders through our digital platform.",
+    "journeyEyebrow": "OUR OPERATIONS",
+    "journeyTitle": "Every Product Has a Journey.",
+    "journeyIntro": "Behind every shipment is a series of essential processes, connecting Indonesia's marine resources with seafood buyers around the world.",
+    "journeyStep1Num": "01",
+    "journeyStep1Title": "Fishing & Sourcing",
+    "journeyStep1Desc": "Sourcing seafood through Indonesia's fishing communities and supply networks.",
+    "journeyStep1Alt": "Indonesian fishermen working aboard a traditional fishing vessel",
+    "journeyStep2Num": "02",
+    "journeyStep2Title": "Sorting & Processing",
+    "journeyStep2Desc": "Careful weighing, manual sorting, grading, and preparation according to product specifications.",
+    "journeyStep2Alt": "Workers manually weighing, sorting, and grading seafood catch",
+    "journeyStep3Num": "03",
+    "journeyStep3Title": "Freezing & Cold Storage",
+    "journeyStep3Desc": "Temperature-controlled storage to maintain product condition and support inventory availability.",
+    "journeyStep3Alt": "Workers organizing frozen seafood cartons inside cold storage warehouse",
+    "journeyStep4Num": "04",
+    "journeyStep4Title": "Export & Distribution",
+    "journeyStep4Desc": "Coordinating product preparation, export documentation, and refrigerated transportation to destination markets.",
+    "journeyStep4Alt": "Workers loading seafood cartons into refrigerated transport",
+    "visionEyebrow": "OUR VISION",
+    "visionTitle": "Bringing Indonesian Seafood to the World.",
+    "visionText": "To become a trusted Indonesian seafood supplier, recognized for product quality, dependable supply, and transparent international trade.",
+    "missionEyebrow": "OUR MISSION",
+    "missionItem1": "Connect Indonesian seafood resources with international market demand.",
+    "missionItem2": "Maintain product quality throughout the supply chain.",
+    "missionItem3": "Simplify B2B seafood procurement through digital technology.",
+    "missionItem4": "Build long-term relationships with buyers and supply partners.",
+    "missionItem5": "Support responsible and sustainable seafood trade.",
+    "digitalEyebrow": "OUR DIGITAL APPROACH",
+    "digitalTitle": "Traditional Industry. Modern Trading.",
+    "digitalBody1": "We believe seafood procurement should be simpler, clearer, and more accessible.",
+    "digitalBody2": "Our digital platform connects buyers directly with product specifications, inventory information, price negotiations, and order management.",
+    "digitalFeat1Title": "Stock Visibility",
+    "digitalFeat1Desc": "Browse product specifications and available inventory.",
+    "digitalFeat2Title": "Direct Negotiation",
+    "digitalFeat2Desc": "Discuss prices, volume, and commercial terms with our sales team.",
+    "digitalFeat3Title": "Digital Invoicing",
+    "digitalFeat3Desc": "Access transaction invoices through the purchasing workflow.",
+    "digitalFeat4Title": "Order Tracking",
+    "digitalFeat4Desc": "Follow the progress of your orders.",
+    "commitmentEyebrow": "OUR COMMITMENT",
+    "commitmentTitle": "Built on Quality, Reliability, and Trust.",
+    "commitPillar1Title": "Product Quality",
+    "commitPillar1Desc": "Careful product selection, grading, and handling to meet agreed buyer specifications.",
+    "commitPillar1Alt": "Product quality inspection and careful grading",
+    "commitPillar2Title": "Supply Reliability",
+    "commitPillar2Desc": "Coordinated sourcing, inventory management, and cold chain operations.",
+    "commitPillar2Alt": "Temperature-controlled cold storage facilities and inventory management",
+    "commitPillar3Title": "Business Integrity",
+    "commitPillar3Desc": "Clear communication, transparent commercial terms, and long-term business relationships.",
+    "commitPillar3Alt": "Operations and logistics staff coordinating order requirements",
+    "commitmentQualityLink": "Explore Quality Standards & Certifications",
+    "finalCtaTitle": "Let's Build a Better Seafood Supply Chain.",
+    "finalCtaDesc": "Looking for a reliable Indonesian seafood supplier? Connect with our team and discover how we can support your business.",
+    "finalCtaExplore": "Explore Products",
+    "finalCtaContact": "Contact Sales",
+    "finalCtaWhatsapp": "Direct WhatsApp Inquiry"
   },
   "Contact": {
     "title": "Contact",

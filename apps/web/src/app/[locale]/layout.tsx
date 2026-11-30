@@ -16,6 +16,7 @@ import { JsonLd } from '../../components/JsonLd';
 import { COMMODITIES } from '../../lib/commodities';
 import { alternates, asLocale, site } from '../../lib/site';
 import { getProducts } from '../../server/catalog';
+import { getSiteProfile } from '../../server/landing-page';
 import { getCurrentAccount, getSession } from '../../trpc/server';
 import '../../styles/globals.css';
 
@@ -68,19 +69,26 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as any)) notFound();
 
   const loc = asLocale(locale);
-  const [messages, user, productsRes] = await Promise.all([
+  const [messages, user, productsRes, siteProfile] = await Promise.all([
     getMessages(),
     headerUser(),
     getProducts(),
+    getSiteProfile(),
   ]);
   const commodities = productsRes.data.length > 0
     ? COMMODITIES.map((c) => ({ slug: c.slug, label: c.name[loc] }))
     : [];
 
+  const legalName = siteProfile.legalName || site.legalName;
+  const email = siteProfile.email || site.email;
+  const phone = siteProfile.phone || site.phone;
+  const address = siteProfile.address || site.address;
+  const linkedin = siteProfile.linkedinUrl || site.linkedin;
+
   const organization: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: site.name,
+    name: siteProfile.brandName || site.name,
     url: site.url,
     logo: `${site.url}/logo-tulisan.png`,
     description:
@@ -88,11 +96,11 @@ export default async function LocaleLayout({
         ? 'Single seller of frozen Indonesian seafood for business buyers. Not a multi-vendor marketplace.'
         : 'Penjual tunggal hasil laut beku Indonesia untuk pembeli bisnis. Bukan marketplace dengan banyak penjual.',
   };
-  if (site.legalName) organization.legalName = site.legalName;
-  if (site.email) organization.email = site.email;
-  if (site.phone) organization.telephone = site.phone;
-  if (site.address) organization.address = { '@type': 'PostalAddress', streetAddress: site.address, addressCountry: 'ID' };
-  if (site.linkedin) organization.sameAs = [site.linkedin];
+  if (legalName) organization.legalName = legalName;
+  if (email) organization.email = email;
+  if (phone) organization.telephone = phone;
+  if (address) organization.address = { '@type': 'PostalAddress', streetAddress: address, addressCountry: 'ID' };
+  if (linkedin) organization.sameAs = [linkedin];
 
   return (
     <html lang={loc} className={`${inter.variable} ${inter.className} scroll-smooth`}>

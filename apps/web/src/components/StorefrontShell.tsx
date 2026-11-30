@@ -21,17 +21,13 @@ export function StorefrontShell({
   isLoggedIn?: boolean;
 }) {
   const pathname = usePathname();
+  const normalizedPath = (pathname ?? '/').replace(/^\/(id|en)(?=\/|$)/, '') || '/';
 
   // 1. Deteksi rute auth yang harus tampil standalone tanpa header & footer situs
-  const isAuthPage = Boolean(
-    pathname &&
-      (pathname === '/masuk' ||
-        pathname === '/daftar' ||
-        pathname === '/lupa-sandi' ||
-        pathname.endsWith('/masuk') ||
-        pathname.endsWith('/daftar') ||
-        pathname.endsWith('/lupa-sandi'))
-  );
+  const isAuthPage =
+    normalizedPath === '/masuk' ||
+    normalizedPath === '/daftar' ||
+    normalizedPath === '/lupa-sandi';
 
   if (isAuthPage) {
     return (
@@ -41,24 +37,27 @@ export function StorefrontShell({
     );
   }
 
+  // Landing page (/) / (/perusahaan) / (/tentang) tidak menampilkan bottom nav di mobile
+  const isLandingPage =
+    normalizedPath === '/' ||
+    normalizedPath === '/perusahaan' ||
+    normalizedPath === '/tentang';
+
+  const showMobileBottomNav = Boolean(mobileBottomNav) && isLoggedIn && !isLandingPage;
+
   // 2. Deteksi rute akun / Dedicated Buyer Workspace
-  const isAccountPage = Boolean(
-    pathname &&
-      (pathname === '/akun' ||
-        pathname.startsWith('/akun/') ||
-        pathname.endsWith('/akun') ||
-        pathname.includes('/akun/'))
-  );
+  const isAccountPage =
+    normalizedPath === '/akun' || normalizedPath.startsWith('/akun/');
 
   if (isAccountPage) {
     return (
       <div className="flex min-h-screen w-full flex-1 flex-col bg-slate-50">
         {header}
-        <main id="konten" className="flex-1 pb-24 sm:pb-28 lg:pb-0">
+        <main id="konten" className={`flex-1 ${showMobileBottomNav ? 'pb-24 sm:pb-28 lg:pb-0' : ''}`}>
           {children}
         </main>
         {buyerFooter}
-        {mobileBottomNav}
+        {showMobileBottomNav ? mobileBottomNav : null}
       </div>
     );
   }
@@ -69,11 +68,11 @@ export function StorefrontShell({
   return (
     <div className={`flex min-h-screen w-full flex-1 flex-col ${isLoggedIn ? 'bg-slate-50/50' : 'bg-white'}`}>
       {header}
-      <main id="konten" className="flex-1 pb-16 lg:pb-0">
+      <main id="konten" className={`flex-1 ${showMobileBottomNav ? 'pb-16 lg:pb-0' : ''}`}>
         {children}
       </main>
       {isLoggedIn ? (buyerFooter ?? footer) : footer}
-      {mobileBottomNav}
+      {showMobileBottomNav ? mobileBottomNav : null}
     </div>
   );
 }

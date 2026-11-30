@@ -18,25 +18,24 @@ const config: Config = {
           200: '#AEDDE0',
           300: '#7CC6CB',
           400: '#45A8B1',
-          500: '#108090',
-          600: '#107080', // CTA Utama
-          700: '#106080',
-          800: '#104060',
+          500: '#0A7B82',
+          600: '#086C72', // CTA Utama (DESIGN.md)
+          700: '#06575C',
+          800: '#044347',
           900: '#102050', // Sidebar & Header
           950: '#002040',
         },
       },
-      // Satu radius untuk seluruh dashboard: sudut 10px.
-      // rounded-full tetap dipakai untuk avatar, pill, dan titik status.
+      // Skala radius DESIGN.md: 4px badge, 8px tombol/input, 12px panel/kartu.
       borderRadius: {
-        xs: '10px',
-        sm: '10px',
-        DEFAULT: '10px',
-        md: '10px',
-        lg: '10px',
-        xl: '10px',
-        '2xl': '10px',
-        '3xl': '10px',
+        xs: '4px',
+        sm: '4px',
+        DEFAULT: '8px',
+        md: '8px',
+        lg: '12px',
+        xl: '12px',
+        '2xl': '12px',
+        '3xl': '12px',
       },
     },
   },

@@ -1,45 +1,11 @@
-export type WarehouseRegion = 'BARAT' | 'TENGAH' | 'TIMUR';
+export {
+  INDONESIA_DAERAH,
+  INDONESIA_PROVINCES,
+  getRegenciesByProvince,
+  type IndonesiaProvince,
+} from './indonesia-daerah';
 
-export const INDONESIA_PROVINCES = [
-  'Aceh',
-  'Sumatera Utara',
-  'Sumatera Barat',
-  'Riau',
-  'Kepulauan Riau',
-  'Jambi',
-  'Sumatera Selatan',
-  'Bangka Belitung',
-  'Bengkulu',
-  'Lampung',
-  'DKI Jakarta',
-  'Jawa Barat',
-  'Banten',
-  'Jawa Tengah',
-  'DI Yogyakarta',
-  'Jawa Timur',
-  'Bali',
-  'Nusa Tenggara Barat',
-  'Nusa Tenggara Timur',
-  'Kalimantan Barat',
-  'Kalimantan Tengah',
-  'Kalimantan Selatan',
-  'Kalimantan Timur',
-  'Kalimantan Utara',
-  'Sulawesi Utara',
-  'Gorontalo',
-  'Sulawesi Tengah',
-  'Sulawesi Barat',
-  'Sulawesi Selatan',
-  'Sulawesi Tenggara',
-  'Maluku',
-  'Maluku Utara',
-  'Papua',
-  'Papua Barat',
-  'Papua Selatan',
-  'Papua Tengah',
-  'Papua Pegunungan',
-  'Papua Barat Daya',
-];
+export type WarehouseRegion = 'BARAT' | 'TENGAH' | 'TIMUR';
 
 const CITY_PREFIX_MAP: Record<string, string> = {
   jakarta: 'JKT',
@@ -138,11 +104,12 @@ export function suggestWarehouseCode(city: string, existingCodes: string[] = [])
   }
 
   if (!prefix) {
-    const cleaned = city
+    const stripped = city
+      .replace(/\b(kabupaten|kab\.?|kota|adm\.?|kepulauan|kep\.?)\b/gi, ' ')
       .toUpperCase()
       .replace(/[^A-Z]/g, '')
       .slice(0, 3);
-    prefix = cleaned.length >= 2 ? cleaned.padEnd(3, 'X') : 'WH';
+    prefix = stripped.length >= 2 ? stripped.padEnd(3, 'X') : 'WH';
   }
 
   const existingSet = new Set(existingCodes.map((c) => c.toUpperCase()));

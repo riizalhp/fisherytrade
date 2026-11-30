@@ -14,6 +14,7 @@ import {
   CloseIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ImageIcon,
 } from '@fisherytrade/ui/icons';
 
 interface NavItem {
@@ -22,41 +23,6 @@ interface NavItem {
   icon: React.ComponentType<{ size?: number; className?: string }>;
 }
 
-const ImageIcon: React.FC<{ size?: number; className?: string }> = ({ size = 20, className = '' }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-    <circle cx="9" cy="9" r="2" />
-    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-  </svg>
-);
-
-const SettingsIcon: React.FC<{ size?: number; className?: string }> = ({ size = 20, className = '' }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
-
 const navItems: NavItem[] = [
   { name: 'Ringkasan', href: '/', icon: ShieldCheckIcon },
   { name: 'Produk', href: '/products', icon: PackageIcon },
@@ -64,8 +30,8 @@ const navItems: NavItem[] = [
   { name: 'Stok Gudang', href: '/stocks', icon: SnowflakeIcon },
   { name: 'Order & Invoice', href: '/orders', icon: FileTextIcon },
   { name: 'Buyer', href: '/buyers', icon: UserIcon },
-  { name: 'Banner & Gambar Hero', href: '/banners', icon: ImageIcon },
-  { name: 'Hero Perusahaan', href: '/company-hero', icon: ImageIcon },
+  { name: 'Banner Etalase', href: '/banners', icon: ImageIcon },
+  { name: 'Landing Page', href: '/landing-page', icon: FileTextIcon },
   { name: 'Log & Keamanan', href: '/logs', icon: AlertCircleIcon },
 ];
 
@@ -150,8 +116,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {collapsed ? (
           <div className="my-1 border-t border-slate-800/80 mx-1" aria-hidden="true" />
         ) : (
-          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Menu
+          <div className="px-3 pb-2 text-[11px] font-semibold text-slate-300">
+            Navigasi
           </div>
         )}
 
@@ -172,24 +138,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 collapsed
                   ? 'justify-center px-0 py-2.5 relative group'
                   : 'gap-3 px-3 py-2.5'
-              } rounded-lg text-xs font-medium min-h-[40px] transition-all ${
+              } rounded-[8px] text-xs font-medium min-h-[40px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-400)] ${
                 isActive
                   ? 'bg-[var(--ocean-700)] text-white shadow-xs font-semibold ring-1 ring-white/10'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-white'
               }`}
             >
               <Icon
-                size={collapsed ? 18 : 18}
+                size={18}
                 className={
                   isActive
-                    ? 'text-[var(--ocean-400)] shrink-0'
-                    : 'text-slate-400 shrink-0 group-hover:text-white'
+                    ? 'text-[var(--ocean-300)] shrink-0'
+                    : 'text-slate-300 shrink-0 group-hover:text-white'
                 }
               />
               {collapsed ? (
                 <>
                   <span className="sr-only">{item.name}</span>
-                  <span className="pointer-events-none absolute left-full ml-2 z-50 hidden rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 whitespace-nowrap group-hover:block animate-in fade-in-50 zoom-in-95 duration-150">
+                  <span className="pointer-events-none absolute left-full ml-2 z-50 hidden rounded-[4px] bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 whitespace-nowrap group-hover:block animate-in fade-in-50 zoom-in-95 duration-150">
                     {item.name}
                   </span>
                 </>
@@ -211,18 +177,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             title={collapsed ? 'Perluas sidebar' : 'Kecilkan sidebar'}
             className={`flex items-center ${
               collapsed ? 'justify-center px-0 relative group' : 'gap-3 px-3'
-            } w-full py-2.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-all`}
+            } w-full py-2.5 rounded-[8px] text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-400)]`}
           >
             {collapsed ? (
               <>
-                <ChevronRightIcon size={18} className="text-slate-400 group-hover:text-white shrink-0" />
-                <span className="pointer-events-none absolute left-full ml-2 z-50 hidden rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 whitespace-nowrap group-hover:block animate-in fade-in-50 zoom-in-95 duration-150">
+                <ChevronRightIcon size={18} className="text-slate-300 group-hover:text-white shrink-0" />
+                <span className="pointer-events-none absolute left-full ml-2 z-50 hidden rounded-[4px] bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 whitespace-nowrap group-hover:block animate-in fade-in-50 zoom-in-95 duration-150">
                   Perluas Sidebar
                 </span>
               </>
             ) : (
               <>
-                <ChevronLeftIcon size={16} className="text-slate-400 shrink-0" />
+                <ChevronLeftIcon size={16} className="text-slate-300 shrink-0" />
                 <span className="truncate whitespace-nowrap">Kecilkan Sidebar</span>
               </>
             )}
@@ -236,22 +202,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="py-3 border-t border-slate-800 bg-slate-900/50 shrink-0 flex items-center justify-center relative group cursor-default"
           title="Sistem Aktif"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span className="pointer-events-none absolute left-full ml-2 z-50 hidden rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 whitespace-nowrap group-hover:block animate-in fade-in-50 zoom-in-95 duration-150">
+          <span className="inline-flex rounded-full h-2 w-2 bg-emerald-400" aria-hidden="true" />
+          <span className="pointer-events-none absolute left-full ml-2 z-50 hidden rounded-[4px] bg-slate-900 px-2 py-1 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 whitespace-nowrap group-hover:block animate-in fade-in-50 zoom-in-95 duration-150">
             Sistem Aktif
           </span>
         </div>
       ) : (
-        <div className="px-4 py-3 border-t border-slate-800 text-[11px] text-slate-400 bg-slate-900/50 shrink-0">
+        <div className="px-4 py-3 border-t border-slate-800 text-[11px] text-slate-300 bg-slate-900/50 shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="font-medium text-slate-300 truncate">Sistem Aktif</span>
+            <span className="inline-flex rounded-full h-2 w-2 bg-emerald-400 shrink-0" aria-hidden="true" />
+            <span className="font-medium text-slate-200 truncate">Sistem Aktif</span>
           </div>
         </div>
       )}

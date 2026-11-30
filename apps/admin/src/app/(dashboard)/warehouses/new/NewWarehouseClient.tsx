@@ -23,6 +23,8 @@ export interface InitialWarehouseForEdit {
   city: string;
   province: string;
   address: string | null;
+  imageUrl?: string | null;
+  images?: string[];
   isActive: boolean;
 }
 
@@ -44,12 +46,20 @@ export function NewWarehouseClient({
 
   const [form, setForm] = useState<WarehouseFormValues>(() => {
     if (isEdit && initialWarehouse) {
+      const initialImages =
+        initialWarehouse.images && initialWarehouse.images.length > 0
+          ? initialWarehouse.images
+          : initialWarehouse.imageUrl
+            ? [initialWarehouse.imageUrl]
+            : [];
       return {
         code: initialWarehouse.code,
         name: initialWarehouse.name,
         city: initialWarehouse.city,
         province: initialWarehouse.province,
         address: initialWarehouse.address || '',
+        imageUrl: initialImages[0] || '',
+        images: initialImages,
         isActive: initialWarehouse.isActive,
       };
     }
@@ -59,6 +69,8 @@ export function NewWarehouseClient({
       city: '',
       province: '',
       address: '',
+      imageUrl: '',
+      images: [],
       isActive: true,
     };
   });
@@ -72,9 +84,10 @@ export function NewWarehouseClient({
     const checks = [
       Boolean(form.code.trim()),
       Boolean(form.name.trim()),
-      Boolean(form.city.trim()),
       Boolean(form.province.trim()),
+      Boolean(form.city.trim()),
       Boolean(form.address.trim()),
+      form.images.length > 0 || Boolean(form.imageUrl.trim()),
     ];
     const score = checks.filter(Boolean).length;
     const percentage = Math.round((score / checks.length) * 100);
@@ -99,6 +112,8 @@ export function NewWarehouseClient({
           city: form.city,
           province: form.province,
           address: form.address,
+          imageUrl: form.images[0] || form.imageUrl || null,
+          images: form.images,
           isActive: form.isActive,
         });
         if (res.success) {
@@ -262,6 +277,52 @@ export function NewWarehouseClient({
               </div>
 
               <CardContent className="p-4 space-y-4 bg-white">
+                {form.images.length > 0 || form.imageUrl ? (
+                  <div className="space-y-2">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={form.images[0] || form.imageUrl}
+                        alt={form.name || 'Pratinjau foto gudang'}
+                        className="h-full w-full object-cover"
+                      />
+                      {form.images.length > 1 && (
+                        <span className="absolute right-2 top-2 rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
+                          {form.images.length} Foto
+                        </span>
+                      )}
+                    </div>
+                    {form.images.length > 1 && (
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {form.images.slice(0, 4).map((thumb, idx) => (
+                          <div
+                            key={`${thumb}-${idx}`}
+                            className={`aspect-[4/3] overflow-hidden rounded border bg-slate-100 ${
+                              idx === 0
+                                ? 'border-[var(--ocean-600)] ring-1 ring-[var(--ocean-600)]'
+                                : 'border-slate-200'
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={thumb}
+                              alt={`Pratinjau ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400">
+                    <WarehouseIcon size={24} />
+                    <span className="text-[11px] font-medium">
+                      Belum ada foto fasilitas gudang
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs">
                   <div className="flex items-center gap-2">
                     <ShieldCheckIcon size={16} className="text-[var(--ocean-600)] shrink-0" />

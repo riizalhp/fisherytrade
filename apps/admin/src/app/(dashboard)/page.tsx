@@ -68,10 +68,10 @@ export default async function AdminDashboardPage() {
         },
       }),
     ]);
-    products = p;
-    warehouses = w;
-    orders = o;
-    companyCount = cCount;
+    products = p || [];
+    warehouses = w || [];
+    orders = o || [];
+    companyCount = cCount || 0;
     auditLogs = logs || [];
     stockMutations = mutations || [];
   } catch (err) {
@@ -111,8 +111,8 @@ export default async function AdminDashboardPage() {
     recentActivities.push({
       id: `mut-${m.id}`,
       type: actType,
-      title: `${m.product?.nameId || 'Komoditas'} (${m.quantityKg >= 0 ? '+' : ''}${m.quantityKg.toLocaleString('id-ID')} kg)`,
-      subtitle: `${m.warehouse?.name || 'Gudang'} (${m.warehouse?.code}) ${m.reason ? `· ${m.reason}` : ''}`,
+      title: `${m.product?.nameId || 'Komoditas'} (${(m.quantityKg ?? 0) >= 0 ? '+' : ''}${(m.quantityKg ?? 0).toLocaleString('id-ID')} kg)`,
+      subtitle: `${m.warehouse?.name || 'Gudang'} (${m.warehouse?.code || '-'}) ${m.reason ? `· ${m.reason}` : ''}`,
       badgeText: actionLabel,
       badgeVariant: variant,
       actorName: m.actor?.name || 'Admin',
@@ -152,11 +152,15 @@ export default async function AdminDashboardPage() {
       detailsText = log.details || '';
     }
 
+    const targetInfo = log.targetId
+      ? `${log.targetType || 'Entitas'} (${String(log.targetId).slice(-6)})`
+      : (log.targetType || log.summary || 'Aktivitas sistem');
+
     recentActivities.push({
       id: `audit-${log.id}`,
       type: actType,
       title,
-      subtitle: detailsText || `${log.targetType} (${log.targetId.slice(-6)})`,
+      subtitle: detailsText || targetInfo,
       badgeText: actionLabel,
       badgeVariant: variant,
       actorName: log.actor?.name || 'Admin',

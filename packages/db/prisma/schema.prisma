@@ -110,9 +110,11 @@ model User {
   messages         Message[]
   orders           Order[]
   verifiedProofs   PaymentProof[] @relation("VerifiedByAdmin")
-  auditLogs        AuditLog[]     @relation("AuditLogActor")
-  resolvedAudits   AuditLog[]     @relation("ResolvedByAdmin")
-  stockMutations   StockMutation[]
+  auditLogs           AuditLog[]           @relation("AuditLogActor")
+  resolvedAudits      AuditLog[]           @relation("ResolvedByAdmin")
+  stockMutations      StockMutation[]
+  updatedSiteProfiles SiteProfileSetting[] @relation("SiteProfileUpdatedBy")
+  updatedLandingPages LandingPageConfig[]  @relation("LandingPageUpdatedBy")
 
   @@map("users")
 }
@@ -230,6 +232,36 @@ model CompanyHeroSlide {
   @@map("company_hero_slides")
 }
 
+model SiteProfileSetting {
+  id             String   @id @default("default")
+  brandName      String   @default("FisheryTrade")
+  legalName      String   @default("")
+  email          String   @default("")
+  phone          String   @default("")
+  whatsappNumber String   @default("6282241114959")
+  address        String   @default("") @db.Text
+  linkedinUrl    String   @default("")
+  updatedById    String?
+  updatedBy      User?    @relation("SiteProfileUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt      DateTime @updatedAt
+
+  @@map("site_profile_settings")
+}
+
+model LandingPageConfig {
+  id            String    @id @default("company-landing")
+  publishedJson Json?     @db.JsonB
+  draftJson     Json?     @db.JsonB
+  version       Int       @default(1)
+  publishedAt   DateTime?
+  updatedById   String?
+  updatedBy     User?     @relation("LandingPageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("landing_page_configs")
+}
+
 // Pilihan master untuk form produk (bentuk olahan, grade, dll). Dikelola dari /settings.
 model ProductOption {
   id        String   @id @default(cuid())
@@ -279,6 +311,8 @@ model Warehouse {
   city           String           // e.g. "Jakarta Utara"
   province       String           // e.g. "DKI Jakarta"
   address        String?
+  imageUrl       String?
+  images         String[]         @default([])
   isActive       Boolean          @default(true)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt

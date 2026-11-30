@@ -10,6 +10,11 @@ interface BannerCropModalProps {
   imageUrl: string;
   onClose: () => void;
   onApplyCrop: (result: { blob: Blob; previewUrl: string }) => void;
+  aspectRatio?: number;
+  outputWidth?: number;
+  outputHeight?: number;
+  ratioLabel?: string;
+  title?: string;
 }
 
 interface CropBox {
@@ -21,10 +26,10 @@ interface CropBox {
 
 type DragMode = 'move' | 'tl' | 'tr' | 'bl' | 'br' | null;
 
-const ASPECT_RATIO = 16 / 9;
+const DEFAULT_ASPECT_RATIO = 16 / 9;
 const MIN_BOX_WIDTH = 96;
-const OUTPUT_WIDTH = 1600;
-const OUTPUT_HEIGHT = 900;
+const DEFAULT_OUTPUT_WIDTH = 1600;
+const DEFAULT_OUTPUT_HEIGHT = 900;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), Math.max(min, max));
@@ -41,6 +46,11 @@ export function BannerCropModal({
   imageUrl,
   onClose,
   onApplyCrop,
+  aspectRatio = DEFAULT_ASPECT_RATIO,
+  outputWidth = DEFAULT_OUTPUT_WIDTH,
+  outputHeight = DEFAULT_OUTPUT_HEIGHT,
+  ratioLabel = '16:9',
+  title = 'Crop Gambar Banner',
 }: BannerCropModalProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -91,18 +101,18 @@ export function BannerCropModal({
       if (width <= 0 || height <= 0) return;
 
       let maxW = width;
-      let maxH = maxW / ASPECT_RATIO;
+      let maxH = maxW / aspectRatio;
 
       if (maxH > height) {
         maxH = height;
-        maxW = maxH * ASPECT_RATIO;
+        maxW = maxH * aspectRatio;
       }
 
       maxBoxRef.current = { w: maxW, h: maxH };
       setMaxBoxSize({ w: maxW, h: maxH });
 
       const nextW = Math.round(maxW * scale);
-      const nextH = Math.round(nextW / ASPECT_RATIO);
+      const nextH = Math.round(nextW / aspectRatio);
 
       const prev = cropBoxRef.current;
       const centerX = reset || prev.w === 0 ? width / 2 : prev.x + prev.w / 2;
@@ -118,7 +128,7 @@ export function BannerCropModal({
       cropBoxRef.current = nextBox;
       setCropBox(nextBox);
     },
-    []
+    [aspectRatio]
   );
 
   const syncStage = useCallback(
@@ -218,29 +228,29 @@ export function BannerCropModal({
         let w = base.w;
 
         if (drag.mode === 'br') {
-          const maxW = Math.min(width - base.x, (height - base.y) * ASPECT_RATIO);
+          const maxW = Math.min(width - base.x, (height - base.y) * aspectRatio);
           w = clamp(base.w + deltaX, MIN_BOX_WIDTH, maxW);
-          next = { x: base.x, y: base.y, w: Math.round(w), h: Math.round(w / ASPECT_RATIO) };
+          next = { x: base.x, y: base.y, w: Math.round(w), h: Math.round(w / aspectRatio) };
         } else if (drag.mode === 'bl') {
           const right = base.x + base.w;
-          const maxW = Math.min(right, (height - base.y) * ASPECT_RATIO);
+          const maxW = Math.min(right, (height - base.y) * aspectRatio);
           w = clamp(base.w - deltaX, MIN_BOX_WIDTH, maxW);
           const roundW = Math.round(w);
-          next = { x: Math.round(right - roundW), y: base.y, w: roundW, h: Math.round(roundW / ASPECT_RATIO) };
+          next = { x: Math.round(right - roundW), y: base.y, w: roundW, h: Math.round(roundW / aspectRatio) };
         } else if (drag.mode === 'tr') {
           const bottom = base.y + base.h;
-          const maxW = Math.min(width - base.x, bottom * ASPECT_RATIO);
+          const maxW = Math.min(width - base.x, bottom * aspectRatio);
           w = clamp(base.w + deltaX, MIN_BOX_WIDTH, maxW);
           const roundW = Math.round(w);
-          const roundH = Math.round(roundW / ASPECT_RATIO);
+          const roundH = Math.round(roundW / aspectRatio);
           next = { x: base.x, y: Math.round(bottom - roundH), w: roundW, h: roundH };
         } else {
           const right = base.x + base.w;
           const bottom = base.y + base.h;
-          const maxW = Math.min(right, bottom * ASPECT_RATIO);
+          const maxW = Math.min(right, bottom * aspectRatio);
           w = clamp(base.w - deltaX, MIN_BOX_WIDTH, maxW);
           const roundW = Math.round(w);
-          const roundH = Math.round(roundW / ASPECT_RATIO);
+          const roundH = Math.round(roundW / aspectRatio);
           next = {
             x: Math.round(right - roundW),
             y: Math.round(bottom - roundH),
@@ -274,7 +284,7 @@ export function BannerCropModal({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [isDragging]);
+  }, [isDragging, aspectRatio]);
 
   const handleApply = async () => {
     const img = imgRef.current;
@@ -296,15 +306,15 @@ export function BannerCropModal({
       const sh = Math.round(box.h * scaleY);
 
       const canvas = document.createElement('canvas');
-      canvas.width = OUTPUT_WIDTH;
-      canvas.height = OUTPUT_HEIGHT;
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
       const ctx = canvas.getContext('2d');
 
       if (!ctx) throw new Error('Gagal menginisialisasi canvas crop.');
 
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outputWidth, outputHeight);
 
       const blob = await new Promise<Blob | null>((resolve) => {
         canvas.toBlob((b) => resolve(b), 'image/webp', 0.94);
@@ -351,13 +361,13 @@ export function BannerCropModal({
         <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <h3 id="banner-crop-modal-title" className="text-sm font-bold text-slate-900">
-              Crop Gambar Banner
+              {title}
             </h3>
             <Badge
               variant="outline"
               className="text-[11px] bg-white border-slate-200 text-slate-700 font-mono font-semibold"
             >
-              16:9 · 1600×900
+              {ratioLabel} · {outputWidth}×{outputHeight}
             </Badge>
           </div>
           <button
@@ -487,7 +497,7 @@ export function BannerCropModal({
           </div>
 
           <p className="text-xs text-slate-600 text-center">
-            Geser kotak biru atau tarik sudut untuk memilih area banner 16:9.
+            Geser kotak biru atau tarik sudut untuk memilih area potong {ratioLabel}.
           </p>
 
           {/* Compact Single-Row Controls */}

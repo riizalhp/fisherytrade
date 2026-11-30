@@ -220,8 +220,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
                   {isEn
-                    ? 'Ready stock ready to ship from our certified warehouses'
-                    : 'Stok siap ekspor langsung dari cold storage berizin'}
+                    ? 'Export-ready frozen seafood stock from our cold storage network'
+                    : 'Stok hasil laut beku siap ekspor dari jaringan cold storage kami'}
                 </p>
               </div>
 
@@ -282,13 +282,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
                       {/* Form, Grade & Warehouse Location */}
                       <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                        {p.grade ? `${p.grade} Â· ` : ''}{p.form}{warehousesWithStock > 0 ? (isEn ? ` Â· In ${warehousesWithStock} warehouses` : ` Â· Di ${warehousesWithStock} gudang`) : ''}
+                        {p.grade ? `${p.grade} · ` : ''}{p.form}{warehousesWithStock > 0 ? (isEn ? ` · In ${warehousesWithStock} warehouses` : ` · Di ${warehousesWithStock} gudang`) : ''}
                       </p>
 
                       {/* MOQ & Total Stock Available */}
                       <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-600 font-medium border-t border-slate-100 pt-1.5">
                         <span>MOQ {formatKg(p.minOrderKg, loc)}</span>
-                        <span className="text-slate-300">Â·</span>
+                        <span className="text-slate-300">·</span>
                         <span className="text-emerald-700 font-bold">{formatKg(p.totalStockKg, loc)}</span>
                       </div>
                     </div>
@@ -344,7 +344,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 href={href(loc, '/cara-membeli')}
                 className="text-xs font-bold text-ocean-700 hover:underline"
               >
-                {isEn ? 'Full Guide â†’' : 'Panduan Lengkap â†’'}
+                {isEn ? 'Full Guide →' : 'Panduan Lengkap →'}
               </Link>
             </div>
 
@@ -469,7 +469,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {isEn ? 'Have custom inquiries?' : 'Punya spesifikasi pesanan khusus?'}
               </p>
               <Link href={href(loc, '/faq')} className="text-xs font-bold text-ocean-700 hover:underline">
-                {isEn ? 'View all FAQ â†’' : 'Lihat semua FAQ â†’'}
+                {isEn ? 'View all FAQ →' : 'Lihat semua FAQ →'}
               </Link>
             </div>
           </section>

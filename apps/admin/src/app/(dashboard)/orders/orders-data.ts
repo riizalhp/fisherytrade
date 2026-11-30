@@ -459,19 +459,27 @@ export function saveStoredOrders(orders: OrderItemData[]): void {
 }
 
 export function terbilang(nominal: number): string {
+  const clean = Math.floor(Math.max(0, Number(nominal) || 0));
+  if (clean === 0) return 'Nol';
+
   const bilangan = [
     '', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima',
     'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'
   ];
 
-  if (nominal < 12) return bilangan[nominal];
-  if (nominal < 20) return terbilang(nominal - 10) + ' Belas';
-  if (nominal < 100) return terbilang(Math.floor(nominal / 10)) + ' Puluh ' + terbilang(nominal % 10);
-  if (nominal < 200) return 'Seratus ' + terbilang(nominal - 100);
-  if (nominal < 1000) return terbilang(Math.floor(nominal / 100)) + ' Ratus ' + terbilang(nominal % 100);
-  if (nominal < 2000) return 'Seribu ' + terbilang(nominal - 1000);
-  if (nominal < 1000000) return terbilang(Math.floor(nominal / 1000)) + ' Ribu ' + terbilang(nominal % 1000);
-  if (nominal < 1000000000) return terbilang(Math.floor(nominal / 1000000)) + ' Juta ' + terbilang(nominal % 1000000);
-  if (nominal < 1000000000000) return terbilang(Math.floor(nominal / 1000000000)) + ' Miliar ' + terbilang(nominal % 1000000000);
-  return 'Nominal Terlalu Besar';
+  const convert = (n: number): string => {
+    if (n === 0) return '';
+    if (n < 12) return bilangan[n];
+    if (n < 20) return `${convert(n - 10)} Belas`.trim();
+    if (n < 100) return `${convert(Math.floor(n / 10))} Puluh ${convert(n % 10)}`.trim();
+    if (n < 200) return `Seratus ${convert(n - 100)}`.trim();
+    if (n < 1000) return `${convert(Math.floor(n / 100))} Ratus ${convert(n % 100)}`.trim();
+    if (n < 2000) return `Seribu ${convert(n - 1000)}`.trim();
+    if (n < 1000000) return `${convert(Math.floor(n / 1000))} Ribu ${convert(n % 1000)}`.trim();
+    if (n < 1000000000) return `${convert(Math.floor(n / 1000000))} Juta ${convert(n % 1000000)}`.trim();
+    if (n < 1000000000000) return `${convert(Math.floor(n / 1000000000))} Miliar ${convert(n % 1000000000)}`.trim();
+    return 'Nominal Terlalu Besar';
+  };
+
+  return convert(clean);
 }

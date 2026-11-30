@@ -6,7 +6,8 @@
     "db:tunnel": "ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -N -L 5433:127.0.0.1:5432 -L 8888:127.0.0.1:8888 fishery-vps",
     "build": "turbo build",
     "typecheck": "turbo typecheck",
-    "lint": "turbo lint",
+    "check:forms": "node scripts/check-design-system-forms.mjs",
+    "lint": "node scripts/check-design-system-forms.mjs && turbo lint",
     "clean": "turbo clean",
     "supabase": "supabase"
   },

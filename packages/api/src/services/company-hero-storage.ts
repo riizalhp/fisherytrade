@@ -1,5 +1,6 @@
 import { prisma } from '@fisherytrade/db';
 import { deleteFromSeaweed } from './storage.js';
+import { triggerWebRevalidation } from './revalidate-web.js';
 
 export interface CompanyHeroSettings {
   id: string;
@@ -384,6 +385,8 @@ export async function publishCompanyHero(
       await deleteFromSeaweed(key);
     }
   }
+
+  await triggerWebRevalidation(['landing-page'], ['/id/perusahaan', '/en/perusahaan']);
 
   return getCompanyHeroAdminData();
 }

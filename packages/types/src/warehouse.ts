@@ -8,6 +8,8 @@ export interface Warehouse {
   city: string;
   province: string;
   address: string;
+  imageUrl?: string | null;
+  images?: string[];
   capacityTons: number;
   currentOccupancyTons: number;
   operationalStatus?: string;

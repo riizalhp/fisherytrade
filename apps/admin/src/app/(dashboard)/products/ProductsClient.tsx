@@ -177,6 +177,12 @@ export function ProductsClient({
 
   // Consolidated Telemetry
   const totalCount = products.length;
+  const filterStatusLabel =
+    statusFilter === 'active'
+      ? 'komoditas aktif'
+      : statusFilter === 'inactive'
+        ? 'komoditas nonaktif'
+        : 'komoditas';
 
   const handleToggleStatus = (product: ProductItem) => {
     const nextState = !product.isActive;
@@ -267,11 +273,11 @@ Rantai Dingin: -18°C s/d -22°C`;
             type="button"
             variant="outline"
             onClick={() => setIsManageOptionsOpen(true)}
-            className="text-xs min-h-[44px] px-3.5 border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 shrink-0 font-semibold"
-            title="Kelola Pilihan Bentuk Olahan & Mutu/Grade Standar"
+            className="text-xs min-h-[44px] px-3.5 border-slate-300 text-slate-700 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-1.5 shrink-0 font-semibold"
+            title="Kelola Pilihan Olahan, Grade, dan Kemasan"
           >
             <SettingsIcon size={14} />
-            <span>Olahan &amp; Grade</span>
+            <span>Opsi Katalog</span>
           </Button>
         </div>
 
@@ -289,78 +295,77 @@ Rantai Dingin: -18°C s/d -22°C`;
         {/* Left Column: Master Table (Gets maximum width and space) */}
         <div className="flex-1 min-w-0 w-full space-y-3">
           <Card className="border-slate-200 bg-white shadow-xs rounded-xl overflow-hidden">
-            {/* Table Toolbar (Spacious & Clean like Image 2) */}
-            <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="relative flex-1 max-w-md min-w-[220px]">
-                <SearchIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            {/* Table Toolbar */}
+            <div className="p-3 sm:px-4 sm:py-3 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="relative flex-1 max-w-sm min-w-[200px]">
+                <SearchIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" />
                 <Input
                   type="text"
-                  placeholder="Cari nama komoditas, SKU, atau spesies..."
+                  placeholder="Cari komoditas, SKU, atau spesies..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 text-xs h-9 w-full bg-white"
+                  className="pl-8 pr-8 text-xs min-h-[44px] sm:min-h-0 sm:h-9 w-full bg-white border-slate-300 text-slate-900 placeholder:text-slate-500"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 p-1.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-600)]"
                     aria-label="Hapus pencarian"
                   >
-                    <CloseIcon size={12} />
+                    <CloseIcon size={13} />
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <span className="text-xs text-slate-500 hidden sm:inline">
-                  Menampilkan <strong className="text-slate-900">{filteredProducts.length} dari {totalCount}</strong> komoditas aktif
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-600 hidden md:inline whitespace-nowrap">
+                  <strong className="text-slate-900">{filteredProducts.length}/{totalCount}</strong> {filterStatusLabel}
                 </span>
 
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
-                  className="h-9 px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-[var(--ocean-600)]"
+                  className="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 py-1 text-xs border border-slate-300 rounded-md bg-white text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-600)] focus-visible:ring-offset-1 cursor-pointer"
                   aria-label="Filter status komoditas"
                 >
                   <option value="all">Semua Status</option>
-                  <option value="active">Aktif Saja</option>
-                  <option value="inactive">Non-Aktif Saja</option>
+                  <option value="active">Aktif</option>
+                  <option value="inactive">Nonaktif</option>
                 </select>
 
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
+                  aria-expanded={showInspector}
                   onClick={() => setShowInspector(!showInspector)}
-                  className="h-9 px-3 text-xs hidden xl:flex items-center gap-1.5 text-slate-700 hover:text-slate-900"
+                  className="min-h-[44px] sm:min-h-0 sm:h-9 px-3 text-xs hidden xl:flex items-center gap-1.5 border-slate-300 text-slate-700 hover:text-slate-900 whitespace-nowrap"
                 >
-                  <span>{showInspector ? 'Sembunyikan Panel' : 'Buka Panel'}</span>
+                  <span>{showInspector ? 'Tutup Detail' : 'Panel Detail'}</span>
                 </Button>
               </div>
             </div>
 
-            {/* Table (5 Natural Columns, Zero Cramping, Full Width) */}
+            {/* Table (5 Compact Columns — Fits cleanly with or without Inspector) */}
             <CardContent className="p-0">
               <div className="overflow-x-auto w-full">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-slate-50/80">
-                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 w-[130px]">
-                        SKU
+                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4">
+                        Komoditas &amp; SKU
                       </TableHead>
-                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 min-w-[200px]">
-                        Komoditas (ID / Latin)
+                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4">
+                        Olahan &amp; Mutu
                       </TableHead>
-                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 min-w-[160px]">
-                        Bentuk Olahan
+                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right">
+                        Harga &amp; MOQ
                       </TableHead>
-                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right w-[100px]">
-                        MOQ
+                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 w-[96px]">
+                        Status
                       </TableHead>
-                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right min-w-[120px]">
-                        Harga Acuan
-                      </TableHead>
-                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right w-[100px]">
+                      <TableHead className="font-semibold text-slate-700 text-xs py-3 px-4 text-right w-[88px]">
                         Aksi
                       </TableHead>
                     </TableRow>
@@ -368,73 +373,93 @@ Rantai Dingin: -18°C s/d -22°C`;
                   <TableBody>
                     {filteredProducts.length > 0 ? (
                       filteredProducts.map((p) => {
-                        const isSelected = selectedProduct?.id === p.id;
+                        const isSelected = showInspector && selectedProduct?.id === p.id;
                         return (
                           <TableRow
                             key={p.id}
+                            tabIndex={0}
+                            aria-selected={isSelected}
                             onClick={() => {
                               setSelectedProduct(p);
                               if (!showInspector) setShowInspector(true);
                             }}
-                            className={`cursor-pointer transition-colors ${
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setSelectedProduct(p);
+                                if (!showInspector) setShowInspector(true);
+                              }
+                            }}
+                            className={`cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ocean-600)] ${
                               isSelected
-                                ? 'bg-teal-50/50 hover:bg-teal-50/70 border-l-4 border-l-[var(--ocean-600)]'
+                                ? 'bg-[#DCF2EF]/60 hover:bg-[#DCF2EF]/80'
                                 : 'hover:bg-slate-50/80'
-                            } ${!p.isActive ? 'opacity-65' : ''}`}
+                            }`}
                           >
-                            <TableCell className="font-mono font-bold text-[var(--ocean-900)] text-xs px-4 py-3.5 whitespace-nowrap">
-                              {p.sku}
+                            <TableCell className="px-4 py-3.5">
+                              <span className="block font-semibold text-slate-900 text-xs leading-snug">
+                                {p.nameId}
+                              </span>
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-[11px] text-slate-600">
+                                <span className="italic">{p.species}</span>
+                                <span aria-hidden="true" className="text-slate-400">·</span>
+                                <span className="font-mono text-slate-600">{p.sku}</span>
+                              </div>
                             </TableCell>
                             <TableCell className="px-4 py-3.5">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-semibold text-slate-900 text-xs leading-snug">
-                                  {p.nameId}
-                                </span>
-                                {!p.isActive && (
-                                  <Badge variant="outline" className="text-[10px] text-slate-500">
-                                    Nonaktif
-                                  </Badge>
-                                )}
-                              </div>
-                              <span className="block text-[11px] text-slate-600 font-normal italic mt-0.5">
-                                {p.species}
+                              <span className="block text-xs font-medium text-slate-800 leading-snug">
+                                {p.form}
                               </span>
-                            </TableCell>
-                            <TableCell className="text-xs text-slate-700 px-4 py-3.5">
-                              <span>{p.form}</span>
                               {p.grade && (
-                                <Badge variant="secondary" className="text-[10px] ml-1.5 font-medium whitespace-nowrap">
+                                <span className="block text-[11px] text-slate-600 mt-0.5">
                                   {p.grade}
-                                </Badge>
+                                </span>
                               )}
                             </TableCell>
-                            <TableCell className="text-right text-xs font-semibold tabular-nums text-slate-800 px-4 py-3.5 whitespace-nowrap">
-                              {p.minOrderKg.toLocaleString('id-ID')} kg
+                            <TableCell className="text-right px-4 py-3.5 whitespace-nowrap">
+                              <span className="block text-xs font-semibold tabular-nums text-slate-900 leading-snug">
+                                {p.refPriceIdr > 0
+                                  ? `Rp ${p.refPriceIdr.toLocaleString('id-ID')} / kg`
+                                  : 'Harga perlu dikonfirmasi'}
+                              </span>
+                              <span className="block text-[11px] tabular-nums text-slate-600 mt-0.5">
+                                MOQ {p.minOrderKg.toLocaleString('id-ID')} kg
+                              </span>
                             </TableCell>
-                            <TableCell className="text-right font-bold tabular-nums text-[var(--ocean-600)] text-xs px-4 py-3.5 whitespace-nowrap">
-                              Rp {p.refPriceIdr.toLocaleString('id-ID')}
+                            <TableCell className="px-4 py-3.5 whitespace-nowrap">
+                              <Badge
+                                variant={p.isActive ? 'success' : 'outline'}
+                                className={
+                                  p.isActive
+                                    ? 'text-[11px] font-semibold'
+                                    : 'text-[11px] font-medium bg-slate-100 border-slate-300 text-slate-700'
+                                }
+                              >
+                                {p.isActive ? 'Aktif' : 'Nonaktif'}
+                              </Badge>
                             </TableCell>
                             <TableCell
-                              className="px-4 py-3.5 text-right whitespace-nowrap"
+                              className="px-3 py-3.5 text-right whitespace-nowrap"
                               onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
                             >
-                              <div className="inline-flex items-center justify-end gap-1.5">
+                              <div className="inline-flex items-center justify-end gap-0.5">
                                 <Link
                                   href={`/products/${p.id}/edit`}
                                   aria-label={`Edit produk ${p.nameId}`}
                                   title="Edit produk"
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-[var(--ocean-700)] transition-colors"
+                                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-600)]"
                                 >
-                                  <EditIcon size={14} />
+                                  <EditIcon size={15} />
                                 </Link>
                                 <button
                                   type="button"
                                   onClick={() => handleOpenDelete(p)}
                                   aria-label={`Hapus produk ${p.nameId}`}
                                   title="Hapus produk"
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                                  className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-600)]"
                                 >
-                                  <TrashIcon size={14} />
+                                  <TrashIcon size={15} />
                                 </button>
                               </div>
                             </TableCell>
@@ -443,24 +468,38 @@ Rantai Dingin: -18°C s/d -22°C`;
                       })
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center py-12 text-slate-500">
-                          <div className="flex flex-col items-center justify-center space-y-2">
-                            <AlertCircleIcon size={32} className="text-slate-300" />
-                            <span className="text-xs font-semibold text-slate-700">
-                              Tidak ada komoditas yang cocok dengan kriteria pencarian.
+                        <TableCell colSpan={5} className="text-center py-12 text-slate-600">
+                          <div className="flex flex-col items-center justify-center space-y-2.5">
+                            <AlertCircleIcon size={32} className="text-slate-400" />
+                            <span className="text-xs font-semibold text-slate-800">
+                              {totalCount === 0
+                                ? 'Belum ada produk di katalog.'
+                                : 'Tidak ada produk yang cocok dengan filter ini.'}
                             </span>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSearchQuery('');
-                                setStatusFilter('all');
-                                setSpeciesFilter('all');
-                              }}
-                              className="mt-1 text-xs"
-                            >
-                              Reset Filter
-                            </Button>
+                            {totalCount === 0 ? (
+                              <Link href="/products/new">
+                                <Button
+                                  size="sm"
+                                  className="mt-1 text-xs min-h-[44px] sm:min-h-0 sm:h-9 px-4 bg-[var(--ocean-600)] hover:bg-[var(--ocean-700)] text-white font-semibold"
+                                >
+                                  Tambah Produk Pertama
+                                </Button>
+                              </Link>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setSearchQuery('');
+                                  setStatusFilter('all');
+                                  setSpeciesFilter('all');
+                                }}
+                                className="mt-1 text-xs min-h-[44px] sm:min-h-0 sm:h-9 px-4 border-slate-300 text-slate-700"
+                              >
+                                Hapus Filter
+                              </Button>
+                            )}
                           </div>
                         </TableCell>
                       </TableRow>
@@ -470,9 +509,9 @@ Rantai Dingin: -18°C s/d -22°C`;
               </div>
 
               {/* Mobile Table Scroll Helper Hint */}
-              <div className="xl:hidden px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+              <div className="xl:hidden px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
                 <span>Klik baris untuk membuka rincian spesifikasi teknis</span>
-                <span className="font-bold text-slate-700">↓</span>
+                <span className="font-bold text-slate-800">↓</span>
               </div>
             </CardContent>
           </Card>
@@ -500,14 +539,18 @@ Rantai Dingin: -18°C s/d -22°C`;
                 )}
                 <CardHeader className="p-4 sm:p-5 pb-3 border-b border-slate-100">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[var(--ocean-700)] bg-[var(--ocean-50)] px-2 py-0.5 rounded">
+                    <span className="font-mono text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                       {selectedProduct.sku}
                     </span>
                     <Badge
                       variant={selectedProduct.isActive ? 'success' : 'outline'}
-                      className="text-[10px]"
+                      className={
+                        selectedProduct.isActive
+                          ? 'text-[11px] font-semibold'
+                          : 'text-[11px] font-medium bg-slate-100 border-slate-300 text-slate-700'
+                      }
                     >
-                      {selectedProduct.isActive ? '● Siap Ekspor' : '● Non-Aktif'}
+                      {selectedProduct.isActive ? 'Aktif · Siap Ekspor' : 'Nonaktif'}
                     </Badge>
                   </div>
                   <div className="mt-2">
@@ -523,24 +566,24 @@ Rantai Dingin: -18°C s/d -22°C`;
                 <CardContent className="p-4 sm:p-5 space-y-3.5 text-xs">
                   {/* Block 1: Mutu & Olahan */}
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/70 space-y-2">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <div className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
                       Spesifikasi Mutu Organoleptik
                     </div>
                     <div className="space-y-1.5 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Bentuk Olahan:</span>
+                        <span className="text-slate-600">Bentuk Olahan:</span>
                         <span className="font-semibold text-slate-800 text-right">{selectedProduct.form}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Grade Mutu:</span>
-                        <span className="font-semibold text-slate-800">{selectedProduct.grade || 'Grade A'}</span>
+                        <span className="text-slate-600">Grade Mutu:</span>
+                        <span className="font-semibold text-slate-800">{selectedProduct.grade || 'Standar'}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Glazing Rate:</span>
+                        <span className="text-slate-600">Glazing Rate:</span>
                         <span className="font-semibold text-slate-800 font-mono">10% Net Weight</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Kalibrasi Ukuran:</span>
+                        <span className="text-slate-600">Kalibrasi Ukuran:</span>
                         <span className="font-semibold text-slate-800 font-mono">Standar Ekspor</span>
                       </div>
                     </div>
@@ -548,42 +591,42 @@ Rantai Dingin: -18°C s/d -22°C`;
 
                   {/* Block 2: Cold Chain & Packing */}
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/70 space-y-2">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <div className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
                       Cold-Chain & Standar Kemasan
                     </div>
                     <div className="space-y-1.5 text-xs">
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500">Suhu Cold Storage:</span>
+                        <span className="text-slate-600">Suhu Cold Storage:</span>
                         <span className="font-bold font-mono text-slate-800">-18°C s/d -22°C</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500">Tipe Pembekuan:</span>
+                        <span className="text-slate-600">Tipe Pembekuan:</span>
                         <span className="font-medium text-slate-800">Air Blast Frozen (ABF)</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500">Kemasan Master:</span>
+                        <span className="text-slate-600">Kemasan Master:</span>
                         <span className="font-medium text-slate-800 text-right">{selectedProduct.packaging}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500">Harmonized Code:</span>
+                        <span className="text-slate-600">Harmonized Code:</span>
                         <span className="font-mono font-semibold text-slate-700">HS 0307.52.00</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Block 3: Container Commercial Calculation */}
-                  <div className="p-3.5 bg-teal-50/60 rounded-lg border border-teal-200 space-y-1.5">
-                    <div className="flex justify-between items-center text-[10px] font-bold text-teal-800 uppercase tracking-wider">
-                      <span>Simulasi 1x20' FCL Reefer</span>
-                      <span>14.000 kg</span>
+                  <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5">
+                    <div className="flex justify-between items-center text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                      <span>Simulasi 1x20&apos; FCL Reefer</span>
+                      <span className="tabular-nums">14.000 kg</span>
                     </div>
                     <div className="flex justify-between items-baseline pt-0.5">
-                      <span className="text-xs text-teal-900 font-medium">Nilai Muatan Kontainer:</span>
-                      <span className="text-sm font-bold font-mono text-[var(--ocean-700)]">
+                      <span className="text-xs text-slate-700 font-medium">Nilai Muatan Kontainer:</span>
+                      <span className="text-sm font-bold tabular-nums text-slate-900">
                         Rp {(selectedProduct.refPriceIdr * 14000).toLocaleString('id-ID')}
                       </span>
                     </div>
-                    <div className="text-[10px] text-teal-700 font-mono">
+                    <div className="text-[11px] text-slate-600 font-mono tabular-nums">
                       Estimasi Ekspor: ~${Math.round((selectedProduct.refPriceIdr * 14000) / 15800).toLocaleString('en-US')} USD (FOB)
                     </div>
                   </div>
@@ -595,7 +638,7 @@ Rantai Dingin: -18°C s/d -22°C`;
                         <Button
                           type="button"
                           variant="outline"
-                          className="w-full text-xs min-h-[38px] flex items-center justify-center gap-1.5 font-semibold"
+                          className="w-full text-xs min-h-[44px] border-slate-300 text-slate-700 flex items-center justify-center gap-1.5 font-semibold"
                         >
                           <EditIcon size={13} />
                           <span>Edit Produk</span>
@@ -605,7 +648,7 @@ Rantai Dingin: -18°C s/d -22°C`;
                         type="button"
                         variant="outline"
                         onClick={() => handleCopySpec(selectedProduct)}
-                        className="text-xs min-h-[38px] flex items-center justify-center gap-1.5"
+                        className="text-xs min-h-[44px] border-slate-300 text-slate-700 flex items-center justify-center gap-1.5 font-semibold"
                       >
                         <FileTextIcon size={13} />
                         <span>Salin Spec</span>
@@ -617,23 +660,23 @@ Rantai Dingin: -18°C s/d -22°C`;
                         variant={selectedProduct.isActive ? 'outline' : 'default'}
                         disabled={isPending && togglingId === selectedProduct.id}
                         onClick={() => handleToggleStatus(selectedProduct)}
-                        className={`text-xs min-h-[38px] font-semibold ${
+                        className={`text-xs min-h-[44px] font-semibold ${
                           selectedProduct.isActive
-                            ? 'border-amber-300 text-amber-700 hover:bg-amber-50'
+                            ? 'border-amber-300 text-amber-800 hover:bg-amber-50'
                             : 'bg-emerald-600 text-white hover:bg-emerald-700'
                         }`}
                       >
                         {isPending && togglingId === selectedProduct.id
                           ? 'Menyimpan...'
                           : selectedProduct.isActive
-                            ? 'Non-aktifkan'
+                            ? 'Nonaktifkan'
                             : 'Aktifkan'}
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => handleOpenDelete(selectedProduct)}
-                        className="text-xs min-h-[38px] border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold flex items-center justify-center gap-1.5"
+                        className="text-xs min-h-[44px] border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold flex items-center justify-center gap-1.5"
                       >
                         <TrashIcon size={13} />
                         <span>Hapus</span>
@@ -643,10 +686,10 @@ Rantai Dingin: -18°C s/d -22°C`;
                 </CardContent>
               </Card>
             ) : (
-              <Card className="border-slate-200 bg-white shadow-xs rounded-xl p-8 text-center text-slate-500">
-                <AlertCircleIcon size={32} className="mx-auto text-slate-300 mb-2" />
-                <p className="text-xs font-semibold text-slate-700">Pilih komoditas untuk inspeksi</p>
-                <p className="text-[11px] text-slate-500 mt-1">
+              <Card className="border-slate-200 bg-white shadow-xs rounded-xl p-8 text-center text-slate-600">
+                <AlertCircleIcon size={32} className="mx-auto text-slate-400 mb-2" />
+                <p className="text-xs font-semibold text-slate-800">Pilih komoditas untuk inspeksi</p>
+                <p className="text-[11px] text-slate-600 mt-1">
                   Klik salah satu baris di tabel sebelah kiri untuk menampilkan rincian teknis.
                 </p>
               </Card>

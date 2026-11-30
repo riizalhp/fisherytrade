@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { router, publicProcedure, adminProcedure } from '../trpc.js';
 import { TRPCError } from '@trpc/server';
+import { deleteFromSeaweed } from '../services/storage.js';
 
 const warehouseCodeSchema = z
   .string()
@@ -129,6 +130,8 @@ export const warehouseRouter = router({
         city: z.string().trim().min(2, 'Kota / kabupaten wajib diisi').max(80),
         province: z.string().trim().min(2, 'Provinsi wajib diisi').max(80),
         address: z.string().trim().max(500).optional(),
+        imageUrl: z.string().trim().max(500).nullable().optional(),
+        images: z.array(z.string().trim().max(500)).max(12).optional(),
         isActive: z.boolean().default(true),
       })
     )
@@ -146,6 +149,12 @@ export const warehouseRouter = router({
           });
         }
 
+        const rawImages = (input.images ?? []).map((u) => u.trim()).filter(Boolean);
+        const singleImage = input.imageUrl?.trim() || null;
+        const finalImages =
+          rawImages.length > 0 ? Array.from(new Set(rawImages)) : singleImage ? [singleImage] : [];
+        const finalPrimary = finalImages[0] ?? null;
+
         const created = await tx.warehouse.create({
           data: {
             code: input.code,
@@ -153,6 +162,8 @@ export const warehouseRouter = router({
             city: input.city,
             province: input.province,
             address: input.address?.trim() || null,
+            imageUrl: finalPrimary,
+            images: finalImages,
             isActive: input.isActive,
           },
           include: {
@@ -193,6 +204,8 @@ export const warehouseRouter = router({
                 name: created.name,
                 city: created.city,
                 province: created.province,
+                imageUrl: created.imageUrl,
+                images: created.images,
                 isActive: created.isActive,
               }),
             },
@@ -213,12 +226,14 @@ export const warehouseRouter = router({
           city: z.string().trim().min(2, 'Kota / kabupaten wajib diisi').max(80).optional(),
           province: z.string().trim().min(2, 'Provinsi wajib diisi').max(80).optional(),
           address: z.string().trim().max(500).nullable().optional(),
+          imageUrl: z.string().trim().max(500).nullable().optional(),
+          images: z.array(z.string().trim().max(500)).max(12).optional(),
           isActive: z.boolean().optional(),
         }),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      return await ctx.db.$transaction(async (tx) => {
+      const result = await ctx.db.$transaction(async (tx) => {
         const existing = await tx.warehouse.findUnique({
           where: { id: input.id },
         });
@@ -243,6 +258,20 @@ export const warehouseRouter = router({
           }
         }
 
+        let nextImages: string[] | undefined;
+        let nextPrimary: string | null | undefined;
+        if (input.data.images !== undefined) {
+          const cleaned = Array.from(
+            new Set(input.data.images.map((u) => u.trim()).filter(Boolean))
+          );
+          nextImages = cleaned;
+          nextPrimary = cleaned[0] ?? null;
+        } else if (input.data.imageUrl !== undefined) {
+          const single = input.data.imageUrl?.trim() || null;
+          nextPrimary = single;
+          nextImages = single ? [single] : [];
+        }
+
         const updated = await tx.warehouse.update({
           where: { id: input.id },
           data: {
@@ -254,6 +283,8 @@ export const warehouseRouter = router({
               input.data.address !== undefined
                 ? input.data.address?.trim() || null
                 : undefined,
+            imageUrl: nextPrimary,
+            images: nextImages,
             isActive: input.data.isActive,
           },
           include: {
@@ -295,6 +326,8 @@ export const warehouseRouter = router({
                   name: existing.name,
                   city: existing.city,
                   province: existing.province,
+                  imageUrl: existing.imageUrl,
+                  images: existing.images,
                   isActive: existing.isActive,
                 },
                 after: {
@@ -302,6 +335,8 @@ export const warehouseRouter = router({
                   name: updated.name,
                   city: updated.city,
                   province: updated.province,
+                  imageUrl: updated.imageUrl,
+                  images: updated.images,
                   isActive: updated.isActive,
                 },
               }),
@@ -309,14 +344,34 @@ export const warehouseRouter = router({
           });
         }
 
-        return updated;
+        const prevAll = Array.from(
+          new Set([
+            ...(existing.images ?? []),
+            ...(existing.imageUrl ? [existing.imageUrl] : []),
+          ])
+        );
+        const nextAll = new Set([
+          ...(updated.images ?? []),
+          ...(updated.imageUrl ? [updated.imageUrl] : []),
+        ]);
+        const removedMedia = prevAll.filter(
+          (url) => url.startsWith('/api/media/warehouses/') && !nextAll.has(url)
+        );
+
+        return { updated, removedMedia };
       });
+
+      for (const removedUrl of result.removedMedia) {
+        await deleteFromSeaweed(removedUrl.replace(/^\/api\/media\//, ''));
+      }
+
+      return result.updated;
     }),
 
   delete: adminProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      return await ctx.db.$transaction(async (tx) => {
+      const deleted = await ctx.db.$transaction(async (tx) => {
         const warehouse = await tx.warehouse.findUnique({
           where: { id: input.id },
           include: {
@@ -390,8 +445,21 @@ export const warehouseRouter = router({
           });
         }
 
-        return { success: true, id: input.id };
+        const deletedMediaUrls = Array.from(
+          new Set([
+            ...(warehouse.images ?? []),
+            ...(warehouse.imageUrl ? [warehouse.imageUrl] : []),
+          ])
+        ).filter((u) => u.startsWith('/api/media/warehouses/'));
+
+        return { success: true, id: input.id, deletedMediaUrls };
       });
+
+      for (const mediaUrl of deleted.deletedMediaUrls) {
+        await deleteFromSeaweed(mediaUrl.replace(/^\/api\/media\//, ''));
+      }
+
+      return { success: deleted.success, id: deleted.id };
     }),
 
   stocks: adminProcedure

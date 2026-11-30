@@ -10,6 +10,7 @@ import { bannerRouter } from './routers/banner.js';
 import { companyHeroRouter } from './routers/company-hero.js';
 import { logRouter } from './routers/log.js';
 import { productOptionRouter } from './routers/product-option.js';
+import { landingPageRouter } from './routers/landing-page.js';
 
 export const appRouter = router({
   account: accountRouter,
@@ -21,6 +22,7 @@ export const appRouter = router({
   buyer: buyerRouter,
   banner: bannerRouter,
   companyHero: companyHeroRouter,
+  landingPage: landingPageRouter,
   log: logRouter,
   productOption: productOptionRouter,
 });

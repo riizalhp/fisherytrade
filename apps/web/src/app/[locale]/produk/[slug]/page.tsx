@@ -12,7 +12,7 @@ import { Breadcrumbs } from '../../../../components/Breadcrumbs';
 import { FaqList } from '../../../../components/FaqList';
 import { JsonLd } from '../../../../components/JsonLd';
 import { ProductCard, isLowStock } from '../../../../components/ProductCard';
-import { ProductImage } from '../../../../components/ProductImage';
+import { DetailImageGallery } from '../../../../components/DetailImageGallery';
 import { Container, Notice, SectionTitle } from '../../../../components/PageShell';
 import { AddToDraftButton } from '../../../../components/catalog/AddToDraftButton';
 
@@ -140,9 +140,20 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
       <Container className="grid gap-10 pb-12 lg:grid-cols-2">
         <figure>
-          <div className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-            <ProductImage src={product.photo?.src} alt={`${name}, ${product.form}`} missingLabel={tc('photoMissing')} priority />
-          </div>
+          <DetailImageGallery
+            images={
+              product.images.length > 0
+                ? product.images
+                : product.photo?.src
+                  ? [product.photo.src]
+                  : []
+            }
+            alt={`${name}, ${product.form}`}
+            missingLabel={tc('photoMissing')}
+            aspectClassName="aspect-[4/3]"
+            frameClassName="rounded-xl border border-slate-200 bg-slate-100"
+            priority
+          />
           <figcaption className="mt-2 text-xs text-slate-500">{tc('photoCaption')}</figcaption>
         </figure>
 

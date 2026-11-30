@@ -28,7 +28,7 @@ Gabungkan properti contoh dengan `content`, plugin, font, spacing dan warna loka
 | Komponen | Kontrak Fishery Trade |
 | --- | --- |
 | Button / tautan aksi | Default memakai primary dan primary-foreground, hover memakai primary-hover, saat ditekan primary-pressed. Secondary untuk batal, ghost untuk aksi baris, destructive untuk konfirmasi hapus. Link WhatsApp tetap elemen a. |
-| Input / Label / Select | Perimeter border-input, label terlihat, satuan di dekat nilai, bantuan terkait melalui aria-describedby. Kesalahan memakai aria-invalid dan teks spesifik. |
+| Input / Label / Select / Textarea / Checkbox | Wajib memakai komponen resmi `@fisherytrade/ui` (`Input`, `Label`, `Select`, `Textarea`, `Checkbox`). Dilarang memakai `<select>`, `<textarea>`, atau `<input type="checkbox">` HTML default di form `apps/admin` maupun `apps/web`. Perimeter `border-slate-200`, fokus ring `--ocean-600`, label terlihat dengan tinggi baris seragam (`h-5`), bantuan terkait melalui `aria-describedby`. Kesalahan memakai `aria-invalid` dan teks spesifik. |
 | Card / AspectRatio | Foto 4:3 untuk membandingkan komoditas. Gunakan card dan card-foreground. Tautkan nama produk. Hindari tombol bersarang dalam tautan kartu. |
 | Badge / Alert | Pasangkan success, warning, info atau destructive dengan foreground masing-masing. Badge menjawab “apa statusnya”. Alert menerangkan dampak dan langkah perbaikan. |
 | Table | Header memakai scope dan caption yang menerangkan dataset. Beri aria-sort pada kolom aktif yang dapat diurutkan. Tampilkan satuan di header atau bersama nilai. |

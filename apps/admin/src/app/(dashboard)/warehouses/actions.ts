@@ -1,6 +1,7 @@
 'use server';
 
 import { api } from '@/trpc/server';
+import { triggerWebRevalidation } from '@fisherytrade/api';
 import { revalidatePath } from 'next/cache';
 
 export interface CreateWarehouseInput {
@@ -9,6 +10,8 @@ export interface CreateWarehouseInput {
   city: string;
   province: string;
   address?: string;
+  imageUrl?: string | null;
+  images?: string[];
   isActive?: boolean;
 }
 
@@ -19,6 +22,8 @@ export interface UpdateWarehouseInput {
   city?: string;
   province?: string;
   address?: string | null;
+  imageUrl?: string | null;
+  images?: string[];
   isActive?: boolean;
 }
 
@@ -46,16 +51,20 @@ function revalidateWarehousePaths() {
   revalidatePath('/stocks');
   revalidatePath('/stocks/new');
   revalidatePath('/');
+  void triggerWebRevalidation(['catalog-warehouses'], ['/id/gudang', '/en/gudang']);
 }
 
 export async function createWarehouseAction(input: CreateWarehouseInput) {
   try {
+    const cleanImages = (input.images ?? []).map((u) => u.trim()).filter(Boolean);
     const warehouse = await api.warehouse.create({
       code: input.code.trim().toUpperCase(),
       name: input.name.trim(),
       city: input.city.trim(),
       province: input.province.trim(),
       address: input.address?.trim() || undefined,
+      imageUrl: cleanImages[0] ?? input.imageUrl?.trim() ?? undefined,
+      images: cleanImages.length > 0 ? cleanImages : undefined,
       isActive: input.isActive ?? true,
     });
 
@@ -72,6 +81,10 @@ export async function createWarehouseAction(input: CreateWarehouseInput) {
 
 export async function updateWarehouseAction(input: UpdateWarehouseInput) {
   try {
+    const cleanImages =
+      input.images !== undefined
+        ? input.images.map((u) => u.trim()).filter(Boolean)
+        : undefined;
     const warehouse = await api.warehouse.update({
       id: input.id,
       data: {
@@ -80,6 +93,13 @@ export async function updateWarehouseAction(input: UpdateWarehouseInput) {
         city: input.city !== undefined ? input.city.trim() : undefined,
         province: input.province !== undefined ? input.province.trim() : undefined,
         address: input.address !== undefined ? (input.address?.trim() || null) : undefined,
+        imageUrl:
+          cleanImages !== undefined
+            ? (cleanImages[0] ?? null)
+            : input.imageUrl !== undefined
+              ? (input.imageUrl?.trim() || null)
+              : undefined,
+        images: cleanImages,
         isActive: input.isActive,
       },
     });

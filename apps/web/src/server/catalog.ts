@@ -53,6 +53,7 @@ export interface WarehouseInfo {
   province: string;
   address: string | null;
   image?: string;
+  images?: string[];
   tag?: string;
   tagEn?: string;
   seaport?: string;
@@ -65,7 +66,7 @@ export type Loaded<T> = { ok: true; data: T } | { ok: false; data: T };
 const publicDir = path.join(process.cwd(), 'public');
 const imageExistsCache = new Map<string, boolean>();
 const imageExists = (src: string) => {
-  if (!src.startsWith('/')) return true;
+  if (!src.startsWith('/') || src.startsWith('/api/media/')) return true;
   const cached = imageExistsCache.get(src);
   if (cached !== undefined) return cached;
   const exists = existsSync(path.join(publicDir, decodeURIComponent(src.split('?')[0])));
@@ -237,8 +238,17 @@ export const getWarehouses = cache(async (): Promise<Loaded<WarehouseInfo[]>> =>
     const rows = await fetchWarehousesCached();
     return {
       ok: true,
-      data: rows.map((w) => {
+      data: rows.map((w: any) => {
         const meta = warehouseMeta(w.code);
+        const rawList = Array.isArray(w.images) ? (w.images as string[]) : [];
+        const combined = [
+          ...rawList,
+          ...(typeof w.imageUrl === 'string' && w.imageUrl.trim() ? [w.imageUrl.trim()] : []),
+        ]
+          .map((u) => (typeof u === 'string' ? u.trim() : ''))
+          .filter((u) => Boolean(u) && imageExists(u));
+        const uniqueImages = Array.from(new Set(combined));
+        const finalImages = uniqueImages.length > 0 ? uniqueImages : [meta.image];
         return {
           id: w.id,
           code: w.code,
@@ -246,7 +256,8 @@ export const getWarehouses = cache(async (): Promise<Loaded<WarehouseInfo[]>> =>
           city: w.city,
           province: w.province,
           address: w.address ?? null,
-          image: meta.image,
+          image: finalImages[0],
+          images: finalImages,
           tag: meta.tag,
           tagEn: meta.tagEn,
           seaport: meta.seaport,

@@ -57,6 +57,8 @@ export interface WarehouseAdminItem {
   city: string;
   province: string;
   address: string | null;
+  imageUrl?: string | null;
+  images?: string[];
   isActive: boolean;
   createdAt: Date | string;
   updatedAt: Date | string;
@@ -77,6 +79,8 @@ const EMPTY_FORM: WarehouseFormValues = {
   city: '',
   province: '',
   address: '',
+  imageUrl: '',
+  images: [],
   isActive: true,
 };
 
@@ -156,12 +160,20 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
   const handleOpenEdit = (wh: WarehouseAdminItem) => {
     setSelectedWarehouse(wh);
     setFormError(null);
+    const whImages =
+      wh.images && wh.images.length > 0
+        ? wh.images
+        : wh.imageUrl
+          ? [wh.imageUrl]
+          : [];
     setEditForm({
       code: wh.code,
       name: wh.name,
       city: wh.city,
       province: wh.province,
       address: wh.address || '',
+      imageUrl: whImages[0] || '',
+      images: whImages,
       isActive: wh.isActive,
     });
     setIsEditOpen(true);
@@ -446,12 +458,35 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
                         </TableCell>
 
                         <TableCell className="align-top">
-                          <div className="text-xs sm:text-sm font-bold text-slate-900">
-                            {wh.name}
+                          <div className="flex items-start gap-3">
+                            {(wh.images?.[0] || wh.imageUrl) ? (
+                              <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={wh.images?.[0] || wh.imageUrl || ''}
+                                  alt={wh.name}
+                                  className="h-full w-full object-cover"
+                                />
+                                {wh.images && wh.images.length > 1 && (
+                                  <span className="absolute bottom-0.5 right-0.5 rounded bg-slate-900/75 px-1 text-[9px] font-bold text-white">
+                                    +{wh.images.length - 1}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-400">
+                                <WarehouseIcon size={16} />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="text-xs sm:text-sm font-bold text-slate-900">
+                                {wh.name}
+                              </div>
+                              <p className="text-[11px] text-slate-500 mt-0.5 max-w-md line-clamp-2">
+                                {wh.address || 'Alamat detail belum diisi'}
+                              </p>
+                            </div>
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5 max-w-md line-clamp-2">
-                            {wh.address || 'Alamat detail belum diisi'}
-                          </p>
                         </TableCell>
 
                         <TableCell className="align-top text-xs">

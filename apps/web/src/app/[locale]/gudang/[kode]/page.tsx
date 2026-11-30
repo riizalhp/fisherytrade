@@ -6,7 +6,7 @@ import { alternates, asLocale, href } from '../../../../lib/site';
 import { formatDateTime } from '../../../../lib/format';
 import { getProducts, getWarehouses, stockByWarehouse, warehouseSlug } from '../../../../server/catalog';
 import { Breadcrumbs } from '../../../../components/Breadcrumbs';
-import { ProductImage } from '../../../../components/ProductImage';
+import { DetailImageGallery } from '../../../../components/DetailImageGallery';
 import { ProductCard } from '../../../../components/ProductCard';
 import { Container, Notice, PageHeader } from '../../../../components/PageShell';
 
@@ -71,27 +71,40 @@ export default async function WarehouseDetailPage({ params }: { params: Params }
       </PageHeader>
 
       <Container className="py-10">
-        {warehouse.image && (
-          <div className="relative aspect-[21/9] sm:aspect-[24/8] w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-100 mb-8 shadow-xs">
-            <ProductImage
-              src={warehouse.image}
+        {(warehouse.images?.length || warehouse.image) && (
+          <div className="mb-8">
+            <DetailImageGallery
+              images={
+                warehouse.images?.length
+                  ? warehouse.images
+                  : warehouse.image
+                    ? [warehouse.image]
+                    : []
+              }
               alt={warehouse.name}
               missingLabel={tc('photoMissing')}
-              className="w-full h-full object-cover"
+              aspectClassName="aspect-[21/9] sm:aspect-[24/8]"
+              frameClassName="rounded-2xl border border-slate-200/90 bg-slate-100 shadow-xs"
+              overlay={
+                <>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
+                  <div className="pointer-events-none absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex flex-wrap items-end justify-between gap-3 text-white">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-900/80 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md mb-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {warehouse.tag || 'Suhu -25°C'}
+                      </span>
+                      <p className="text-xs sm:text-sm text-slate-200">
+                        {warehouse.address || `${warehouse.city}, ${warehouse.province}`}
+                      </p>
+                    </div>
+                    <span className="rounded-lg bg-white/90 backdrop-blur-xs px-2.5 py-1 text-xs font-black uppercase tracking-wider text-slate-900">
+                      {warehouse.code}
+                    </span>
+                  </div>
+                </>
+              }
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex flex-wrap items-end justify-between gap-3 text-white">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-900/80 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md mb-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  {warehouse.tag || 'Suhu -25°C'}
-                </span>
-                <p className="text-xs sm:text-sm text-slate-200">{warehouse.address || `${warehouse.city}, ${warehouse.province}`}</p>
-              </div>
-              <span className="rounded-lg bg-white/90 backdrop-blur-xs px-2.5 py-1 text-xs font-black uppercase tracking-wider text-slate-900">
-                {warehouse.code}
-              </span>
-            </div>
           </div>
         )}
 

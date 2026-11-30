@@ -8,8 +8,8 @@
     "warehousesDescription": "Lokasi gudang cold storage FisheryTrade dan stok produk yang tersimpan di setiap gudang.",
     "howToBuyTitle": "Cara membeli di FisheryTrade",
     "howToBuyDescription": "Alur pembelian dari cek stok, negosiasi di chat, penguncian harga, invoice, pembayaran manual, sampai pengiriman.",
-    "qualityTitle": "Mutu, sertifikasi, dan dokumen ekspor",
-    "qualityDescription": "Sertifikat FisheryTrade dan penjelasan dokumen yang umum menyertai kiriman hasil laut beku.",
+    "qualityTitle": "Mutu & Sertifikasi",
+    "qualityDescription": "Pelajari pendekatan FisheryTrade terhadap mutu hasil laut, rantai dingin, verifikasi bisnis, dan persyaratan dokumen ekspor.",
     "aboutTitle": "Tentang FisheryTrade",
     "aboutDescription": "FisheryTrade adalah penjual tunggal hasil laut beku Indonesia untuk pembeli bisnis.",
     "contactTitle": "Kontak FisheryTrade",
@@ -80,7 +80,14 @@
     "calculatorDesc": "Perkirakan isi kontainer reefer 20ft dan 40ft",
     "faq": "Pertanyaan umum",
     "faqDesc": "MOQ, harga acuan, pembayaran, dan akun",
-    "about": "Tentang",
+    "about": "Tentang Kami",
+    "aboutDesc": "Profil dan identitas perusahaan",
+    "visionMission": "Visi & Misi",
+    "visionMissionDesc": "Visi dan misi perusahaan",
+    "qualityDesc": "Sertifikasi dan legalitas ekspor",
+    "ourCommitment": "Komitmen Kami",
+    "ourCommitmentDesc": "Kualitas, keandalan, dan integritas",
+    "operations": "Operasional",
     "contact": "Kontak",
     "menu": "Buka menu",
     "closeMenu": "Tutup menu",
@@ -92,7 +99,7 @@
     "negotiations": "Negosiasi",
     "orders": "Pesanan",
     "invoices": "Invoice",
-    "company": "Profil perusahaan",
+    "company": "Perusahaan",
     "messages": "Pesan"
   },
   "Footer": {
@@ -153,10 +160,26 @@
   },
   "Direct": {
     "rows": [
-      { "topic": "Penjual", "us": "Satu penjual, yaitu kami.", "broker": "Pihak ketiga yang meneruskan pesanan ke pemasok." },
-      { "topic": "Stok", "us": "Dicek per gudang di situs, lengkap dengan waktu pembaruan.", "broker": "Ditanyakan ke perantara, lalu diteruskan ke pemasok." },
-      { "topic": "Harga", "us": "Harga acuan terbuka. Harga final dikunci di order saat penawaran diterima.", "broker": "Bergantung pada perantara dan selisih yang diambilnya." },
-      { "topic": "Invoice", "us": "Diterbitkan langsung oleh tim kami.", "broker": "Diterbitkan oleh perantara." }
+      {
+        "topic": "Penjual",
+        "us": "Satu penjual, yaitu kami.",
+        "broker": "Pihak ketiga yang meneruskan pesanan ke pemasok."
+      },
+      {
+        "topic": "Stok",
+        "us": "Dicek per gudang di situs, lengkap dengan waktu pembaruan.",
+        "broker": "Ditanyakan ke perantara, lalu diteruskan ke pemasok."
+      },
+      {
+        "topic": "Harga",
+        "us": "Harga acuan terbuka. Harga final dikunci di order saat penawaran diterima.",
+        "broker": "Bergantung pada perantara dan selisih yang diambilnya."
+      },
+      {
+        "topic": "Invoice",
+        "us": "Diterbitkan langsung oleh tim kami.",
+        "broker": "Diterbitkan oleh perantara."
+      }
     ],
     "limits": [
       "Pilihan kami terbatas pada produk di katalog ini.",
@@ -165,21 +188,60 @@
   },
   "Steps": {
     "short": [
-      { "title": "Cek stok dan spesifikasi", "desc": "Lihat bentuk olahan, grade, MOQ, dan stok di setiap gudang." },
-      { "title": "Negosiasi di chat", "desc": "Daftar, lalu buka chat dari halaman produk. Tim sales membalas di chat yang sama." },
-      { "title": "Harga dikunci jadi order", "desc": "Tim sales mengirim kartu penawaran berisi jumlah dan harga. Saat Anda menerimanya, harga terkunci." },
-      { "title": "Bayar sesuai invoice", "desc": "Admin menerbitkan invoice. Bayar lewat transfer bank atau QRIS, lalu kirim bukti bayar." },
-      { "title": "Disiapkan dan dikirim", "desc": "Setelah pembayaran diverifikasi, pesanan disiapkan dari gudang asal lalu dikirim." }
+      {
+        "title": "Cek stok dan spesifikasi",
+        "desc": "Lihat bentuk olahan, grade, MOQ, dan stok di setiap gudang."
+      },
+      {
+        "title": "Negosiasi di chat",
+        "desc": "Daftar, lalu buka chat dari halaman produk. Tim sales membalas di chat yang sama."
+      },
+      {
+        "title": "Harga dikunci jadi order",
+        "desc": "Tim sales mengirim kartu penawaran berisi jumlah dan harga. Saat Anda menerimanya, harga terkunci."
+      },
+      {
+        "title": "Bayar sesuai invoice",
+        "desc": "Admin menerbitkan invoice. Bayar lewat transfer bank atau QRIS, lalu kirim bukti bayar."
+      },
+      {
+        "title": "Disiapkan dan dikirim",
+        "desc": "Setelah pembayaran diverifikasi, pesanan disiapkan dari gudang asal lalu dikirim."
+      }
     ],
     "full": [
-      { "title": "Temukan produk", "desc": "Buka katalog, saring berdasarkan komoditas, bentuk olahan, atau gudang. Periksa MOQ dan stok di setiap gudang." },
-      { "title": "Buka chat negosiasi", "desc": "Tekan Minta penawaran di halaman produk. Jika belum punya akun, daftar dulu. Tuliskan volume, gudang pilihan, dan negara tujuan." },
-      { "title": "Terima kartu penawaran", "desc": "Tim sales mengirim kartu penawaran berisi produk, gudang, jumlah, dan harga per kg. Saat Anda menerimanya, harga dikunci menjadi order." },
-      { "title": "Terima invoice", "desc": "Admin menerbitkan invoice untuk order tersebut, dengan nomor invoice dan batas waktu pembayaran." },
-      { "title": "Bayar dan kirim bukti", "desc": "Bayar lewat transfer bank atau QRIS sesuai nominal invoice, lalu kirim bukti bayar berupa gambar atau PDF." },
-      { "title": "Verifikasi pembayaran", "desc": "Admin memeriksa bukti bayar. Setelah diverifikasi, invoice berstatus lunas dan stok gudang dikurangi untuk order Anda." },
-      { "title": "Pesanan disiapkan", "desc": "Tim gudang menyiapkan pesanan dari gudang asal yang tertulis di order." },
-      { "title": "Pesanan dikirim", "desc": "Admin mencatat pengiriman. Status order bisa Anda lihat di akun." }
+      {
+        "title": "Temukan produk",
+        "desc": "Buka katalog, saring berdasarkan komoditas, bentuk olahan, atau gudang. Periksa MOQ dan stok di setiap gudang."
+      },
+      {
+        "title": "Buka chat negosiasi",
+        "desc": "Tekan Minta penawaran di halaman produk. Jika belum punya akun, daftar dulu. Tuliskan volume, gudang pilihan, dan negara tujuan."
+      },
+      {
+        "title": "Terima kartu penawaran",
+        "desc": "Tim sales mengirim kartu penawaran berisi produk, gudang, jumlah, dan harga per kg. Saat Anda menerimanya, harga dikunci menjadi order."
+      },
+      {
+        "title": "Terima invoice",
+        "desc": "Admin menerbitkan invoice untuk order tersebut, dengan nomor invoice dan batas waktu pembayaran."
+      },
+      {
+        "title": "Bayar dan kirim bukti",
+        "desc": "Bayar lewat transfer bank atau QRIS sesuai nominal invoice, lalu kirim bukti bayar berupa gambar atau PDF."
+      },
+      {
+        "title": "Verifikasi pembayaran",
+        "desc": "Admin memeriksa bukti bayar. Setelah diverifikasi, invoice berstatus lunas dan stok gudang dikurangi untuk order Anda."
+      },
+      {
+        "title": "Pesanan disiapkan",
+        "desc": "Tim gudang menyiapkan pesanan dari gudang asal yang tertulis di order."
+      },
+      {
+        "title": "Pesanan dikirim",
+        "desc": "Admin mencatat pengiriman. Status order bisa Anda lihat di akun."
+      }
     ]
   },
   "HowToBuy": {
@@ -197,28 +259,296 @@
     "keyStep": "Langkah kunci"
   },
   "Quality": {
-    "title": "Mutu & sertifikasi",
-    "intro": "Halaman ini memuat sertifikat FisheryTrade yang sudah bisa kami tunjukkan nomornya, serta penjelasan dokumen yang umum menyertai kiriman hasil laut beku.",
-    "certTitle": "Sertifikat",
-    "certNumber": "Nomor",
-    "certIssuer": "Penerbit",
+    "breadcrumbCompany": "Perusahaan",
+    "breadcrumbQuality": "Mutu & Sertifikasi",
+    "ogTitle": "Mutu di Setiap Tahap | FisheryTrade",
+    "ogDescription": "Pelajari pendekatan pengendalian mutu hasil laut, informasi sertifikasi, dan permintaan dokumen untuk perdagangan internasional.",
+    "heroEyebrow": "MUTU & SERTIFIKASI",
+    "heroTitleLine1": "Mutu di Setiap Tahap.",
+    "heroTitleLine2": "Kepastian di Setiap Pengiriman.",
+    "heroDesc": "Pendekatan kami terhadap mutu hasil laut memadukan penanganan produk yang cermat, pengelolaan rantai dingin, dan dokumentasi yang transparan untuk mendukung perdagangan internasional.",
+    "heroPrimaryCta": "Lihat Sertifikasi",
+    "heroSecondaryCta": "Ajukan Dokumen",
+    "heroImageAlt": "Penanganan dan pemeriksaan mutu hasil laut di area pengolahan berpendingin",
+    "commitEyebrow": "KOMITMEN MUTU KAMI",
+    "commitTitle": "Mutu Bukan Sekadar Pemeriksaan Akhir.",
+    "commitBody1": "Di FisheryTrade, mutu dimulai sejak proses pengadaan dan berlanjut di setiap tahap rantai pasok hasil laut.",
+    "commitBody2": "Pendekatan kami berfokus pada penanganan yang bertanggung jawab, konsistensi produk, pengendalian suhu, serta dokumentasi yang selaras dengan kebutuhan pembeli.",
+    "commitImageAlt": "Pekerja memeriksa dan menangani hasil laut secara manual dengan standar kebersihan",
+    "commitImageCaption": "Foto ilustrasi operasional yang menampilkan pemeriksaan manual dan penanganan higienis hasil laut.",
+    "commitPrinciples": [
+      {
+        "key": "food-safety",
+        "title": "Keamanan Pangan",
+        "desc": "Penanganan higienis dan pengendalian keamanan pangan yang sesuai."
+      },
+      {
+        "key": "temperature",
+        "title": "Kontrol Suhu",
+        "desc": "Menjaga kondisi suhu yang sesuai di seluruh rantai dingin."
+      },
+      {
+        "key": "inspection",
+        "title": "Inspeksi Produk",
+        "desc": "Evaluasi kondisi fisik, ukuran, grade, dan kesesuaian spesifikasi produk."
+      },
+      {
+        "key": "transparency",
+        "title": "Transparansi Dokumen",
+        "desc": "Akses yang jelas terhadap dokumen mutu dan perdagangan yang relevan."
+      }
+    ],
+    "processEyebrow": "PROSES PENGENDALIAN MUTU",
+    "processTitle": "Dari Pengadaan hingga Pengiriman.",
+    "processIntro": "Pertimbangan mutu diterapkan di sepanjang proses penanganan dan distribusi hasil laut. Tanggung jawab inspeksi spesifik dan prosedur fasilitas mitra dikonfirmasi sesuai pesanan.",
+    "processStepPrefix": "TAHAP",
+    "processSteps": [
+      {
+        "num": "01",
+        "title": "Pemeriksaan Bahan Baku",
+        "desc": "Mengevaluasi hasil laut yang masuk berdasarkan kesegaran, kondisi fisik, dan spesifikasi yang disepakati.",
+        "alt": "Pemeriksaan kesegaran dan kondisi bahan baku hasil laut saat penerimaan"
+      },
+      {
+        "num": "02",
+        "title": "Penyortiran & Grading",
+        "desc": "Penyortiran manual, penimbangan, dan klasifikasi berdasarkan spesies, ukuran, grade, serta kebutuhan produk.",
+        "alt": "Pekerja menyortir, menimbang, dan melakukan grading hasil laut secara manual"
+      },
+      {
+        "num": "03",
+        "title": "Pembekuan & Kontrol Suhu",
+        "desc": "Menjaga kondisi pembekuan dan penyimpanan yang sesuai dengan karakteristik setiap produk.",
+        "alt": "Fasilitas cold storage terkontrol suhu untuk menjaga mutu hasil laut beku"
+      },
+      {
+        "num": "04",
+        "title": "Pengemasan & Pelabelan",
+        "desc": "Menyiapkan kemasan produk, identitas komoditas, informasi berat, serta rincian batch yang relevan.",
+        "alt": "Pengemasan manual, penyiapan karton, dan pelabelan produk di ruang pengolahan"
+      },
+      {
+        "num": "05",
+        "title": "Verifikasi Pra-Pengiriman",
+        "desc": "Meninjau kondisi produk, kesesuaian spesifikasi pesanan, kemasan, dan dokumen ekspor sebelum pengiriman.",
+        "alt": "Pemuatan karton hasil laut ke armada berpendingin setelah pemeriksaan akhir"
+      }
+    ],
+    "certEyebrow": "SERTIFIKASI & KEPATUHAN",
+    "certTitle": "Standar yang Mendukung Perdagangan Global.",
+    "certIntro": "Persyaratan sertifikasi dapat berbeda bergantung pada jenis produk, fasilitas pengolahan, dan negara tujuan. Hubungi tim kami untuk memastikan dokumen yang berlaku bagi pesanan Anda.",
+    "certVerifiedHeading": "Sertifikat Terverifikasi Publik",
+    "certStatusActive": "Terverifikasi Aktif",
+    "certHolder": "Pemegang sertifikat",
+    "certNumber": "Nomor sertifikat",
+    "certIssuer": "Lembaga penerbit",
+    "certFacility": "Fasilitas / lokasi",
+    "certScope": "Ruang lingkup",
+    "certIssued": "Tanggal terbit",
     "certValid": "Berlaku sampai {date}",
-    "certEmptyTitle": "Sertifikasi produk berdasarkan permintaan",
-    "certEmpty": "Untuk salinan sertifikat fasilitas atau produk tertentu (seperti HACCP, GMP, atau registrasi negara tujuan), tanyakan langsung kepada tim kami lewat chat negosiasi.",
-    "ctaTitle": "Siap memesan komoditas dengan dokumen lengkap?",
-    "ctaText": "Lihat stok aktif di katalog dan ajukan penawaran. Rincian dokumen ekspor disiapkan langsung oleh tim kami.",
-    "ctaCatalog": "Buka katalog produk",
-    "ctaContact": "Hubungi tim penjualan",
-    "docsTitle": "Dokumen ekspor yang umum diminta importir",
-    "docsIntro": "Dokumen yang menyertai kiriman berbeda untuk setiap negara tujuan dan jenis produk. Kebutuhan dokumen pesanan Anda dibahas di chat negosiasi sebelum harga dikunci.",
+    "certView": "Lihat Sertifikat",
+    "certDownload": "Unduh PDF",
+    "certRequestFallback": "Ajukan Dokumen",
+    "certEmptyTitle": "Informasi Sertifikasi",
+    "certEmpty": "Hubungi tim kami untuk mengonfirmasi sertifikat dan persetujuan fasilitas yang berlaku untuk produk serta negara tujuan Anda.",
+    "certEmptyCta": "Ajukan Dokumen",
+    "standardsTitle": "Referensi Standar & Ruang Lingkup Dokumen",
+    "standardsNote": "Daftar berikut menjelaskan standar dan praktik perdagangan hasil laut yang umum dirujuk secara informasional, bukan klaim bahwa setiap fasilitas atau produk memiliki seluruh dokumen di bawah ini.",
+    "standards": [
+      {
+        "code": "HACCP",
+        "name": "Hazard Analysis and Critical Control Points",
+        "desc": "Sistem manajemen keamanan pangan dan pengendalian bahaya selama pengolahan hasil laut."
+      },
+      {
+        "code": "SKP",
+        "name": "Sertifikat Kelayakan Pengolahan",
+        "desc": "Sertifikasi di Indonesia bagi unit pengolahan ikan yang memenuhi kelayakan pengolahan."
+      },
+      {
+        "code": "GMP / SSOP",
+        "name": "Good Manufacturing Practices / Sanitation Standard Operating Procedures",
+        "desc": "Praktik cara produksi yang baik, kebersihan, dan prosedur standar sanitasi."
+      },
+      {
+        "code": "Halal",
+        "name": "Sertifikasi Halal",
+        "desc": "Dokumentasi kepatuhan halal untuk produk dan fasilitas yang berlaku."
+      },
+      {
+        "code": "Export Approval",
+        "name": "Registrasi Negara Tujuan atau Persetujuan Fasilitas",
+        "desc": "Registrasi dan persetujuan fasilitas untuk pasar internasional yang berlaku."
+      }
+    ],
+    "legalityEyebrow": "LEGALITAS PERUSAHAAN",
+    "legalityTitle": "Identitas Bisnis yang Transparan.",
+    "legalityBody": "Kami memahami pentingnya verifikasi bisnis dalam perdagangan internasional. Pembeli dapat menghubungi tim kami untuk mengonfirmasi rincian registrasi dan legalitas perusahaan yang relevan.",
+    "legalityBrandLabel": "Identitas Dagang",
+    "legalityBrandValue": "FisheryTrade — Pemasok Hasil Laut Indonesia",
+    "legalityRegisteredName": "Nama Badan Usaha Resmi",
+    "legalityNib": "Nomor Induk Berusaha (NIB)",
+    "legalityAddress": "Alamat Legal Perusahaan",
+    "legalityActivities": "Kegiatan Usaha (KBLI)",
+    "legalityExportApproval": "Registrasi / Persetujuan Ekspor",
+    "legalityEmail": "Email Resmi Perusahaan",
+    "legalityPhone": "Telepon Resmi Perusahaan",
+    "legalityFallback": "Hubungi tim kami untuk verifikasi bisnis.",
+    "legalityFallbackNote": "Dokumen registrasi badan usaha dan referensi perpajakan yang relevan dibagikan langsung kepada calon pembeli selama proses verifikasi bisnis.",
+    "legalityCta": "Minta Informasi Verifikasi",
+    "docsEyebrow": "DOKUMEN EKSPOR",
+    "docsTitle": "Disiapkan untuk Perdagangan Internasional.",
+    "docsIntro": "Kelengkapan dokumen ekspor bergantung pada jenis komoditas, negara tujuan, dan ketentuan pengiriman yang disepakati. Kebutuhan dokumen perlu dikonfirmasi sebelum pesanan difinalisasi.",
+    "docsSelectAction": "Sertakan di permintaan",
     "docs": [
-      { "name": "Commercial invoice", "desc": "Tagihan dagang yang dipakai untuk proses pabean di negara tujuan." },
-      { "name": "Packing list", "desc": "Rincian isi kiriman: jumlah karton serta berat bersih dan kotor per produk." },
-      { "name": "Bill of lading (B/L)", "desc": "Dokumen dari pengangkut laut sebagai tanda terima barang dan bukti hak atas kiriman." },
-      { "name": "Health certificate", "desc": "Sertifikat dari otoritas karantina Indonesia yang menyatakan produk memenuhi persyaratan kesehatan negara tujuan." },
-      { "name": "Certificate of origin (COO)", "desc": "Menyatakan negara asal barang. Importir memakainya untuk klaim tarif preferensi bila ada perjanjian dagang." },
-      { "name": "Catch certificate", "desc": "Menyatakan asal dan legalitas ikan hasil tangkapan. Diminta antara lain untuk ekspor ikan tangkapan ke Uni Eropa. Tidak berlaku untuk hasil budidaya." }
-    ]
+      {
+        "key": "other:Commercial Invoice",
+        "name": "Commercial Invoice",
+        "desc": "Rincian transaksi komersial, nilai barang, dan syarat pembayaran yang disepakati."
+      },
+      {
+        "key": "other:Packing List",
+        "name": "Packing List",
+        "desc": "Rincian jumlah produk, jumlah karton, detail kemasan, serta berat kiriman."
+      },
+      {
+        "key": "health-certificate",
+        "name": "Health Certificate (SMKHP, sesuai kebutuhan)",
+        "desc": "Dokumen resmi mutu dan keamanan hasil perikanan untuk pengiriman ekspor yang berlaku."
+      },
+      {
+        "key": "certificate-of-origin",
+        "name": "Certificate of Origin (COO)",
+        "desc": "Dokumen resmi yang menyatakan negara asal barang."
+      },
+      {
+        "key": "other:Bill of Lading (B/L)",
+        "name": "Bill of Lading (B/L)",
+        "desc": "Dokumen pengangkutan laut yang diterbitkan oleh pihak pengangkut (carrier)."
+      },
+      {
+        "key": "other:Catch Certificate",
+        "name": "Catch Certificate",
+        "desc": "Dokumentasi asal dan legalitas tangkapan untuk produk perikanan tangkap yang berlaku."
+      },
+      {
+        "key": "certificate-of-analysis",
+        "name": "Certificate of Analysis (COA)",
+        "desc": "Hasil pengujian laboratorium apabila dipersyaratkan oleh pembeli atau negara tujuan."
+      },
+      {
+        "key": "product-specification",
+        "name": "Product Specification Sheet",
+        "desc": "Informasi rinci mengenai spesies, grade, ukuran, bentuk olahan, dan kemasan."
+      }
+    ],
+    "traceEyebrow": "RANTAI DINGIN & KETERTELUSURAN",
+    "traceTitle": "Kondisi Terjaga. Informasi Produk Jelas.",
+    "traceBody": "Pendekatan pasokan hasil laut kami menekankan pengelolaan suhu, identifikasi produk, dan pencatatan dokumen yang jelas di seluruh proses penanganan dan distribusi.",
+    "traceImageAlt": "Area gudang cold storage untuk penyimpanan komoditas hasil laut beku",
+    "traceImageCaption": "Lingkungan gudang cold storage yang mendukung pengelolaan inventori beku.",
+    "traceAreas": [
+      "Pemantauan Suhu",
+      "Identifikasi Batch",
+      "Catatan Gudang",
+      "Dokumen Pengiriman"
+    ],
+    "formEyebrow": "PERMINTAAN DOKUMEN",
+    "formTitle": "Ajukan Dokumen Mutu & Kepatuhan",
+    "formDesc": "Sampaikan kebutuhan dokumen untuk pengiriman hasil laut Anda berikutnya.",
+    "formCompany": "Nama Perusahaan",
+    "formCompanyPlaceholder": "Nama perusahaan atau entitas dagang Anda",
+    "formEmail": "Email Bisnis",
+    "formEmailPlaceholder": "procurement@perusahaan.com",
+    "formCountry": "Negara Tujuan",
+    "formCountryPlaceholder": "Pilih atau ketik negara tujuan",
+    "formProduct": "Produk Hasil Laut",
+    "formProductPlaceholder": "Contoh: Yellowfin Tuna Loin, Udang Vaname",
+    "formDocsLegend": "Dokumen yang Dibutuhkan",
+    "formDocsHint": "Pilih minimal satu jenis dokumen untuk disertakan dalam permintaan.",
+    "formOtherLabel": "Sebutkan Dokumen Lainnya",
+    "formOtherPlaceholder": "Contoh: Commercial Invoice, Packing List, Catch Certificate",
+    "formNotes": "Kebutuhan Tambahan",
+    "formNotesPlaceholder": "Opsional: target grade, kemasan, volume kontainer, atau regulasi pasar tujuan",
+    "formSubmitWhatsapp": "Kirim Permintaan via WhatsApp",
+    "formSubmitEmail": "Kirim Permintaan via Email",
+    "formDirectSales": "Buka Kontak Sales",
+    "formPrivacy": "Kami akan menggunakan informasi yang Anda berikan untuk meninjau dan menindaklanjuti permintaan dokumen Anda. Mohon tidak mencantumkan data pribadi yang sensitif pada formulir ini.",
+    "formChannelNote": "Permintaan dibuka langsung bersama tim sales kami melalui WhatsApp atau email agar ketersediaan dokumen produk dan fasilitas dapat dikonfirmasi sebelum finalisasi pesanan.",
+    "formPreparedNotice": "Draf permintaan dokumen Anda telah disiapkan dan dibuka melalui {channel}. Tim kami akan meninjau produk, ruang lingkup fasilitas, dan persyaratan negara tujuan sebelum mengonfirmasi ketersediaan.",
+    "formChannelWhatsapp": "WhatsApp",
+    "formChannelEmail": "aplikasi email Anda",
+    "formErrCompany": "Mohon masukkan nama perusahaan Anda.",
+    "formErrEmail": "Mohon masukkan alamat email bisnis yang valid.",
+    "formErrCountry": "Mohon masukkan negara tujuan pengiriman.",
+    "formErrProduct": "Mohon masukkan produk hasil laut yang ditanyakan.",
+    "formErrDocs": "Mohon pilih minimal satu jenis dokumen yang dibutuhkan.",
+    "formErrOther": "Mohon sebutkan dokumen lainnya yang Anda butuhkan.",
+    "formErrFail": "Tidak dapat membuka kanal permintaan. Silakan hubungi tim sales kami secara langsung.",
+    "formPreselectedNotice": "Menambahkan \"{doc}\" ke daftar dokumen permintaan di bawah ini.",
+    "formDocOptions": [
+      {
+        "id": "haccp",
+        "label": "HACCP Certificate"
+      },
+      {
+        "id": "skp",
+        "label": "SKP Certificate"
+      },
+      {
+        "id": "company-registration",
+        "label": "Registrasi Perusahaan"
+      },
+      {
+        "id": "health-certificate",
+        "label": "Health Certificate"
+      },
+      {
+        "id": "certificate-of-origin",
+        "label": "Certificate of Origin"
+      },
+      {
+        "id": "certificate-of-analysis",
+        "label": "Certificate of Analysis"
+      },
+      {
+        "id": "product-specification",
+        "label": "Product Specification"
+      },
+      {
+        "id": "other",
+        "label": "Dokumen Lainnya"
+      }
+    ],
+    "faqEyebrow": "PERTANYAAN UMUM",
+    "faqTitle": "Pertanyaan yang Sering Diajukan",
+    "faqs": [
+      {
+        "q": "Apakah saya bisa meminta salinan sertifikat perusahaan?",
+        "a": "Hubungi tim sales kami untuk mengonfirmasi ketersediaan, masa berlaku, dan ruang lingkup sertifikat yang relevan dengan produk serta negara tujuan Anda."
+      },
+      {
+        "q": "Apakah semua produk memiliki persyaratan ekspor yang sama?",
+        "a": "Tidak. Kebutuhan dokumen dapat berbeda bergantung pada spesies, metode pengolahan, negara tujuan, dan peraturan yang berlaku."
+      },
+      {
+        "q": "Apakah saya bisa meminta lembar spesifikasi produk?",
+        "a": "Silakan sampaikan spesies, grade, ukuran, dan bentuk olahan yang dibutuhkan agar tim kami dapat meninjau spesifikasi Anda."
+      },
+      {
+        "q": "Apakah saya bisa meminta pengujian laboratorium pihak ketiga?",
+        "a": "Kebutuhan pengujian, ketersediaan, biaya, dan waktu pengerjaan dapat didiskusikan sebelum konfirmasi pesanan."
+      },
+      {
+        "q": "Kapan dokumen ekspor disiapkan?",
+        "a": "Persyaratan dokumen sebaiknya disepakati sebelum konfirmasi pesanan. Masing-masing dokumen diterbitkan pada tahap pengiriman yang sesuai."
+      }
+    ],
+    "finalEyebrow": "BERDAGANG DENGAN PERCAYA DIRI",
+    "finalTitle": "Kebutuhan Anda. Komitmen Kami.",
+    "finalBody": "Diskusikan spesifikasi hasil laut, standar mutu, dan kebutuhan dokumen ekspor Anda secara langsung bersama tim kami.",
+    "finalPrimaryCta": "Hubungi Sales",
+    "finalSecondaryCta": "Jelajahi Produk"
   },
   "Catalog": {
     "title": "Katalog",
@@ -295,8 +625,8 @@
     "stockTitle": "Produk di gudang ini",
     "stockEmpty": "Belum ada stok tercatat di gudang ini.",
     "detailIntro": "{name} berada di {city}, {province}. Daftar di bawah memuat produk yang stoknya tercatat di gudang ini.",
-    "statsFacilities": "Fasilitas Berizin",
-    "statsFacilitiesVal": "4 Gudang Resmi",
+    "statsFacilities": "Cold Storage",
+    "statsFacilitiesVal": "Gudang Aktif",
     "statsTemp": "Standar Suhu",
     "statsTempVal": "-25°C s/d -40°C",
     "statsPorts": "Hub Ekspor",
@@ -334,60 +664,200 @@
     "coldChainGuarantee": "Rantai dingin terverifikasi dari pelabuhan hingga gudang"
   },
   "Company": {
-    "metaTitle": "Profil perusahaan — FisheryTrade",
-    "metaDescription": "FisheryTrade adalah satu-satunya penjual hasil laut beku Indonesia, dengan jaringan cold storage sendiri dekat pelabuhan ekspor.",
-    "eyebrow": "Profil perusahaan",
-    "heroTitle": "Hasil laut beku Indonesia, dikirim langsung dari cold storage kami",
-    "heroIntro": "FisheryTrade membeli, membekukan, menyimpan, dan mengirim sendiri produk yang dijual. Satu penjual, stok milik sendiri, satu rantai pengawasan dari pendaratan sampai pelabuhan ekspor.",
-    "heroCtaPrimary": "Lihat katalog",
-    "heroCtaSecondary": "Daftar sebagai buyer",
-    "statWarehouses": "Titik cold storage",
+    "metaTitle": "Tentang FisheryTrade | Supplier Hasil Laut Beku Indonesia",
+    "metaDescription": "Mengenal FisheryTrade, supplier hasil laut beku Indonesia yang menghubungkan pembeli global dengan pasokan langsung, cold storage, dan perdagangan B2B transparan.",
+    "eyebrow": "TENTANG FISHERYTRADE",
+    "heroTitle": "Berakar di Perairan Indonesia. Terhubung ke Pasar Global.",
+    "heroIntro": "Menghubungkan kekayaan sumber daya laut Indonesia dengan pembeli global melalui pasokan langsung, operasional rantai dingin yang andal, dan perdagangan transparan.",
+    "heroCtaPrimary": "Lihat Produk",
+    "heroCtaSecondary": "Minta Dokumen",
+    "statWarehouses": "Titik cold storage aktif",
     "statProducts": "Produk di katalog",
-    "statOwnStock": "Stok milik sendiri",
-    "imageBadgeLabel": "Standar rantai dingin",
-    "imageBadgeTitle": "Pembekuan cepat dan penyimpanan termonitor",
-    "aboutPoint1Title": "Stok yang kami jual milik kami",
-    "aboutPoint1Desc": "Tanpa vendor lain, broker, atau komisi. Setiap kilogram berasal dari gudang kami sendiri.",
-    "aboutPoint2Title": "Rantai dingin dari pendaratan sampai pemuatan",
-    "aboutPoint2Desc": "Pembekuan cepat, suhu penyimpanan terpantau, dan pemuatan reefer di pelabuhan asal.",
-    "aboutPoint3Title": "Dokumen disiapkan untuk ekspor",
-    "aboutPoint3Desc": "Spesifikasi, kemasan, dan dokumen pengiriman disepakati sebelum kontainer dimuat.",
+    "statOwnStock": "Model transaksi",
+    "statDirectVal": "Penjual Tunggal",
+    "glanceTitle": "Sekilas Perusahaan",
+    "glanceIntro": "Data operasional nyata dari sistem inventori dan gudang kami.",
+    "glanceStockLabel": "Total stok tercatat",
+    "glanceModelLabel": "Model pasokan",
+    "glanceModelValue": "Penjual Tunggal Langsung",
+    "glancePortFact": "Dekat Pelabuhan Ekspor",
+    "glanceTempFact": "Rantai Dingin -25°C s/d -40°C",
+    "glancePackingFact": "Pengadaan Partai Besar & Reefer",
+    "aboutEyebrow": "TENTANG KAMI",
+    "aboutTitle": "Satu Penjual. Satu Rantai Pasok.",
+    "aboutBody": "FisheryTrade menghubungkan pembeli langsung dengan persediaan hasil laut beku Indonesia, menyederhanakan pencarian produk, negosiasi, dan koordinasi pengiriman tanpa perantara.",
+    "aboutCta": "Pelajari Profil Perusahaan",
+    "imageBadgeLabel": "Penanganan rantai dingin",
+    "imageBadgeTitle": "Pembekuan cepat dan penyimpanan terpantau",
+    "aboutPoint1Title": "Stok milik sendiri, penjual tunggal",
+    "aboutPoint1Desc": "Setiap produk di katalog dikelola dan dijual langsung oleh FisheryTrade—tanpa vendor lain, marketplace multivendor, atau komisi broker.",
+    "aboutPoint2Title": "Rantai dingin dari pendaratan hingga pemuatan",
+    "aboutPoint2Desc": "Disortir, dibekukan, dan disimpan di ruang berpendingin terpantau dekat pelabuhan ekspor hingga kontainer reefer dimuat.",
+    "aboutPoint3Title": "Alur ekspor B2B terstruktur",
+    "aboutPoint3Desc": "Spesifikasi, kemasan, harga acuan, dan dokumen ekspor disepakati jelas sebelum pesanan dikunci.",
     "contactTeam": "Hubungi tim",
-    "pillarsTitle": "Yang kami operasikan",
-    "pillarsIntro": "Tiga bagian usaha yang menentukan apakah kiriman Anda tiba sesuai spesifikasi.",
-    "pillar1Title": "Jaringan cold storage",
-    "pillar1Desc": "Titik simpan strategis di Indonesia, dekat pelabuhan ekspor, dengan stok tercatat per gudang.",
-    "pillar1Link": "Lihat gudang",
-    "pillar2Title": "Mutu dan spesifikasi",
-    "pillar2Desc": "Bentuk olahan, grade, kemasan, dan glazing ditulis dalam penawaran, jadi yang Anda setujui adalah yang dimuat.",
-    "pillar2Link": "Lihat standar mutu",
-    "pillar3Title": "Logistik ekspor",
-    "pillar3Desc": "Perencanaan kontainer reefer dari gudang asal ke pelabuhan tujuan, dengan dokumen yang disiapkan lebih dulu.",
-    "pillar3Link": "Cara membeli",
-    "warehousesTitle": "Titik cold storage kami",
-    "warehousesIntro": "Persediaan yang disimpan dekat pelabuhan asal pengiriman.",
-    "warehousesAll": "Semua gudang",
-    "warehousesEmpty": "Data gudang belum tersedia saat ini.",
+    "opsEyebrow": "OPERASIONAL KAMI",
+    "opsTitle": "Dari Lautan Menuju Pasar Global",
+    "opsIntro": "Empat tahap operasional yang menghubungkan mitra nelayan dan penanganan cold storage Indonesia dengan pembeli internasional.",
+    "op1Title": "Penangkapan & Pengadaan",
+    "op1Desc": "Pengadaan langsung dari mitra kapal penangkap ikan dan pendaratan budidaya pesisir di perairan Indonesia.",
+    "op2Title": "Grading & Pengolahan",
+    "op2Desc": "Penyortiran manual, penimbangan, pemotongan, dan pemeriksaan mutu oleh pekerja terlatih sesuai spesifikasi pembeli.",
+    "op3Title": "Pembekuan & Cold Storage",
+    "op3Desc": "Pembekuan cepat dan penataan master carton secara rapi di ruang cold storage dengan suhu terpantau.",
+    "op4Title": "Ekspor & Pengiriman",
+    "op4Desc": "Pemuatan kontainer reefer langsung dari gudang asal dengan dokumen kepabeanan dan karantina yang disiapkan lebih awal.",
+    "catalogEyebrow": "KATALOG PRODUK",
+    "catalogTitle": "Jelajahi Hasil Laut Kami",
+    "catalogIntro": "Spesifikasi produk, MOQ, harga acuan, dan ketersediaan stok per gudang langsung dari katalog kami.",
+    "catalogAll": "Lihat Semua Produk",
+    "catalogEmpty": "Katalog produk aktif sedang diperbarui. Kirimkan kebutuhan produk Anda langsung kepada tim sales kami.",
+    "catalogEmptyCta": "Kirim Permintaan",
+    "warehousesEyebrow": "JARINGAN COLD STORAGE",
+    "warehousesTitle": "Jaringan Cold Storage Kami",
+    "warehousesIntro": "Lokasi penyimpanan berpendingin strategis di dekat pelabuhan ekspor dan jalur kargo udara utama Indonesia.",
+    "warehousesAll": "Lihat Lokasi Cold Storage",
+    "warehousesEmpty": "Data lokasi gudang sedang diperbarui. Hubungi tim kami untuk informasi pelabuhan muat.",
     "seaportLabel": "Pelabuhan terdekat",
     "warehouseLink": "Lihat gudang",
-    "stepsTitle": "Alur satu pesanan",
-    "stepsIntro": "Urutan yang sama untuk setiap kiriman, dari cek stok sampai kontainer.",
-    "step1Title": "Cek stok",
-    "step1Desc": "Pilih produk, grade, dan gudang asal. Ketersediaan dibaca dari sistem stok kami.",
-    "step2Title": "Negosiasi",
-    "step2Desc": "Sepakati harga, volume, kemasan, dan syarat kirim langsung dengan tim sales di chat.",
-    "step3Title": "Kunci pesanan",
-    "step3Desc": "Harga yang disepakati dikunci dan invoice resmi diterbitkan untuk pembayaran.",
-    "step4Title": "Muat dan kirim",
-    "step4Desc": "Pemuatan reefer di gudang asal, lalu pengiriman ke pelabuhan tujuan Anda.",
-    "ctaTitle": "Siap cek stok untuk kiriman berikutnya?",
-    "ctaIntro": "Kirim komoditas, volume, dan pelabuhan tujuan. Tim kami membalas ketersediaan dan harga acuan.",
-    "ctaWhatsapp": "WhatsApp",
-    "ctaWhatsappMessage": "Halo FisheryTrade, saya ingin bertanya tentang stok dan harga ekspor.",
-    "ctaContact": "Halaman kontak",
+    "qualityEyebrow": "MUTU & SERTIFIKASI",
+    "qualityTitle": "Standar Mutu Tanpa Kompromi",
+    "qualityIntro": "Konsistensi grading, disiplin rantai dingin, dan kelengkapan dokumen ekspor sesuai negara tujuan Anda.",
+    "qualityPoint1Title": "Keamanan Pangan & Penanganan",
+    "qualityPoint1Desc": "Penerimaan terkendali, pemotongan higienis, dan keterlacakan batch dari pendaratan hingga pengemasan.",
+    "qualityPoint2Title": "Disiplin Rantai Dingin",
+    "qualityPoint2Desc": "Pemantauan suhu penyimpanan kontinu (-25°C s/d -40°C) dan pre-cooling reefer sebelum stuffing.",
+    "qualityPoint3Title": "Grading & Pengemasan Karton",
+    "qualityPoint3Desc": "Bentuk olahan, grade, glazing, dan berat karton ditulis rinci dalam setiap penawaran resmi.",
+    "qualityPoint4Title": "Dokumentasi Ekspor",
+    "qualityPoint4Desc": "Commercial Invoice, Packing List, Bill of Lading, Health Certificate, COO, dan Catch Certificate (bila berlaku).",
+    "qualityCta": "Minta Dokumen Mutu",
+    "qualityPageLink": "Lihat Halaman Mutu & Dokumen",
+    "stepsEyebrow": "CARA MEMBELI",
+    "stepsTitle": "Bertransaksi Langsung dengan Kami",
+    "stepsIntro": "Alur lima langkah yang jelas mulai dari penelusuran produk hingga konfirmasi penawaran dan koordinasi pengiriman.",
+    "step1Title": "Telusuri Produk",
+    "step1Desc": "Tinjau spesies, potongan, grade, MOQ, harga acuan, dan stok di tiap gudang.",
+    "step2Title": "Diskusikan Kebutuhan",
+    "step2Desc": "Sampaikan volume, kemasan, gudang pilihan, dan pelabuhan tujuan langsung ke tim sales.",
+    "step3Title": "Konfirmasi Penawaran",
+    "step3Desc": "Tinjau kartu penawaran lalu kunci harga dan jumlah yang disepakati menjadi pesanan resmi.",
+    "step4Title": "Invoice & Pembayaran",
+    "step4Desc": "Terima invoice resmi dan selesaikan pembayaran via transfer bank atau QRIS dengan verifikasi admin.",
+    "step5Title": "Koordinasi Pengiriman",
+    "step5Desc": "Pantau persiapan, pemuatan kontainer reefer, dan status pengiriman dari akun buyer Anda.",
+    "stepsCta": "Mulai Permintaan",
+    "stepsGuide": "Lihat Panduan Lengkap",
+    "ctaTitle": "Mari Bahas Pengiriman Berikutnya Anda.",
+    "ctaIntro": "Sampaikan kebutuhan hasil laut Anda kepada tim sales untuk cek ketersediaan stok, waktu muat, dan harga ekspor.",
+    "ctaWhatsapp": "Chat via WhatsApp",
+    "ctaWhatsappMessage": "Halo FisheryTrade, saya tertarik untuk memesan hasil laut beku Indonesia untuk bisnis saya.",
+    "ctaContact": "Halaman Kontak",
+    "inquiryTitle": "Formulir Permintaan Sales",
+    "inquiryIntro": "Kirim spesifikasi kebutuhan Anda ke tim sales via WhatsApp atau email—tanpa perlu membuat akun terlebih dahulu.",
+    "inquiryCompany": "Nama Perusahaan",
+    "inquiryCompanyPlaceholder": "Contoh: PT Samudra Ekspor Nusantara",
+    "inquiryEmail": "Email Bisnis",
+    "inquiryEmailPlaceholder": "buyer@perusahaan.com",
+    "inquiryCountry": "Negara Tujuan",
+    "inquiryCountryPlaceholder": "Contoh: Jepang, Amerika Serikat, UEA",
+    "inquiryProduct": "Spesies / Produk",
+    "inquiryProductPlaceholder": "Contoh: Tuna Loin Beku, Udang Vaname",
+    "inquiryGrade": "Grade / Potongan",
+    "inquiryGradePlaceholder": "Contoh: Grade AAA, HLSO 26/30",
+    "inquiryVolume": "Estimasi Volume (kg)",
+    "inquiryVolumePlaceholder": "Contoh: 5000",
+    "inquiryMessage": "Catatan Tambahan (Opsional)",
+    "inquiryMessagePlaceholder": "Gudang pilihan, kemasan, atau target jadwal pengiriman",
+    "inquirySendWhatsapp": "Kirim Permintaan via WhatsApp",
+    "inquirySendEmail": "Kirim via Email",
+    "inquiryRegister": "Atau daftar akun buyer",
+    "inquiryErrRequired": "Lengkapi nama perusahaan, email bisnis, negara tujuan, dan produk.",
+    "inquiryErrEmail": "Masukkan alamat email bisnis yang valid.",
+    "inquiryErrVolume": "Masukkan estimasi volume lebih dari 0 kg.",
     "legalNameLabel": "Badan usaha",
     "addressLabel": "Alamat",
-    "emailLabel": "Email"
+    "emailLabel": "Email",
+    "heroTitleLine1": "Berakar di Perairan Indonesia.",
+    "heroTitleLine2": "Terhubung ke Pasar Global.",
+    "heroBadgeDirect": "Pemasok Langsung 100%",
+    "heroBadgeColdChain": "Rantai Dingin Terverifikasi",
+    "heroBadgeOrigin": "Asli Perairan Indonesia",
+    "whoEyebrow": "SIAPA KAMI",
+    "whoTitle": "Lebih dari Sekadar Pemasok Hasil Laut.",
+    "whoBody1": "FisheryTrade adalah pemasok hasil laut Indonesia yang berfokus menghubungkan produk laut berkualitas dengan pasar internasional.",
+    "whoBody2": "Dari penangkapan dan penanganan hingga cold storage dan distribusi ekspor, kami menyatukan proses rantai pasok penting untuk mempermudah pengadaan internasional.",
+    "whoBody3": "Kami beroperasi sebagai pemasok langsung, bukan marketplace, sehingga pembeli dapat berkomunikasi, bernegosiasi, dan bertransaksi langsung dengan kami.",
+    "whoImageAlt": "Pekerja menyortir dan memeriksa ikan secara manual di fasilitas pengolahan hasil laut",
+    "whoCaption": "Penyortiran dan pemeriksaan mutu hasil tangkapan di fasilitas pesisir Indonesia",
+    "diffEyebrow": "KEUNGGULAN KAMI",
+    "diffTitle": "Pasokan Langsung. Lebih Ramping. Lebih Transparan.",
+    "diffIntro": "Pendekatan kami dirancang untuk mempermudah pengadaan hasil laut dengan menghubungkan pembeli langsung ke pasokan dan operasional kami.",
+    "diffPillar1Title": "Pemasok Langsung",
+    "diffPillar1Desc": "Bekerja sama langsung dengan tim kami tanpa perantara marketplace pihak ketiga.",
+    "diffPillar2Title": "Pasokan Berbasis Inventori",
+    "diffPillar2Desc": "Ketahui ketersediaan produk dan informasi stok aktual sebelum mengambil keputusan pembelian.",
+    "diffPillar3Title": "Manajemen Rantai Dingin",
+    "diffPillar3Desc": "Menjaga kualitas produk melalui penanganan tepat, pembekuan standar, penyimpanan teratur, dan distribusi berpendingin.",
+    "diffPillar4Title": "Transaksi Transparan",
+    "diffPillar4Desc": "Berkomunikasi langsung, negosiasi ketentuan komersial, dan kelola pesanan melalui platform digital kami.",
+    "journeyEyebrow": "OPERASIONAL KAMI",
+    "journeyTitle": "Setiap Produk Memiliki Perjalanan.",
+    "journeyIntro": "Di balik setiap pengiriman terdapat rangkaian proses penting yang menghubungkan sumber daya laut Indonesia dengan pembeli di seluruh dunia.",
+    "journeyStep1Num": "01",
+    "journeyStep1Title": "Penangkapan & Pasokan",
+    "journeyStep1Desc": "Memasok hasil laut melalui komunitas nelayan dan jaringan perikanan Indonesia.",
+    "journeyStep1Alt": "Nelayan Indonesia bekerja di atas kapal penangkap ikan tradisional",
+    "journeyStep2Num": "02",
+    "journeyStep2Title": "Penyortiran & Pengolahan",
+    "journeyStep2Desc": "Penimbangan teliti, penyortiran manual, grading mutu, dan penyiapan sesuai spesifikasi produk.",
+    "journeyStep2Alt": "Pekerja menimbang, menyortir, dan melakukan grading mutu hasil laut secara manual",
+    "journeyStep3Num": "03",
+    "journeyStep3Title": "Pembekuan & Cold Storage",
+    "journeyStep3Desc": "Penyimpanan terkontrol suhu untuk menjaga kondisi produk dan menjamin ketersediaan stok.",
+    "journeyStep3Alt": "Pekerja menata karton hasil laut beku di dalam gudang cold storage",
+    "journeyStep4Num": "04",
+    "journeyStep4Title": "Ekspor & Distribusi",
+    "journeyStep4Desc": "Mengkoordinasikan penyiapan produk, dokumen ekspor, dan transportasi berpendingin ke pasar tujuan.",
+    "journeyStep4Alt": "Pekerja memuat karton hasil laut ke armada truk berpendingin",
+    "visionEyebrow": "VISI KAMI",
+    "visionTitle": "Membawa Hasil Laut Indonesia ke Pasar Global.",
+    "visionText": "Menjadi pemasok hasil laut Indonesia tepercaya yang diakui atas mutu produk, keandalan pasokan, dan perdagangan internasional yang transparan.",
+    "missionEyebrow": "MISI KAMI",
+    "missionItem1": "Menghubungkan sumber daya hasil laut Indonesia dengan kebutuhan pasar internasional.",
+    "missionItem2": "Menjaga kualitas produk di seluruh rantai pasokan.",
+    "missionItem3": "Mempermudah pengadaan hasil laut B2B melalui teknologi digital.",
+    "missionItem4": "Membangun kemitraan jangka panjang dengan pembeli dan mitra pasokan.",
+    "missionItem5": "Mendukung perdagangan hasil laut yang bertanggung jawab dan berkelanjutan.",
+    "digitalEyebrow": "PENDEKATAN DIGITAL KAMI",
+    "digitalTitle": "Industri Tradisional. Perdagangan Modern.",
+    "digitalBody1": "Kami percaya pengadaan hasil laut seharusnya lebih sederhana, jelas, dan mudah diakses.",
+    "digitalBody2": "Platform digital kami menghubungkan pembeli langsung dengan spesifikasi produk, informasi stok, negosiasi harga, dan pelacakan pesanan.",
+    "digitalFeat1Title": "Visibilitas Stok",
+    "digitalFeat1Desc": "Telusuri spesifikasi produk dan ketersediaan stok nyata.",
+    "digitalFeat2Title": "Negosiasi Langsung",
+    "digitalFeat2Desc": "Diskusikan harga, volume, dan ketentuan komersial langsung dengan tim sales kami.",
+    "digitalFeat3Title": "Faktur Digital",
+    "digitalFeat3Desc": "Akses faktur dan dokumen transaksi langsung melalui alur pembelian.",
+    "digitalFeat4Title": "Pelacakan Pesanan",
+    "digitalFeat4Desc": "Pantau tahapan dan kemajuan pesanan Anda secara transparan.",
+    "commitmentEyebrow": "KOMITMEN KAMI",
+    "commitmentTitle": "Dibangun di Atas Mutu, Keandalan, dan Kepercayaan.",
+    "commitPillar1Title": "Mutu Produk",
+    "commitPillar1Desc": "Pemilihan produk yang cermat, grading mutu, dan penanganan higienis sesuai spesifikasi yang disepakati.",
+    "commitPillar1Alt": "Pemeriksaan mutu produk dan grading secara cermat",
+    "commitPillar2Title": "Keandalan Pasokan",
+    "commitPillar2Desc": "Pasokan terkoordinasi, pengelolaan stok teratur, dan rantai dingin tanpa putus.",
+    "commitPillar2Alt": "Fasilitas cold storage terkontrol suhu dan manajemen inventori",
+    "commitPillar3Title": "Integritas Bisnis",
+    "commitPillar3Desc": "Komunikasi terbuka, ketentuan komersial transparan, dan kemitraan bisnis jangka panjang.",
+    "commitPillar3Alt": "Staf operasional dan logistik mengkoordinasikan pesanan buyer",
+    "commitmentQualityLink": "Pelajari Standar Mutu & Sertifikasi",
+    "finalCtaTitle": "Mari Bangun Rantai Pasok Hasil Laut yang Lebih Baik.",
+    "finalCtaDesc": "Mencari pemasok hasil laut beku Indonesia yang andal? Hubungi tim kami dan ketahui bagaimana kami dapat mendukung bisnis Anda.",
+    "finalCtaExplore": "Lihat Produk",
+    "finalCtaContact": "Hubungi Sales",
+    "finalCtaWhatsapp": "Tanya Langsung via WhatsApp"
   },
   "Contact": {
     "title": "Kontak",

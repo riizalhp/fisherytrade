@@ -46,6 +46,8 @@ export default async function EditWarehousePage({
         city: warehouse.city,
         province: warehouse.province,
         address: warehouse.address,
+        imageUrl: warehouse.imageUrl,
+        images: warehouse.images ?? [],
         isActive: warehouse.isActive,
       }}
     />

@@ -19,6 +19,10 @@ export function ProductImage({
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   // Gambar yang gagal sebelum hydration hanya diperiksa bila eager/priority.
   // Lazy image yang berada di luar viewport belum di-fetch oleh browser sehingga naturalWidth masih 0.
   useEffect(() => {

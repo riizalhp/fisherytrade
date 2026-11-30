@@ -79,8 +79,8 @@ export const AUTH_SLIDES: AuthSlide[] = [
     src: '/images/auth/seafood-processing-in-action.webp',
     alt: 'Seafood Processing in Action',
     tag: {
-      id: 'PENGOLAHAN HIGIENIS HACCP',
-      en: 'HACCP PROCESSING FACILITY',
+      id: 'PENGOLAHAN HIGIENIS',
+      en: 'HYGIENIC PROCESSING FACILITY',
     },
     title: {
       id: 'Pengolahan Bersih Siap Ekspor',

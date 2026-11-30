@@ -81,10 +81,13 @@ jobs:
           pnpm --filter @fisherytrade/db db:generate
           pnpm --filter @fisherytrade/db exec prisma validate
 
-      - name: "Gate 2/4 - Typecheck"
+      - name: "Gate 2/5 - Design System Forms check"
+        run: pnpm check:forms
+
+      - name: "Gate 3/5 - Typecheck"
         run: pnpm typecheck
 
-      - name: "Gate 3/4 - Database migration / schema check"
+      - name: "Gate 4/5 - Database migration / schema check"
         run: |
           if [ -d "packages/db/prisma/migrations" ] && [ "$(ls -A packages/db/prisma/migrations)" ]; then
             pnpm --filter @fisherytrade/db db:deploy
@@ -93,7 +96,7 @@ jobs:
             pnpm --filter @fisherytrade/db exec prisma db push --skip-generate
           fi
 
-      - name: "Gate 4/4 - Build verification"
+      - name: "Gate 5/5 - Build verification"
         run: pnpm build
 
   docker-build:

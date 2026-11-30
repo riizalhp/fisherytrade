@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type MediaFolder = 'products' | 'banners' | 'proofs';
+export type MediaFolder = 'products' | 'banners' | 'proofs' | 'warehouses';
 
-const ALLOWED_FOLDERS = new Set<MediaFolder>(['products', 'banners', 'proofs']);
+const ALLOWED_FOLDERS = new Set<MediaFolder>(['products', 'banners', 'proofs', 'warehouses']);
 
 export function isSeaweedEnabled(): boolean {
   return Boolean(process.env.SEAWEEDFS_FILER_URL?.trim());
