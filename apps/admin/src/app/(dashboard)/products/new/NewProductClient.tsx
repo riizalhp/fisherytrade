@@ -12,7 +12,17 @@ import {
   Button,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@fisherytrade/ui';
+import {
+  DEFAULT_STORAGE_TYPES,
+  STORAGE_CONDITION_PRESETS,
+  classifyStorageTone,
+} from '@fisherytrade/api';
 import {
   PackageIcon,
   ChevronLeftIcon,
@@ -117,6 +127,8 @@ export interface InitialProductForEdit {
   images?: string[];
   descriptionId?: string | null;
   descriptionEn?: string | null;
+  storageType?: string | null;
+  storageRequirement?: string | null;
   isActive: boolean;
 }
 
@@ -125,6 +137,7 @@ export function NewProductClient({
   gradeOptions,
   initialInnerOptions = [],
   initialMasterOptions = [],
+  storageTypeOptions = [...DEFAULT_STORAGE_TYPES],
   mode = 'create',
   initialProduct,
 }: {
@@ -132,6 +145,7 @@ export function NewProductClient({
   gradeOptions: string[];
   initialInnerOptions?: string[];
   initialMasterOptions?: string[];
+  storageTypeOptions?: string[];
   mode?: 'create' | 'edit';
   initialProduct?: InitialProductForEdit;
 }) {
@@ -169,6 +183,13 @@ export function NewProductClient({
     }
     return list;
   });
+  const [localStorageTypeOptions, setLocalStorageTypeOptions] = useState<string[]>(() => {
+    const list = [...storageTypeOptions];
+    if (initialProduct?.storageType && !list.includes(initialProduct.storageType)) {
+      list.unshift(initialProduct.storageType);
+    }
+    return list.length > 0 ? list : [...DEFAULT_STORAGE_TYPES];
+  });
 
   // Quick Add state for Bentuk Olahan
   const [showAddFormInline, setShowAddFormInline] = useState(false);
@@ -181,6 +202,12 @@ export function NewProductClient({
   const [newGradeDraft, setNewGradeDraft] = useState('');
   const [isSavingGrade, setIsSavingGrade] = useState(false);
   const [gradeQuickError, setGradeQuickError] = useState<string | null>(null);
+
+  // Quick Add state for Jenis Penyimpanan
+  const [showAddStorageInline, setShowAddStorageInline] = useState(false);
+  const [newStorageDraft, setNewStorageDraft] = useState('');
+  const [isSavingStorage, setIsSavingStorage] = useState(false);
+  const [storageQuickError, setStorageQuickError] = useState<string | null>(null);
 
   // Form State - SKU auto-filled with unique code on create, prefilled on edit
   const [form, setForm] = useState<CreateProductInput>(() => {
@@ -200,6 +227,8 @@ export function NewProductClient({
         images: initialProduct.images ?? [],
         descriptionId: initialProduct.descriptionId || '',
         descriptionEn: initialProduct.descriptionEn || '',
+        storageType: initialProduct.storageType || DEFAULT_STORAGE_TYPES[0],
+        storageRequirement: initialProduct.storageRequirement || '',
       };
     }
     return {
@@ -216,6 +245,8 @@ export function NewProductClient({
       refPriceUsd: 4.8,
       images: [],
       descriptionId: '',
+      storageType: storageTypeOptions[0] || DEFAULT_STORAGE_TYPES[0],
+      storageRequirement: '',
     };
   });
 
@@ -304,6 +335,40 @@ export function NewProductClient({
       setGradeQuickError(err?.message || 'Gagal menyimpan pilihan.');
     } finally {
       setIsSavingGrade(false);
+    }
+  };
+
+  const handleQuickAddStorageType = async () => {
+    const trimmed = newStorageDraft.trim();
+    if (trimmed.length < 2) {
+      setStorageQuickError('Nama jenis penyimpanan minimal 2 karakter.');
+      return;
+    }
+    if (localStorageTypeOptions.some((o) => o.toLowerCase() === trimmed.toLowerCase())) {
+      setStorageQuickError('Jenis penyimpanan ini sudah ada.');
+      return;
+    }
+
+    setStorageQuickError(null);
+    setIsSavingStorage(true);
+
+    try {
+      const res = await createProductOptionAction('storage_type', trimmed);
+      if (!res.success) {
+        setStorageQuickError(res.error);
+        return;
+      }
+      setLocalStorageTypeOptions((prev) => [...prev, trimmed]);
+      setForm((prev) => ({
+        ...prev,
+        storageType: trimmed,
+      }));
+      setNewStorageDraft('');
+      setShowAddStorageInline(false);
+    } catch (err: any) {
+      setStorageQuickError(err?.message || 'Gagal menyimpan pilihan.');
+    } finally {
+      setIsSavingStorage(false);
     }
   };
 
@@ -414,6 +479,8 @@ export function NewProductClient({
           images: form.images,
           descriptionId: form.descriptionId?.trim() || null,
           descriptionEn: form.descriptionEn?.trim() || null,
+          storageType: form.storageType?.trim() || DEFAULT_STORAGE_TYPES[0],
+          storageRequirement: form.storageRequirement?.trim() || null,
           isActive,
         });
         if (res.success) {
@@ -794,6 +861,120 @@ export function NewProductClient({
                   initialInnerOptions={initialInnerOptions}
                   initialMasterOptions={initialMasterOptions}
                 />
+
+                {/* Jenis Penyimpanan & Kondisi Simpan (Customable) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between h-6">
+                      <Label htmlFor="storageTypeSelect" className="text-xs font-semibold text-slate-700">
+                        Jenis Penyimpanan (Storage) *
+                      </Label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAddStorageInline((prev) => !prev);
+                          setStorageQuickError(null);
+                        }}
+                        className="text-[11px] font-semibold text-[var(--ocean-600)] hover:text-[var(--ocean-700)] inline-flex items-center gap-1 transition-colors"
+                      >
+                        <PlusIcon className="w-3 h-3" />
+                        {showAddStorageInline ? 'Batal' : 'Tambah Custom'}
+                      </button>
+                    </div>
+
+                    {showAddStorageInline ? (
+                      <div className="p-3 rounded-lg border border-[var(--ocean-200)] bg-[var(--ocean-50)]/40 space-y-2 animate-in fade-in-50 duration-150">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold text-slate-800">
+                            Tambah Jenis Penyimpanan Baru
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowAddStorageInline(false);
+                              setNewStorageDraft('');
+                              setStorageQuickError(null);
+                            }}
+                            aria-label="Tutup form tambah jenis penyimpanan"
+                            className="text-slate-400 hover:text-slate-600 p-1 inline-flex items-center justify-center"
+                          >
+                            <CloseIcon size={14} />
+                          </button>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <Input
+                            autoFocus
+                            placeholder="Contoh: Chilled Storage"
+                            value={newStorageDraft}
+                            onChange={(e) => setNewStorageDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleQuickAddStorageType();
+                              }
+                            }}
+                            className="text-xs h-8 bg-white flex-1"
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={handleQuickAddStorageType}
+                            disabled={isSavingStorage || !newStorageDraft.trim()}
+                            className="h-8 px-3 text-xs bg-[var(--ocean-600)] hover:bg-[var(--ocean-700)] text-white font-medium shrink-0"
+                          >
+                            {isSavingStorage ? 'Menyimpan...' : 'Simpan'}
+                          </Button>
+                        </div>
+                        {storageQuickError && (
+                          <p className="text-[11px] text-red-600 font-medium">{storageQuickError}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <Select
+                        value={form.storageType || DEFAULT_STORAGE_TYPES[0]}
+                        onValueChange={(val) => setForm({ ...form, storageType: val })}
+                      >
+                        <SelectTrigger id="storageTypeSelect" className="h-10 text-xs">
+                          <SelectValue placeholder="Pilih jenis penyimpanan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {localStorageTypeOptions.map((st) => (
+                            <SelectItem key={st} value={st} className="text-xs">
+                              {st}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="storageRequirement" className="text-xs font-semibold text-slate-700 flex items-center h-6">
+                      Kebutuhan Suhu / Kondisi Simpan
+                    </Label>
+                    <Input
+                      id="storageRequirement"
+                      placeholder="Contoh: -25°C s.d. -40°C atau Ambient / Dry"
+                      value={form.storageRequirement || ''}
+                      onChange={(e) => setForm({ ...form, storageRequirement: e.target.value })}
+                      className="text-xs h-10 bg-white"
+                    />
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {STORAGE_CONDITION_PRESETS[
+                        classifyStorageTone(form.storageType || DEFAULT_STORAGE_TYPES[0])
+                      ].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setForm({ ...form, storageRequirement: preset })}
+                          className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:border-[var(--ocean-300)] hover:bg-[var(--ocean-50)] hover:text-[var(--ocean-800)] transition-colors"
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
@@ -1143,9 +1324,9 @@ export function NewProductClient({
                 {/* Specifications Grid */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50">
-                    <span className="text-slate-400 block text-[10px] font-semibold">Bentuk Olahan</span>
+                    <span className="text-slate-400 block text-[10px] font-semibold">Penyimpanan</span>
                     <span className="font-bold text-slate-800 mt-0.5 block truncate">
-                      {form.form}
+                      {form.storageType || DEFAULT_STORAGE_TYPES[0]}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50">

@@ -8,7 +8,8 @@ export type ProductOptionKind =
   | 'grade'
   | 'packaging_inner'
   | 'packaging_master'
-  | 'packaging_method';
+  | 'packaging_method'
+  | 'storage_type';
 
 export async function createProductOptionAction(kind: ProductOptionKind, value: string) {
   try {
@@ -16,6 +17,10 @@ export async function createProductOptionAction(kind: ProductOptionKind, value: 
     revalidatePath('/settings');
     revalidatePath('/products/new');
     revalidatePath('/products');
+    revalidatePath('/warehouses');
+    revalidatePath('/warehouses/new');
+    revalidatePath('/stocks');
+    revalidatePath('/stocks/new');
     return { success: true as const, option };
   } catch (err: any) {
     return {
@@ -31,6 +36,10 @@ export async function updateProductOptionAction(id: string, value: string) {
     revalidatePath('/settings');
     revalidatePath('/products/new');
     revalidatePath('/products');
+    revalidatePath('/warehouses');
+    revalidatePath('/warehouses/new');
+    revalidatePath('/stocks');
+    revalidatePath('/stocks/new');
     return { success: true as const, option };
   } catch (err: any) {
     return {
@@ -46,6 +55,10 @@ export async function deleteProductOptionAction(id: string) {
     revalidatePath('/settings');
     revalidatePath('/products/new');
     revalidatePath('/products');
+    revalidatePath('/warehouses');
+    revalidatePath('/warehouses/new');
+    revalidatePath('/stocks');
+    revalidatePath('/stocks/new');
     return { success: true as const };
   } catch (err: any) {
     return {

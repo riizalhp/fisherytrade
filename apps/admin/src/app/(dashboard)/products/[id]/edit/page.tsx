@@ -1,5 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
+import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
 import { api } from '@/trpc/server';
 import { NewProductClient } from '../../new/NewProductClient';
 
@@ -20,6 +21,7 @@ export default async function EditProductPage({
   let gradeOptions: string[] = [];
   let innerOptions: string[] = [];
   let masterOptions: string[] = [];
+  let storageTypeOptions: string[] = [...DEFAULT_STORAGE_TYPES];
 
   try {
     const [fetchedProduct, options] = await Promise.all([
@@ -32,6 +34,10 @@ export default async function EditProductPage({
     gradeOptions = options.filter((o) => o.kind === 'grade').map((o) => o.value);
     innerOptions = options.filter((o) => o.kind === 'packaging_inner').map((o) => o.value);
     masterOptions = options.filter((o) => o.kind === 'packaging_master').map((o) => o.value);
+    const dbStorageTypes = options.filter((o) => o.kind === 'storage_type').map((o) => o.value);
+    if (dbStorageTypes.length > 0) {
+      storageTypeOptions = Array.from(new Set([...dbStorageTypes, ...DEFAULT_STORAGE_TYPES]));
+    }
   } catch (err) {
     console.error('Error fetching product for edit:', err);
   }
@@ -59,12 +65,15 @@ export default async function EditProductPage({
         images: product.images,
         descriptionId: product.descriptionId,
         descriptionEn: product.descriptionEn,
+        storageType: product.storageType,
+        storageRequirement: product.storageRequirement,
         isActive: product.isActive,
       }}
       formOptions={formOptions}
       gradeOptions={gradeOptions}
       initialInnerOptions={innerOptions}
       initialMasterOptions={masterOptions}
+      storageTypeOptions={storageTypeOptions}
     />
   );
 }

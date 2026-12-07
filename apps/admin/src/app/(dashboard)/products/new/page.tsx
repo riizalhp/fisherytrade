@@ -1,5 +1,6 @@
 import React from 'react';
-import { api } from '@/trpc/server';
+import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
+import { api as trpcServer } from '@/trpc/server';
 import { NewProductClient } from './NewProductClient';
 
 export const metadata = {
@@ -12,9 +13,10 @@ export default async function NewProductPage() {
   let gradeOptions: string[] = [];
   let innerOptions: string[] = [];
   let masterOptions: string[] = [];
+  let storageTypeOptions: string[] = [...DEFAULT_STORAGE_TYPES];
 
   try {
-    const options = await api.productOption.list();
+    const options = await trpcServer.productOption.list();
     formOptions = options.filter((option) => option.kind === 'form').map((option) => option.value);
     gradeOptions = options.filter((option) => option.kind === 'grade').map((option) => option.value);
     innerOptions = options
@@ -23,6 +25,12 @@ export default async function NewProductPage() {
     masterOptions = options
       .filter((option) => option.kind === 'packaging_master')
       .map((option) => option.value);
+    const dbStorageTypes = options
+      .filter((option) => option.kind === 'storage_type')
+      .map((option) => option.value);
+    if (dbStorageTypes.length > 0) {
+      storageTypeOptions = Array.from(new Set([...dbStorageTypes, ...DEFAULT_STORAGE_TYPES]));
+    }
   } catch (err) {
     console.error('Error fetching product options:', err);
   }
@@ -33,6 +41,7 @@ export default async function NewProductPage() {
       gradeOptions={gradeOptions}
       initialInnerOptions={innerOptions}
       initialMasterOptions={masterOptions}
+      storageTypeOptions={storageTypeOptions}
     />
   );
 }

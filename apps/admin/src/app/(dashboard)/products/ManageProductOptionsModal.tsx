@@ -73,6 +73,14 @@ const SECTIONS: Array<{
     placeholder: 'Contoh: 10kg Master Carton',
     empty: 'Belum ada opsi master box.',
   },
+  {
+    kind: 'storage_type',
+    tabLabel: 'Penyimpanan',
+    title: 'Jenis Penyimpanan (Storage)',
+    description: 'Pilihan jenis penyimpanan untuk gudang dan produk (Cold Storage, Dry Storage, atau custom).',
+    placeholder: 'Contoh: Chilled Storage',
+    empty: 'Belum ada opsi jenis penyimpanan.',
+  },
 ];
 
 export function ManageProductOptionsModal({
@@ -88,6 +96,7 @@ export function ManageProductOptionsModal({
     grade: '',
     packaging_inner: '',
     packaging_master: '',
+    storage_type: '',
   });
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('Tersimpan otomatis');

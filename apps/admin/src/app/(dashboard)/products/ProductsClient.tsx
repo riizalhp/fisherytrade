@@ -42,6 +42,11 @@ import {
   ManageProductOptionsModal,
   type ProductOptionItem,
 } from './ManageProductOptionsModal';
+import {
+  DEFAULT_STORAGE_TYPES,
+  classifyStorageTone,
+  matchesStorageFilter,
+} from '@fisherytrade/api';
 import { deleteProductAction, toggleProductStatusAction } from './actions';
 
 function SettingsIcon({ size = 15, className = '' }: { size?: number; className?: string }) {
@@ -79,6 +84,8 @@ export interface ProductItem {
   refPriceUsd?: number | null;
   descriptionId?: string | null;
   descriptionEn?: string | null;
+  storageType?: string | null;
+  storageRequirement?: string | null;
   isActive: boolean;
   stocks?: any[];
   images?: string[];
@@ -100,6 +107,7 @@ export function ProductsClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [speciesFilter, setSpeciesFilter] = useState<string>('all');
+  const [storageFilter, setStorageFilter] = useState<string>('ALL');
 
   // Toggle inspector visibility on desktop for ultra-wide view
   const [showInspector, setShowInspector] = useState(true);
@@ -133,6 +141,19 @@ export function ProductsClient({
     return Array.from(set);
   }, [products]);
 
+  const storageTypeFilters = useMemo(() => {
+    const set = new Set<string>(DEFAULT_STORAGE_TYPES);
+    options
+      .filter((o) => o.kind === 'storage_type')
+      .forEach((o) => {
+        if (o.value.trim()) set.add(o.value.trim());
+      });
+    products.forEach((p) => {
+      if (p.storageType?.trim()) set.add(p.storageType.trim());
+    });
+    return Array.from(set);
+  }, [options, products]);
+
   // Filtered products
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
@@ -155,9 +176,12 @@ export function ProductsClient({
       // Species
       if (speciesFilter !== 'all' && p.species !== speciesFilter) return false;
 
+      // Storage Type
+      if (!matchesStorageFilter(p.storageType, storageFilter)) return false;
+
       return true;
     });
-  }, [products, searchQuery, statusFilter, speciesFilter]);
+  }, [products, searchQuery, statusFilter, speciesFilter, storageFilter]);
 
   // Keep selectedProduct in sync or fallback to first filtered item
   useEffect(() => {
@@ -229,6 +253,10 @@ export function ProductsClient({
   };
 
   const handleCopySpec = (product: ProductItem) => {
+    const storageLabel = product.storageType || 'Cold Storage';
+    const condLabel =
+      product.storageRequirement ||
+      (classifyStorageTone(storageLabel) === 'dry' ? 'Ambient / Dry (<65% RH)' : '-18°C s/d -22°C');
     const text = `[SPESIFIKASI EKSPOR]
 SKU: ${product.sku}
 Komoditas: ${product.nameId} (${product.species})
@@ -236,7 +264,7 @@ Olahan: ${product.form} (${product.grade || 'Grade A'})
 Kemasan: ${product.packaging}
 MOQ: ${product.minOrderKg.toLocaleString('id-ID')} kg
 Harga FOB: Rp ${product.refPriceIdr.toLocaleString('id-ID')} / kg
-Rantai Dingin: -18°C s/d -22°C`;
+Penyimpanan: ${storageLabel} (${condLabel})`;
     navigator.clipboard?.writeText(text);
     showToast(`Spesifikasi "${product.sku}" berhasil disalin.`);
   };
@@ -347,6 +375,39 @@ Rantai Dingin: -18°C s/d -22°C`;
               </div>
             </div>
 
+            {/* Storage Type Segmented Filter Pills */}
+            <div className="px-3 sm:px-4 py-2 border-b border-slate-200 bg-white flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-slate-500 mr-1">Penyimpanan:</span>
+              <button
+                type="button"
+                onClick={() => setStorageFilter('ALL')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                  storageFilter === 'ALL'
+                    ? 'bg-[var(--ocean-700)] text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Semua
+              </button>
+              {storageTypeFilters.map((st) => {
+                const active = storageFilter.toLowerCase() === st.toLowerCase();
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStorageFilter(st)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                      active
+                        ? 'bg-[var(--ocean-700)] text-white shadow-2xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Table (5 Compact Columns — Fits cleanly with or without Inspector) */}
             <CardContent className="p-0">
               <div className="overflow-x-auto w-full">
@@ -410,11 +471,22 @@ Rantai Dingin: -18°C s/d -22°C`;
                               <span className="block text-xs font-medium text-slate-800 leading-snug">
                                 {p.form}
                               </span>
-                              {p.grade && (
-                                <span className="block text-[11px] text-slate-600 mt-0.5">
-                                  {p.grade}
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                {p.grade && (
+                                  <span className="text-[11px] text-slate-600">{p.grade}</span>
+                                )}
+                                <span
+                                  className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    classifyStorageTone(p.storageType || 'Cold Storage') === 'dry'
+                                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                      : classifyStorageTone(p.storageType || 'Cold Storage') === 'cold'
+                                        ? 'bg-cyan-50 text-cyan-800 border border-cyan-200'
+                                        : 'bg-slate-100 text-slate-700 border border-slate-200'
+                                  }`}
+                                >
+                                  {p.storageType || 'Cold Storage'}
                                 </span>
-                              )}
+                              </div>
                             </TableCell>
                             <TableCell className="text-right px-4 py-3.5 whitespace-nowrap">
                               <span className="block text-xs font-semibold tabular-nums text-slate-900 leading-snug">
@@ -589,21 +661,28 @@ Rantai Dingin: -18°C s/d -22°C`;
                     </div>
                   </div>
 
-                  {/* Block 2: Cold Chain & Packing */}
+                  {/* Block 2: Storage & Packing */}
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/70 space-y-2">
                     <div className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
-                      Cold-Chain & Standar Kemasan
+                      Penyimpanan &amp; Standar Kemasan
                     </div>
                     <div className="space-y-1.5 text-xs">
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-600">Suhu Cold Storage:</span>
-                        <span className="font-bold font-mono text-slate-800">-18°C s/d -22°C</span>
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="text-slate-600">Jenis Gudang:</span>
+                        <span className="font-bold text-slate-800 text-right">
+                          {selectedProduct.storageType || 'Cold Storage'}
+                        </span>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-600">Tipe Pembekuan:</span>
-                        <span className="font-medium text-slate-800">Air Blast Frozen (ABF)</span>
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="text-slate-600">Kondisi / Suhu:</span>
+                        <span className="font-semibold font-mono text-slate-800 text-right">
+                          {selectedProduct.storageRequirement ||
+                            (classifyStorageTone(selectedProduct.storageType || 'Cold Storage') === 'dry'
+                              ? 'Ambient / Dry'
+                              : '-18°C s/d -22°C')}
+                        </span>
                       </div>
-                      <div className="flex justify-between items-center">
+                      <div className="flex justify-between items-center gap-2">
                         <span className="text-slate-600">Kemasan Master:</span>
                         <span className="font-medium text-slate-800 text-right">{selectedProduct.packaging}</span>
                       </div>

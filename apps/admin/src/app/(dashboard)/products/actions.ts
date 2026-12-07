@@ -19,6 +19,8 @@ export interface CreateProductInput {
   images?: string[];
   descriptionId?: string;
   descriptionEn?: string;
+  storageType?: string;
+  storageRequirement?: string;
 }
 
 export interface UpdateProductInput {
@@ -37,6 +39,8 @@ export interface UpdateProductInput {
   images?: string[];
   descriptionId?: string | null;
   descriptionEn?: string | null;
+  storageType?: string;
+  storageRequirement?: string | null;
   isActive?: boolean;
 }
 
@@ -96,6 +100,8 @@ export async function createProductAction(input: CreateProductInput) {
       images: input.images && input.images.length > 0 ? input.images : [],
       descriptionId: input.descriptionId?.trim() || undefined,
       descriptionEn: input.descriptionEn?.trim() || undefined,
+      storageType: input.storageType?.trim() || 'Cold Storage',
+      storageRequirement: input.storageRequirement?.trim() || undefined,
     });
 
     revalidateProductPaths();
@@ -142,6 +148,11 @@ export async function updateProductAction(input: UpdateProductInput) {
           input.descriptionId !== undefined ? input.descriptionId?.trim() || null : undefined,
         descriptionEn:
           input.descriptionEn !== undefined ? input.descriptionEn?.trim() || null : undefined,
+        storageType: input.storageType !== undefined ? input.storageType.trim() : undefined,
+        storageRequirement:
+          input.storageRequirement !== undefined
+            ? input.storageRequirement?.trim() || null
+            : undefined,
         isActive: input.isActive,
       },
     });
