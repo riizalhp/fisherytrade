@@ -43,7 +43,7 @@ import {
   classifyStorageTone,
   matchesStorageFilter,
   normalizeStorageTypes,
-} from '@fisherytrade/api';
+} from '@fisherytrade/api/storage-types';
 
 export interface StockWarehouseInfo {
   id?: string;

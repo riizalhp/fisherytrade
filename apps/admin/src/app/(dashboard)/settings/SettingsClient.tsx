@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from '@fisherytrade/ui';
 import { PlusIcon, TrashIcon } from '@fisherytrade/ui/icons';
-import { hasCaseInsensitiveDuplicate } from '@fisherytrade/api';
+import { hasCaseInsensitiveDuplicate } from '@fisherytrade/api/storage-types';
 import {
   createProductOptionAction,
   deleteProductOptionAction,

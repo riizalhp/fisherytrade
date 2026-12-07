@@ -47,7 +47,7 @@ import {
   classifyStorageTone,
   matchesStorageFilter,
   normalizeStorageTypes,
-} from '@fisherytrade/api';
+} from '@fisherytrade/api/storage-types';
 import { deleteProductAction, toggleProductStatusAction } from './actions';
 
 function SettingsIcon({ size = 15, className = '' }: { size?: number; className?: string }) {

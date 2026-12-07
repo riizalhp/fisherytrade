@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronRightIcon } from '@fisherytrade/ui/icons';
-import { classifyStorageTone } from '@fisherytrade/api';
+import { classifyStorageTone } from '@fisherytrade/api/storage-types';
 import type { CatalogProduct } from '../server/catalog';
 import { asLocale, href } from '../lib/site';
 import { formatIdr, formatKg, formatUsd } from '../lib/format';

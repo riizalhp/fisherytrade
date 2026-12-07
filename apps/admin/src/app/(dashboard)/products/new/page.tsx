@@ -1,5 +1,5 @@
 import React from 'react';
-import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api/storage-types';
 import { api as trpcServer } from '@/trpc/server';
 import { NewProductClient } from './NewProductClient';
 

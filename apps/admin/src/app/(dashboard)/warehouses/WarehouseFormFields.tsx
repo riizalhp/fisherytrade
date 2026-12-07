@@ -27,7 +27,7 @@ import {
   STORAGE_CONDITION_PRESETS,
   classifyStorageTone,
   normalizeStorageTypes,
-} from '@fisherytrade/api';
+} from '@fisherytrade/api/storage-types';
 import { createProductOptionAction } from '../settings/actions';
 import { ImageCropModal } from '../products/new/ImageCropModal';
 import {

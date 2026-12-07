@@ -40,7 +40,7 @@ import {
   classifyStorageTone,
   matchesStorageFilter,
   normalizeStorageTypes,
-} from '@fisherytrade/api';
+} from '@fisherytrade/api/storage-types';
 import {
   deleteWarehouseAction,
   toggleWarehouseStatusAction,

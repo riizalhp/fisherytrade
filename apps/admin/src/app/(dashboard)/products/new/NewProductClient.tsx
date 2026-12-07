@@ -22,7 +22,7 @@ import {
   DEFAULT_STORAGE_TYPES,
   STORAGE_CONDITION_PRESETS,
   classifyStorageTone,
-} from '@fisherytrade/api';
+} from '@fisherytrade/api/storage-types';
 import {
   PackageIcon,
   ChevronLeftIcon,

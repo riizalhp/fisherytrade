@@ -10,7 +10,7 @@ import {
   ClockIcon,
   CheckIcon,
 } from '@fisherytrade/ui/icons';
-import { DEFAULT_STORAGE_TYPES, matchesStorageFilter, normalizeStorageTypes } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, matchesStorageFilter, normalizeStorageTypes } from '@fisherytrade/api/storage-types';
 import { alternates, asLocale, href } from '../../../lib/site';
 import { formatKg } from '../../../lib/format';
 import { getProducts, getWarehouses } from '../../../server/catalog';

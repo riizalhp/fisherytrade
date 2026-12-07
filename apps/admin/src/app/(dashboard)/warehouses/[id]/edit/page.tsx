@@ -1,6 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api/storage-types';
 import { api } from '@/trpc/server';
 import { NewWarehouseClient } from '../../new/NewWarehouseClient';
 

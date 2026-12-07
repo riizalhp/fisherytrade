@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
-import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api/storage-types';
 import { api } from '../trpc/server';
 import { commodityOf, type Commodity } from '../lib/commodities';
 

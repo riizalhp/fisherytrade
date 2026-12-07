@@ -12,7 +12,7 @@ import {
   ShieldCheckIcon,
   WarehouseIcon,
 } from '@fisherytrade/ui/icons';
-import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api/storage-types';
 import { createWarehouseAction, updateWarehouseAction } from '../actions';
 import { WarehouseFormFields, type WarehouseFormValues } from '../WarehouseFormFields';
 import { inferWarehouseRegion } from '../warehouse-helpers';

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronDownIcon, FilterIcon } from '@fisherytrade/ui/icons';
-import { DEFAULT_STORAGE_TYPES, matchesStorageFilter, normalizeStorageTypes } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, matchesStorageFilter, normalizeStorageTypes } from '@fisherytrade/api/storage-types';
 import { COMMODITIES } from '../../../lib/commodities';
 import { absoluteUrl, alternates, asLocale, href } from '../../../lib/site';
 import { getProducts, getWarehouses, type CatalogProduct } from '../../../server/catalog';
