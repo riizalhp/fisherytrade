@@ -77,6 +77,7 @@ export {
   isStorageCompatible,
   matchesStorageFilter,
   assertInboundStorageCompatibility,
+  prepareWarehouseStorageData,
   type StorageTone,
 } from './services/storage-types.js';
 

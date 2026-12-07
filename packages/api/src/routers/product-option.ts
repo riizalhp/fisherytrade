@@ -8,6 +8,7 @@ const optionKind = z.enum([
   'packaging_inner',
   'packaging_master',
   'packaging_method',
+  'storage_type',
 ]);
 
 export const productOptionRouter = router({

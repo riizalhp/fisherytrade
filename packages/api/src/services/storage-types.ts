@@ -125,3 +125,26 @@ export function assertInboundStorageCompatibility(params: {
     );
   }
 }
+
+export function prepareWarehouseStorageData(input: {
+  storageTypes?: readonly string[] | null;
+  storageCondition?: string | null;
+  capacityKg?: number | null;
+}): {
+  storageTypes: string[];
+  storageCondition: string | null;
+  capacityKg: number | null;
+} {
+  const storageTypes = normalizeStorageTypes(input.storageTypes);
+  const trimmedCondition = input.storageCondition?.trim() || null;
+  const capacityKg =
+    typeof input.capacityKg === 'number' && Number.isFinite(input.capacityKg) && input.capacityKg > 0
+      ? Math.round(input.capacityKg)
+      : null;
+
+  return {
+    storageTypes,
+    storageCondition: trimmedCondition,
+    capacityKg,
+  };
+}

@@ -71,6 +71,8 @@ export const productRouter = router({
                   name: true,
                   city: true,
                   province: true,
+                  storageTypes: true,
+                  storageCondition: true,
                 },
               },
             },
@@ -238,6 +240,8 @@ export const productRouter = router({
         images: z.array(z.string()).default([]),
         descriptionId: z.string().trim().optional(),
         descriptionEn: z.string().trim().optional(),
+        storageType: z.string().trim().min(2).max(60).default('Cold Storage'),
+        storageRequirement: z.string().trim().max(120).optional(),
         isActive: z.boolean().default(true),
       })
     )
@@ -330,6 +334,8 @@ export const productRouter = router({
           images: z.array(z.string()).optional(),
           descriptionId: z.string().trim().nullable().optional(),
           descriptionEn: z.string().trim().nullable().optional(),
+          storageType: z.string().trim().min(2).max(60).optional(),
+          storageRequirement: z.string().trim().max(120).nullable().optional(),
           isActive: z.boolean().optional(),
         }),
       })
@@ -383,6 +389,12 @@ export const productRouter = router({
               : {}),
             ...(input.data.descriptionEn !== undefined
               ? { descriptionEn: input.data.descriptionEn || null }
+              : {}),
+            ...(input.data.storageType !== undefined
+              ? { storageType: input.data.storageType.trim() }
+              : {}),
+            ...(input.data.storageRequirement !== undefined
+              ? { storageRequirement: input.data.storageRequirement || null }
               : {}),
             ...(input.data.isActive !== undefined ? { isActive: input.data.isActive } : {}),
           },

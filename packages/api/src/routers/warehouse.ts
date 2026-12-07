@@ -2,6 +2,10 @@ import { z } from 'zod';
 import { router, publicProcedure, adminProcedure } from '../trpc.js';
 import { TRPCError } from '@trpc/server';
 import { deleteFromSeaweed } from '../services/storage.js';
+import {
+  assertInboundStorageCompatibility,
+  prepareWarehouseStorageData,
+} from '../services/storage-types.js';
 
 const warehouseCodeSchema = z
   .string()
@@ -132,6 +136,9 @@ export const warehouseRouter = router({
         address: z.string().trim().max(500).optional(),
         imageUrl: z.string().trim().max(500).nullable().optional(),
         images: z.array(z.string().trim().max(500)).max(12).optional(),
+        storageTypes: z.array(z.string().trim().min(2).max(60)).min(1).max(10).optional(),
+        storageCondition: z.string().trim().max(120).nullable().optional(),
+        capacityKg: z.number().int().positive().nullable().optional(),
         isActive: z.boolean().default(true),
       })
     )
@@ -154,6 +161,11 @@ export const warehouseRouter = router({
         const finalImages =
           rawImages.length > 0 ? Array.from(new Set(rawImages)) : singleImage ? [singleImage] : [];
         const finalPrimary = finalImages[0] ?? null;
+        const storageData = prepareWarehouseStorageData({
+          storageTypes: input.storageTypes,
+          storageCondition: input.storageCondition,
+          capacityKg: input.capacityKg,
+        });
 
         const created = await tx.warehouse.create({
           data: {
@@ -164,6 +176,9 @@ export const warehouseRouter = router({
             address: input.address?.trim() || null,
             imageUrl: finalPrimary,
             images: finalImages,
+            storageTypes: storageData.storageTypes,
+            storageCondition: storageData.storageCondition,
+            capacityKg: storageData.capacityKg,
             isActive: input.isActive,
           },
           include: {
@@ -228,6 +243,9 @@ export const warehouseRouter = router({
           address: z.string().trim().max(500).nullable().optional(),
           imageUrl: z.string().trim().max(500).nullable().optional(),
           images: z.array(z.string().trim().max(500)).max(12).optional(),
+          storageTypes: z.array(z.string().trim().min(2).max(60)).min(1).max(10).optional(),
+          storageCondition: z.string().trim().max(120).nullable().optional(),
+          capacityKg: z.number().int().positive().nullable().optional(),
           isActive: z.boolean().optional(),
         }),
       })
@@ -272,6 +290,23 @@ export const warehouseRouter = router({
           nextImages = single ? [single] : [];
         }
 
+        const nextStorageData =
+          input.data.storageTypes !== undefined ||
+          input.data.storageCondition !== undefined ||
+          input.data.capacityKg !== undefined
+            ? prepareWarehouseStorageData({
+                storageTypes: input.data.storageTypes ?? existing.storageTypes,
+                storageCondition:
+                  input.data.storageCondition !== undefined
+                    ? input.data.storageCondition
+                    : existing.storageCondition,
+                capacityKg:
+                  input.data.capacityKg !== undefined
+                    ? input.data.capacityKg
+                    : existing.capacityKg,
+              })
+            : null;
+
         const updated = await tx.warehouse.update({
           where: { id: input.id },
           data: {
@@ -285,6 +320,13 @@ export const warehouseRouter = router({
                 : undefined,
             imageUrl: nextPrimary,
             images: nextImages,
+            ...(nextStorageData
+              ? {
+                  storageTypes: nextStorageData.storageTypes,
+                  storageCondition: nextStorageData.storageCondition,
+                  capacityKg: nextStorageData.capacityKg,
+                }
+              : {}),
             isActive: input.data.isActive,
           },
           include: {
@@ -486,6 +528,8 @@ export const warehouseRouter = router({
               nameEn: true,
               form: true,
               grade: true,
+              storageType: true,
+              storageRequirement: true,
             },
           },
           warehouse: {
@@ -495,6 +539,9 @@ export const warehouseRouter = router({
               name: true,
               city: true,
               province: true,
+              storageTypes: true,
+              storageCondition: true,
+              capacityKg: true,
             },
           },
         },
@@ -605,11 +652,51 @@ export const warehouseRouter = router({
         referenceNumber: z.string().optional(),
         batchNumber: z.string().optional(),
         storageTemp: z.string().optional(),
+        allowMismatch: z.boolean().optional(),
         notes: z.string().min(3, 'Catatan penerimaan barang wajib diisi'),
       })
     )
     .mutation(async ({ ctx, input }) => {
       return await ctx.db.$transaction(async (tx) => {
+        const [productInfo, warehouseInfo] = await Promise.all([
+          tx.product.findUnique({
+            where: { id: input.productId },
+            select: { nameId: true, storageType: true },
+          }),
+          tx.warehouse.findUnique({
+            where: { id: input.warehouseId },
+            select: { name: true, storageTypes: true },
+          }),
+        ]);
+
+        if (!productInfo) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'Produk tidak ditemukan.',
+          });
+        }
+        if (!warehouseInfo) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: 'Gudang tidak ditemukan.',
+          });
+        }
+
+        try {
+          assertInboundStorageCompatibility({
+            warehouseName: warehouseInfo.name,
+            warehouseStorageTypes: warehouseInfo.storageTypes,
+            productName: productInfo.nameId,
+            productStorageType: productInfo.storageType,
+            allowMismatch: input.allowMismatch,
+          });
+        } catch (err) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: err instanceof Error ? err.message : 'Jenis penyimpanan tidak sesuai.',
+          });
+        }
+
         let stock = await tx.warehouseStock.findUnique({
           where: {
             productId_warehouseId: {
@@ -683,6 +770,7 @@ export const warehouseRouter = router({
                 referenceNumber: input.referenceNumber,
                 batchNumber: input.batchNumber,
                 storageTemp: input.storageTemp,
+                allowMismatch: Boolean(input.allowMismatch),
                 reason: reasonDetails,
               }),
             },
