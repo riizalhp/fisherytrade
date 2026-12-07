@@ -290,9 +290,11 @@ model Product {
   refPriceIdr    Int              // Acuan harga IDR per kg
   refPriceUsd    Decimal?         @db.Decimal(10, 2)
   images         String[]
-  descriptionId  String?
-  descriptionEn  String?
-  isActive       Boolean          @default(true)
+  descriptionId      String?
+  descriptionEn      String?
+  storageType        String           @default("Cold Storage")
+  storageRequirement String?
+  isActive           Boolean          @default(true)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -311,9 +313,12 @@ model Warehouse {
   city           String           // e.g. "Jakarta Utara"
   province       String           // e.g. "DKI Jakarta"
   address        String?
-  imageUrl       String?
-  images         String[]         @default([])
-  isActive       Boolean          @default(true)
+  imageUrl         String?
+  images           String[]         @default([])
+  storageTypes     String[]         @default(["Cold Storage"])
+  storageCondition String?
+  capacityKg       Int?
+  isActive         Boolean          @default(true)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 

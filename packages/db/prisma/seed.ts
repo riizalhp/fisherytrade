@@ -5,14 +5,27 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding initial data for FisheryTrade...');
 
-  // 1. Gudang / Cold Storage
+  // 0. Default Storage Type Options (Customable via Admin /settings)
+  const storageTypeOptions = ['Cold Storage', 'Dry Storage'];
+  for (let i = 0; i < storageTypeOptions.length; i++) {
+    await prisma.productOption.upsert({
+      where: { kind_value: { kind: 'storage_type', value: storageTypeOptions[i] } },
+      update: { order: i + 1 },
+      create: { kind: 'storage_type', value: storageTypeOptions[i], order: i + 1 },
+    });
+  }
+
+  // 1. Gudang (Cold Storage & Dry Storage)
   const warehouses = [
     {
       code: 'JKT-01',
-      name: 'Cold Storage Muara Baru',
+      name: 'Cold & Dry Storage Muara Baru',
       city: 'Jakarta Utara',
       province: 'DKI Jakarta',
       address: 'Kawasan Pelabuhan Perikanan Samudera Nizam Zachman, Muara Baru',
+      storageTypes: ['Cold Storage', 'Dry Storage'],
+      storageCondition: '-22°C Beku / Ambient Dry (<65% RH)',
+      capacityKg: 800000,
     },
     {
       code: 'LMG-01',
@@ -20,6 +33,9 @@ async function main() {
       city: 'Lamongan',
       province: 'Jawa Timur',
       address: 'Kawasan Industri Perikanan Brondong, Lamongan',
+      storageTypes: ['Cold Storage'],
+      storageCondition: '-20°C Blast Freezing',
+      capacityKg: 350000,
     },
     {
       code: 'DPS-01',
@@ -27,6 +43,9 @@ async function main() {
       city: 'Denpasar',
       province: 'Bali',
       address: 'Pelabuhan Benoa, Denpasar Selatan',
+      storageTypes: ['Cold Storage'],
+      storageCondition: '-55°C Super Deep Freeze',
+      capacityKg: 400000,
     },
     {
       code: 'BTG-01',
@@ -34,6 +53,9 @@ async function main() {
       city: 'Bitung',
       province: 'Sulawesi Utara',
       address: 'Kawasan Pelabuhan Perikanan Samudera Bitung',
+      storageTypes: ['Cold Storage'],
+      storageCondition: '-40°C IQF & Blast Freezing',
+      capacityKg: 600000,
     },
   ];
 
@@ -96,8 +118,29 @@ async function main() {
       refPriceIdr: 32000,
       refPriceUsd: 2.05,
       images: ['/images/products/02-cakalang-utuh-beku.webp'],
+      storageType: 'Cold Storage',
+      storageRequirement: '-20°C s.d. -40°C (Blast Frozen)',
       descriptionId: 'Tangkapan purse seine laut Banda & Bitung, dibekukan di atas kapal.',
       descriptionEn: 'Purse seine catch from Banda & Bitung sea, brine frozen on board.',
+    },
+    {
+      sku: 'SKU-JELLYFISH-DRY-SALT',
+      slug: 'dried-salted-jellyfish-export-grade',
+      nameId: 'Ubur-Ubur Asin Kering Grade Ekspor',
+      nameEn: 'Dried Salted Jellyfish Export Grade',
+      species: 'Rhopilema esculentum (Jellyfish)',
+      scientificName: 'Rhopilema esculentum',
+      form: 'Dried Salted (Strip / Whole Bell)',
+      grade: 'Grade A',
+      packaging: '20kg food-grade woven bag / carton',
+      minOrderKg: 500,
+      refPriceIdr: 68000,
+      refPriceUsd: 4.35,
+      images: [],
+      storageType: 'Dry Storage',
+      storageRequirement: 'Ruang kering berventilasi (Ambient / <65% RH)',
+      descriptionId: 'Ubur-ubur asin kering olahan higienis, kadar air terkontrol dan siap kirim via dry container.',
+      descriptionEn: 'Hygienically processed dried salted jellyfish with controlled moisture, ready for dry container export.',
     },
     {
       sku: 'SKU-OCTOPUS-BALL-500',
@@ -179,6 +222,7 @@ async function main() {
     { sku: 'SKU-VANAME-HL-2630', whCode: 'JKT-01', kg: 3100 },
     { sku: 'SKU-OCTOPUS-BALL-500', whCode: 'JKT-01', kg: 3800 },
     { sku: 'SKU-OCTOPUS-BALL-500', whCode: 'BTG-01', kg: 2200 },
+    { sku: 'SKU-JELLYFISH-DRY-SALT', whCode: 'JKT-01', kg: 9500 },
   ];
 
   for (const entry of stockEntries) {
