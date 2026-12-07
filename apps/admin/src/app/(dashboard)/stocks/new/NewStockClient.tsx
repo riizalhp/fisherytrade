@@ -10,9 +10,16 @@ import {
   CardTitle,
   Badge,
   Button,
+  Checkbox,
   Input,
   Label,
 } from '@fisherytrade/ui';
+import {
+  STORAGE_CONDITION_PRESETS,
+  classifyStorageTone,
+  isStorageCompatible,
+  normalizeStorageTypes,
+} from '@fisherytrade/api';
 import {
   WarehouseIcon,
   PackageIcon,
@@ -34,6 +41,8 @@ export interface ProductOption {
   form: string;
   grade?: string | null;
   packaging?: string;
+  storageType?: string | null;
+  storageRequirement?: string | null;
 }
 
 export interface WarehouseOption {
@@ -42,6 +51,8 @@ export interface WarehouseOption {
   name: string;
   city: string;
   province?: string;
+  storageTypes?: string[];
+  storageCondition?: string | null;
 }
 
 export interface ExistingStockItem {
@@ -58,13 +69,6 @@ interface NewStockClientProps {
   initialStocks: ExistingStockItem[];
   defaultWarehouseId?: string;
 }
-
-const TEMP_OPTIONS = [
-  '-20°C (Standar Blast Freezing)',
-  '-18°C (Cold Storage Reguler)',
-  '-25°C (Ultra Deep Freezing - Tuna Loin)',
-  '-40°C (Super Freezing Sashimi Grade)',
-];
 
 const QUICK_QUANTITIES = [500, 1000, 2500, 5000, 10000];
 
@@ -91,7 +95,8 @@ export function NewStockClient({
     referenceNumber: '',
     batchNumber: '',
     storageTemp: '-20°C (Standar Blast Freezing)',
-    notes: 'Penerimaan pasokan komoditas perikanan lolos uji organoleptik dan rantai dingin.',
+    allowMismatch: false,
+    notes: 'Penerimaan pasokan komoditas lolos uji organoleptik dan standar penyimpanan.',
   });
 
   // Selected Product Details
@@ -103,6 +108,24 @@ export function NewStockClient({
   const selectedWarehouse = useMemo(() => {
     return initialWarehouses.find((w) => w.id === form.warehouseId) || initialWarehouses[0];
   }, [initialWarehouses, form.warehouseId]);
+
+  const productStorageType = selectedProduct?.storageType?.trim() || 'Cold Storage';
+  const warehouseStorageTypes = useMemo(
+    () => normalizeStorageTypes(selectedWarehouse?.storageTypes),
+    [selectedWarehouse?.storageTypes]
+  );
+  const storageCompatible = useMemo(
+    () => isStorageCompatible(warehouseStorageTypes, productStorageType),
+    [warehouseStorageTypes, productStorageType]
+  );
+  const conditionPresets = useMemo(() => {
+    const tone = classifyStorageTone(productStorageType);
+    const list = [...STORAGE_CONDITION_PRESETS[tone]];
+    if (selectedWarehouse?.storageCondition && !list.includes(selectedWarehouse.storageCondition)) {
+      list.unshift(selectedWarehouse.storageCondition);
+    }
+    return list;
+  }, [productStorageType, selectedWarehouse?.storageCondition]);
 
   // Current stock balance in selected warehouse
   const currentStock = useMemo(() => {
@@ -140,7 +163,14 @@ export function NewStockClient({
     setErrorMessage(null);
 
     if (!form.productId || !form.warehouseId) {
-      setErrorMessage('Mohon pilih komoditas produk dan fasilitas cold storage tujuan.');
+      setErrorMessage('Mohon pilih komoditas produk dan fasilitas gudang tujuan.');
+      return;
+    }
+
+    if (!storageCompatible && !form.allowMismatch) {
+      setErrorMessage(
+        `Jenis penyimpanan produk (${productStorageType}) tidak cocok dengan gudang ${selectedWarehouse?.name} (${warehouseStorageTypes.join(', ')}). Centang konfirmasi override atau pilih gudang lain.`
+      );
       return;
     }
 
@@ -233,7 +263,7 @@ export function NewStockClient({
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--ocean-600)] text-white text-xs font-bold">
                     1
                   </span>
-                  Komoditas & Fasilitas Cold Storage Tujuan
+                  Komoditas &amp; Fasilitas Gudang Tujuan
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 sm:p-5 space-y-4">
@@ -245,12 +275,24 @@ export function NewStockClient({
                     id="productId"
                     required
                     value={form.productId}
-                    onChange={(e) => setForm({ ...form, productId: e.target.value })}
+                    onChange={(e) => {
+                      const nextProd = initialProducts.find((p) => p.id === e.target.value);
+                      const nextTone = classifyStorageTone(nextProd?.storageType || 'Cold Storage');
+                      setForm((prev) => ({
+                        ...prev,
+                        productId: e.target.value,
+                        allowMismatch: false,
+                        storageTemp:
+                          nextProd?.storageRequirement ||
+                          STORAGE_CONDITION_PRESETS[nextTone][0] ||
+                          prev.storageTemp,
+                      }));
+                    }}
                     className="w-full text-xs h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[var(--ocean-600)]/20 focus:border-[var(--ocean-600)] font-medium"
                   >
                     {initialProducts.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.nameId} ({p.sku}) &bull; {p.form} {p.grade ? `- ${p.grade}` : ''}
+                        {p.nameId} ({p.sku}) &bull; {p.storageType || 'Cold Storage'}
                       </option>
                     ))}
                   </select>
@@ -262,7 +304,7 @@ export function NewStockClient({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor="warehouseId" className="text-xs font-semibold text-slate-700">
-                      Fasilitas Cold Storage Penerima *
+                      Fasilitas Gudang Penerima *
                     </Label>
                     <Link
                       href="/warehouses/new"
@@ -283,14 +325,52 @@ export function NewStockClient({
                     ) : (
                       initialWarehouses.map((w) => (
                         <option key={w.id} value={w.id}>
-                          {w.name} ({w.code}) &mdash; {w.city}
+                          {w.name} ({w.code}) &mdash; {normalizeStorageTypes(w.storageTypes).join(' + ')}
                         </option>
                       ))
                     )}
                   </select>
                   <p className="text-[11px] text-slate-500">
-                    Lokasi fisik cold storage tempat barang diturunkan dan disimpan.
+                    Lokasi fisik gudang tempat barang diturunkan dan disimpan.
                   </p>
+                </div>
+
+                {/* Compatibility Indicator & Override */}
+                <div
+                  className={`rounded-xl border p-3 text-xs space-y-2 ${
+                    storageCompatible
+                      ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
+                      : 'border-amber-300 bg-amber-50 text-amber-950'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold">
+                      {storageCompatible
+                        ? `Kompatibel: Produk ${productStorageType} sesuai dengan gudang`
+                        : `Peringatan: Produk "${productStorageType}" berbeda dengan zona gudang (${warehouseStorageTypes.join(', ')})`}
+                    </span>
+                    <Badge
+                      variant={storageCompatible ? 'success' : 'warning'}
+                      className="text-[10px]"
+                    >
+                      {productStorageType}
+                    </Badge>
+                  </div>
+                  {!storageCompatible && (
+                    <label
+                      htmlFor="allowMismatch"
+                      className="flex items-center gap-2 pt-1 cursor-pointer select-none font-medium"
+                    >
+                      <Checkbox
+                        id="allowMismatch"
+                        checked={Boolean(form.allowMismatch)}
+                        onCheckedChange={(checked) =>
+                          setForm((prev) => ({ ...prev, allowMismatch: checked === true }))
+                        }
+                      />
+                      <span>Tetap catat stok masuk meski jenis penyimpanan berbeda (override admin)</span>
+                    </label>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -371,7 +451,7 @@ export function NewStockClient({
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--ocean-600)] text-white text-xs font-bold">
                     3
                   </span>
-                  Dokumen Legalitas, Batch & Rantai Dingin
+                  Dokumen Legalitas, Batch &amp; Kondisi Penyimpanan
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 sm:p-5 space-y-4">
@@ -413,20 +493,28 @@ export function NewStockClient({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="storageTemp" className="text-xs font-semibold text-slate-700">
-                    Standar Suhu Rantai Dingin (Storage Temp) *
+                    Kondisi / Suhu Penyimpanan (Storage Condition) *
                   </Label>
-                  <select
+                  <Input
                     id="storageTemp"
+                    required
+                    placeholder="Contoh: -25°C Beku atau Ambient / Dry (<65% RH)"
                     value={form.storageTemp || ''}
                     onChange={(e) => setForm({ ...form, storageTemp: e.target.value })}
-                    className="w-full text-xs h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[var(--ocean-600)]/20 focus:border-[var(--ocean-600)]"
-                  >
-                    {TEMP_OPTIONS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
+                    className="text-xs bg-white"
+                  />
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {conditionPresets.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setForm({ ...form, storageTemp: preset })}
+                        className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:border-[var(--ocean-300)] hover:bg-[var(--ocean-50)] hover:text-[var(--ocean-800)]"
+                      >
+                        {preset}
+                      </button>
                     ))}
-                  </select>
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
@@ -610,11 +698,11 @@ export function NewStockClient({
               <CardContent className="p-4 space-y-2.5 text-xs text-slate-600">
                 <div className="flex items-center gap-2 font-bold text-slate-900">
                   <FileTextIcon size={16} className="text-[var(--ocean-600)]" />
-                  <span>SOP Verifikasi Inbound Cold Storage</span>
+                  <span>SOP Verifikasi Inbound Gudang</span>
                 </div>
                 <ul className="space-y-1.5 text-[11px] list-disc list-inside text-slate-600">
                   <li>Timbang ulang sampel 10% kemasan untuk cross-check berat bersih.</li>
-                  <li>Periksa core temperature produk ikan tidak boleh lebih hangat dari -18°C.</li>
+                  <li>Pastikan suhu beku (-18°C s.d. -40°C) atau kelembapan dry storage (&lt;65% RH) sesuai spesifikasi SKU.</li>
                   <li>Pastikan Surat Jalan fisik diverifikasi dan ditandatangani surveyor.</li>
                 </ul>
               </CardContent>

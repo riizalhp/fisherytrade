@@ -38,6 +38,12 @@ import {
   CloseIcon,
   SnowflakeIcon,
 } from '@fisherytrade/ui/icons';
+import {
+  DEFAULT_STORAGE_TYPES,
+  classifyStorageTone,
+  matchesStorageFilter,
+  normalizeStorageTypes,
+} from '@fisherytrade/api';
 
 export interface StockWarehouseInfo {
   id?: string;
@@ -45,7 +51,9 @@ export interface StockWarehouseInfo {
   name: string;
   city: string;
   province?: string | null;
-  capacityKg?: number;
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   operationalTemp?: string;
   ownership?: 'OWNED' | '3PL';
 }
@@ -62,6 +70,8 @@ export interface StockItem {
     nameEn?: string | null;
     form?: string | null;
     grade?: string | null;
+    storageType?: string | null;
+    storageRequirement?: string | null;
   };
   warehouse: StockWarehouseInfo;
 }
@@ -72,6 +82,9 @@ interface RawWarehouseOption {
   name: string;
   city: string;
   province?: string | null;
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   isActive?: boolean;
 }
 
@@ -152,8 +165,10 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
         name: wh.name,
         city: wh.city,
         province: wh.province,
-        capacityKg: inferCapacity(wh.code),
-        operationalTemp: inferStorageTemp(wh.code),
+        storageTypes: normalizeStorageTypes(wh.storageTypes),
+        storageCondition: wh.storageCondition ?? null,
+        capacityKg: wh.capacityKg && wh.capacityKg > 0 ? wh.capacityKg : inferCapacity(wh.code),
+        operationalTemp: wh.storageCondition?.trim() || inferStorageTemp(wh.code),
         ownership: wh.code.includes('JKT') ? '3PL' : 'OWNED',
       });
     });
@@ -167,8 +182,14 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
           name: item.warehouse.name,
           city: item.warehouse.city,
           province: item.warehouse.province,
-          capacityKg: inferCapacity(item.warehouse.code),
-          operationalTemp: inferStorageTemp(item.warehouse.code),
+          storageTypes: normalizeStorageTypes(item.warehouse.storageTypes),
+          storageCondition: item.warehouse.storageCondition ?? null,
+          capacityKg:
+            item.warehouse.capacityKg && item.warehouse.capacityKg > 0
+              ? item.warehouse.capacityKg
+              : inferCapacity(item.warehouse.code),
+          operationalTemp:
+            item.warehouse.storageCondition?.trim() || inferStorageTemp(item.warehouse.code),
           ownership: item.warehouse.code.includes('JKT') ? '3PL' : 'OWNED',
         });
       }
@@ -182,6 +203,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
   const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'BARAT' | 'TENGAH' | 'TIMUR'>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<'ALL' | 'READY' | 'LOW' | 'CRITICAL_CAPACITY'>('ALL');
   const [selectedTempFilter, setSelectedTempFilter] = useState<'ALL' | '-20' | '-25' | '-40' | '-60'>('ALL');
+  const [selectedStorageType, setSelectedStorageType] = useState<string>('ALL');
   const [viewMode, setViewMode] = useState<'FACILITY' | 'COMMODITY' | 'FLAT'>('FACILITY');
   const [expandedFacilities, setExpandedFacilities] = useState<Record<string, boolean>>({
     'BTG-01': true,
@@ -317,6 +339,19 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
     return Object.values(facilityStats).filter((s) => s.utilizationPct >= 85).length;
   }, [facilityStats]);
 
+  const storageTypeFilterOptions = useMemo(() => {
+    const set = new Set<string>(DEFAULT_STORAGE_TYPES);
+    masterFacilities.forEach((wh) => {
+      (wh.storageTypes ?? []).forEach((st) => {
+        if (st.trim()) set.add(st.trim());
+      });
+    });
+    stocks.forEach((s) => {
+      if (s.product.storageType?.trim()) set.add(s.product.storageType.trim());
+    });
+    return Array.from(set);
+  }, [masterFacilities, stocks]);
+
   // Filtered facilities for FACILITY view mode
   const filteredFacilities = useMemo(() => {
     return masterFacilities.filter((wh) => {
@@ -327,6 +362,9 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
         utilizationPct: 0,
         items: [],
       };
+
+      // Storage Type Filter
+      if (!matchesStorageFilter(wh.storageTypes, selectedStorageType)) return false;
 
       // Region Filter
       if (selectedRegion !== 'ALL') {
@@ -364,11 +402,21 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
 
       return true;
     });
-  }, [masterFacilities, facilityStats, selectedRegion, selectedStatus, selectedTempFilter, searchQuery]);
+  }, [masterFacilities, facilityStats, selectedStorageType, selectedRegion, selectedStatus, selectedTempFilter, searchQuery]);
 
   // Filtered flat stocks for FLAT view mode
   const filteredStocks = useMemo(() => {
     return stocks.filter((item) => {
+      // Storage Type Filter
+      if (
+        !matchesStorageFilter(
+          item.product.storageType ?? item.warehouse.storageTypes,
+          selectedStorageType
+        )
+      ) {
+        return false;
+      }
+
       // Region Filter
       if (selectedRegion !== 'ALL') {
         const r = inferRegion(item.warehouse.city, item.warehouse.province);
@@ -381,7 +429,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
 
       // Temp filter
       if (selectedTempFilter !== 'ALL') {
-        const temp = inferStorageTemp(item.warehouse.code);
+        const temp = item.warehouse.storageCondition || inferStorageTemp(item.warehouse.code);
         if (!temp.includes(selectedTempFilter)) return false;
       }
 
@@ -398,7 +446,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
 
       return true;
     });
-  }, [stocks, selectedRegion, selectedStatus, selectedTempFilter, searchQuery]);
+  }, [stocks, selectedStorageType, selectedRegion, selectedStatus, selectedTempFilter, searchQuery]);
 
   // Group by Commodity for COMMODITY view mode
   const commodityGroups = useMemo(() => {
@@ -512,6 +560,12 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
     const dest = masterFacilities.find((w) => w.code !== origin)?.code || '';
     setTransferDestWh(dest);
     setTransferStockId(stockId || (stocks[0]?.id ?? ''));
+    const targetStock = stocks.find((s) => s.id === (stockId || stocks[0]?.id));
+    if (classifyStorageTone(targetStock?.product.storageType || 'Cold Storage') === 'dry') {
+      setTransferContainerNote('Dry Container 20ft/40ft (Ambient / Ventilated)');
+    } else {
+      setTransferContainerNote('Reefer Container 40ft (Set -25°C)');
+    }
     setTransferQtyKg('');
     setIsTransferOpen(true);
   };
@@ -734,7 +788,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
               <span className="font-display text-xl sm:text-2xl font-bold text-slate-900 font-mono tabular-nums">
                 {masterFacilities.length}
               </span>
-              <span className="text-xs font-semibold text-slate-500">cold storage</span>
+              <span className="text-xs font-semibold text-slate-500">fasilitas gudang</span>
             </div>
 
             {/* Micro Capacity Bar */}
@@ -778,7 +832,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
                   Semua Fasilitas Optimal
                 </span>
               )}
-              <span className="text-slate-500">Tuna, Cakalang, Udang</span>
+              <span className="text-slate-500">Beku &amp; Kering</span>
             </div>
           </CardContent>
         </Card>
@@ -856,6 +910,47 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
                 <span>Saldo Terperinci</span>
               </button>
             </div>
+          </div>
+
+          {/* Row 1.5: Storage Type Segmented Filter (Customable) */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-xs">
+            <span className="text-slate-500 font-semibold flex items-center gap-1 mr-1">
+              <WarehouseIcon size={14} /> Penyimpanan:
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedStorageType('ALL');
+                setCurrentPage(1);
+              }}
+              className={`px-3 py-1 rounded-md text-xs font-semibold transition-all min-h-[32px] ${
+                selectedStorageType === 'ALL'
+                  ? 'bg-[var(--ocean-700)] text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Semua Tipe
+            </button>
+            {storageTypeFilterOptions.map((st) => {
+              const active = selectedStorageType.toLowerCase() === st.toLowerCase();
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => {
+                    setSelectedStorageType(st);
+                    setCurrentPage(1);
+                  }}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all min-h-[32px] ${
+                    active
+                      ? 'bg-[var(--ocean-700)] text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {st}
+                </button>
+              );
+            })}
           </div>
 
           {/* Row 2: Cascading Filters Deck */}
@@ -989,6 +1084,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
 
             {/* Reset Filter Button */}
             {(searchQuery ||
+              selectedStorageType !== 'ALL' ||
               selectedRegion !== 'ALL' ||
               selectedStatus !== 'ALL' ||
               selectedTempFilter !== 'ALL') && (
@@ -998,6 +1094,7 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
                 size="sm"
                 onClick={() => {
                   setSearchQuery('');
+                  setSelectedStorageType('ALL');
                   setSelectedRegion('ALL');
                   setSelectedStatus('ALL');
                   setSelectedTempFilter('ALL');
@@ -1076,11 +1173,31 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
                             {wh.ownership === 'OWNED' ? 'Milik Sendiri' : 'Mitra 3PL'}
                           </Badge>
                         </div>
-                        <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1">
-                            <SnowflakeIcon size={13} className="text-sky-500 shrink-0" />
-                            <span>Kamar Beku: {wh.operationalTemp}</span>
-                          </span>
+                        <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2">
+                          {(wh.storageTypes ?? [DEFAULT_STORAGE_TYPES[0]]).map((st) => {
+                            const tone = classifyStorageTone(st);
+                            return (
+                              <span
+                                key={st}
+                                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold border ${
+                                  tone === 'dry'
+                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                    : tone === 'cold'
+                                      ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                      : 'bg-slate-100 text-slate-700 border-slate-200'
+                                }`}
+                              >
+                                {tone === 'cold' ? (
+                                  <SnowflakeIcon size={11} className="shrink-0" />
+                                ) : (
+                                  <WarehouseIcon size={11} className="shrink-0" />
+                                )}
+                                <span>{st}</span>
+                              </span>
+                            );
+                          })}
+                          <span>•</span>
+                          <span>{wh.operationalTemp}</span>
                           <span>•</span>
                           <span>Kapasitas: {(capKg / 1000).toLocaleString('id-ID')} Ton</span>
                         </p>
@@ -1165,7 +1282,18 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
                                   )}
                                 </TableCell>
                                 <TableCell className="text-xs text-slate-600">
-                                  {item.product.form || '-'} {item.product.grade ? `(${item.product.grade})` : ''}
+                                  <div>
+                                    {item.product.form || '-'} {item.product.grade ? `(${item.product.grade})` : ''}
+                                  </div>
+                                  <span
+                                    className={`mt-1 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border ${
+                                      classifyStorageTone(item.product.storageType || 'Cold Storage') === 'dry'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                        : 'bg-sky-50 text-sky-800 border-sky-200'
+                                    }`}
+                                  >
+                                    {item.product.storageType || 'Cold Storage'}
+                                  </span>
                                 </TableCell>
                                 <TableCell className="text-right font-bold text-slate-900 font-mono tabular-nums text-xs">
                                   {item.availableStockKg.toLocaleString('id-ID')} kg

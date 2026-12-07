@@ -10,6 +10,7 @@ export interface InboundStockInput {
   referenceNumber?: string;
   batchNumber?: string;
   storageTemp?: string;
+  allowMismatch?: boolean;
   notes: string;
 }
 
@@ -22,10 +23,12 @@ export async function inboundStockAction(input: InboundStockInput) {
       referenceNumber: input.referenceNumber?.trim() || undefined,
       batchNumber: input.batchNumber?.trim() || undefined,
       storageTemp: input.storageTemp?.trim() || undefined,
+      allowMismatch: Boolean(input.allowMismatch),
       notes: input.notes.trim(),
     });
 
     revalidatePath('/stocks');
+    revalidatePath('/warehouses');
     return { success: true, stock };
   } catch (err: any) {
     console.error('Failed to record inbound stock:', err);
