@@ -92,7 +92,7 @@ export default async function WarehouseDetailPage({ params }: { params: Params }
                     <div>
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-900/80 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md mb-2">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        {warehouse.tag || 'Suhu -25°C'}
+                        {warehouse.storageCondition || warehouse.storageTypes?.join(' · ') || warehouse.tag || 'Cold Storage'}
                       </span>
                       <p className="text-xs sm:text-sm text-slate-200">
                         {warehouse.address || `${warehouse.city}, ${warehouse.province}`}

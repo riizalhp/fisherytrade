@@ -77,6 +77,7 @@ export function CatalogSearch({
       filters.bentuk ||
       filters.grade ||
       filters.gudang ||
+      filters.penyimpanan ||
       filters.moq ||
       filters.stok
   );
@@ -209,6 +210,17 @@ export function CatalogSearch({
               className="inline-flex items-center gap-1 rounded-lg bg-ocean-50 border border-ocean-200/80 px-2.5 py-1 text-xs font-medium text-ocean-900 hover:bg-ocean-100 transition-colors cursor-pointer"
             >
               <span>{t('warehouse')}: <strong>{activeWarehouse}</strong></span>
+              <CloseIcon size={12} className="text-ocean-600" />
+            </button>
+          )}
+
+          {filters.penyimpanan && (
+            <button
+              type="button"
+              onClick={() => updateParam('penyimpanan', null)}
+              className="inline-flex items-center gap-1 rounded-lg bg-ocean-50 border border-ocean-200/80 px-2.5 py-1 text-xs font-medium text-ocean-900 hover:bg-ocean-100 transition-colors cursor-pointer"
+            >
+              <span>{t('storageType')}: <strong>{filters.penyimpanan}</strong></span>
               <CloseIcon size={12} className="text-ocean-600" />
             </button>
           )}

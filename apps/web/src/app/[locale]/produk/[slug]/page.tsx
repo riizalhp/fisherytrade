@@ -112,6 +112,10 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       { '@type': 'PropertyValue', name: tc('form'), value: product.form },
       ...(product.grade ? [{ '@type': 'PropertyValue', name: tc('grade'), value: product.grade }] : []),
       { '@type': 'PropertyValue', name: tc('packaging'), value: product.packaging },
+      { '@type': 'PropertyValue', name: tc('storageType'), value: product.storageType },
+      ...(product.storageRequirement
+        ? [{ '@type': 'PropertyValue', name: tc('storageCondition'), value: product.storageRequirement }]
+        : []),
     ],
     offers: {
       '@type': 'Offer',
@@ -217,6 +221,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               [tc('form'), product.form],
               ...(product.grade ? [[tc('grade'), product.grade]] : []),
               [tc('packaging'), product.packaging],
+              [tc('storageType'), product.storageType],
+              ...(product.storageRequirement ? [[tc('storageCondition'), product.storageRequirement]] : []),
               [tc('moqLong'), formatKg(product.minOrderKg, loc)],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 py-2.5">

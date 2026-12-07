@@ -14,6 +14,7 @@ export interface CatalogFilterValues {
   bentuk: string;
   grade: string;
   gudang: string;
+  penyimpanan: string;
   moq: number | null;
   stok: boolean;
   urut: 'stok' | 'harga' | 'terbaru';
@@ -26,6 +27,7 @@ interface CatalogFiltersProps {
   commodities: Array<{ slug: string; name: Record<Locale, string> }>;
   forms: string[];
   grades: string[];
+  storageTypes: string[];
   warehouses: WarehouseInfo[];
   activeCount: number;
   hideHeader?: boolean;
@@ -73,6 +75,7 @@ export function CatalogFilters({
   commodities,
   forms,
   grades,
+  storageTypes,
   warehouses,
   activeCount,
   hideHeader = false,
@@ -125,6 +128,7 @@ export function CatalogFilters({
     params.delete('bentuk');
     params.delete('grade');
     params.delete('gudang');
+    params.delete('penyimpanan');
     params.delete('moq');
     params.delete('stok');
     setMoqInput('');
@@ -202,6 +206,23 @@ export function CatalogFilters({
           {grades.map((g) => (
             <option key={g} value={g}>
               {g}
+            </option>
+          ))}
+        </FilterSelect>
+      )}
+
+      {/* Jenis Penyimpanan */}
+      {storageTypes.length > 0 && (
+        <FilterSelect
+          id={`${idPrefix}-penyimpanan`}
+          label={t('storageType')}
+          value={filters.penyimpanan}
+          onChange={(val) => updateParam('penyimpanan', val || null)}
+        >
+          <option value="">{t('all')}</option>
+          {storageTypes.map((st) => (
+            <option key={st} value={st}>
+              {st}
             </option>
           ))}
         </FilterSelect>

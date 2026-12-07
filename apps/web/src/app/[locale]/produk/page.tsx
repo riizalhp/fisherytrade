@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronDownIcon, FilterIcon } from '@fisherytrade/ui/icons';
+import { DEFAULT_STORAGE_TYPES, matchesStorageFilter } from '@fisherytrade/api';
 import { COMMODITIES } from '../../../lib/commodities';
 import { absoluteUrl, alternates, asLocale, href } from '../../../lib/site';
 import { getProducts, getWarehouses, type CatalogProduct } from '../../../server/catalog';
@@ -50,6 +51,7 @@ function parseFilters(sp: Search): CatalogFilterValues {
     bentuk: one(sp.bentuk),
     grade: one(sp.grade),
     gudang: one(sp.gudang).toUpperCase(),
+    penyimpanan: one(sp.penyimpanan),
     moq: Number.isFinite(moq) && moq > 0 ? moq : null,
     stok: one(sp.stok) === '1',
     urut: urut === 'harga' || urut === 'terbaru' ? urut : 'stok',
@@ -67,6 +69,7 @@ function applyFilters(products: CatalogProduct[], f: CatalogFilterValues): Catal
     if (f.bentuk && p.form !== f.bentuk) return false;
     if (f.grade && p.grade !== f.grade) return false;
     if (f.gudang && !p.stocks.some((s) => s.warehouse.code === f.gudang && s.availableStockKg > 0)) return false;
+    if (f.penyimpanan && !matchesStorageFilter(p.storageType, f.penyimpanan)) return false;
     if (f.moq != null && p.minOrderKg > f.moq) return false;
     if (f.stok && p.totalStockKg <= 0) return false;
     return true;
@@ -99,10 +102,13 @@ export default async function CatalogPage({
   ]);
   const all = productsRes.data;
   const results = applyFilters(all, filters);
-  const activeCount = [filters.komoditas, filters.bentuk, filters.grade, filters.gudang, filters.moq, filters.stok].filter(Boolean).length;
+  const activeCount = [filters.komoditas, filters.bentuk, filters.grade, filters.gudang, filters.penyimpanan, filters.moq, filters.stok].filter(Boolean).length;
 
   const forms = unique(all.map((p) => p.form));
   const grades = unique(all.map((p) => p.grade));
+  const storageTypes = Array.from(
+    new Set([...DEFAULT_STORAGE_TYPES, ...all.map((p) => p.storageType).filter(Boolean)])
+  );
 
   // Serialize to plain objects (menghilangkan RegExp dan instance non-plain)
   const commodityOptions = COMMODITIES.filter((c) => all.some((p) => p.commodity?.slug === c.slug)).map((c) => ({
@@ -120,6 +126,8 @@ export default async function CatalogPage({
     city: w.city,
     province: w.province,
     address: w.address,
+    storageTypes: w.storageTypes,
+    storageCondition: w.storageCondition,
   }));
 
   return (
@@ -152,6 +160,7 @@ export default async function CatalogPage({
                 commodities={commodityOptions}
                 forms={forms}
                 grades={grades}
+                storageTypes={storageTypes}
                 warehouses={warehouseOptions}
                 activeCount={activeCount}
               />
@@ -193,6 +202,7 @@ export default async function CatalogPage({
                   commodities={commodityOptions}
                   forms={forms}
                   grades={grades}
+                  storageTypes={storageTypes}
                   warehouses={warehouseOptions}
                   activeCount={activeCount}
                   hideHeader={true}

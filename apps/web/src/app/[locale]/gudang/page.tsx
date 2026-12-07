@@ -10,6 +10,7 @@ import {
   ClockIcon,
   CheckIcon,
 } from '@fisherytrade/ui/icons';
+import { DEFAULT_STORAGE_TYPES, matchesStorageFilter } from '@fisherytrade/api';
 import { alternates, asLocale, href } from '../../../lib/site';
 import { formatKg } from '../../../lib/format';
 import { getProducts, getWarehouses } from '../../../server/catalog';
@@ -25,10 +26,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('warehousesTitle'), description: t('warehousesDescription'), alternates: alternates(locale, '/gudang') };
 }
 
-export default async function WarehousesPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function WarehousesPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ penyimpanan?: string | string[] }>;
+}) {
+  const [{ locale }, sp] = await Promise.all([params, searchParams]);
   const loc = asLocale(locale);
   const isEn = loc === 'en';
+  const rawStorage = Array.isArray(sp.penyimpanan) ? sp.penyimpanan[0] : sp.penyimpanan;
+  const selectedStorage = rawStorage?.trim() || 'ALL';
 
   const t = await getTranslations({ locale: loc, namespace: 'Warehouses' });
   const tc = await getTranslations({ locale: loc, namespace: 'Common' });
@@ -36,6 +45,15 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
   const [productsRes, warehousesRes] = await Promise.all([getProducts(), getWarehouses()]);
   const products = productsRes.data;
   const warehouses = warehousesRes.data;
+  const storageFilterOptions = Array.from(
+    new Set([
+      ...DEFAULT_STORAGE_TYPES,
+      ...warehouses.flatMap((w) => w.storageTypes ?? []),
+    ])
+  );
+  const filteredWarehouses = warehouses.filter((w) =>
+    matchesStorageFilter(w.storageTypes, selectedStorage)
+  );
   const totalStockKg = products.reduce((acc, p) => acc + p.totalStockKg, 0);
 
   const warehouseCountLabel = warehousesRes.ok && warehouses.length > 0 ? String(warehouses.length) : '—';
@@ -46,13 +64,13 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
       value: warehousesRes.ok && warehouses.length > 0
         ? (isEn ? `${warehouses.length} Facilities` : `${warehouses.length} Fasilitas`)
         : '—',
-      sub: isEn ? 'Active cold storage locations' : 'Titik cold storage aktif',
+      sub: isEn ? 'Active cold & dry hubs' : 'Titik cold & dry storage aktif',
       icon: WarehouseIcon,
     },
     {
       label: t('statsTemp'),
       value: t('statsTempVal'),
-      sub: isEn ? 'Controlled cold chain' : 'Rantai dingin terpantau',
+      sub: isEn ? 'Controlled temperature & humidity' : 'Suhu beku & ruang kering terjaga',
       icon: ClockIcon,
     },
     {
@@ -205,19 +223,50 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
         </section>
 
         {/* ========================================================
-           3. DAFTAR KARTU GUDANG COLD STORAGE
+           3. DAFTAR KARTU GUDANG (COLD & DRY STORAGE)
            ======================================================== */}
         <section aria-labelledby="daftar-gudang" className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <h2 id="daftar-gudang" className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                {isEn ? 'Active Cold Storage Facilities' : 'Fasilitas Cold Storage Aktif'}
+                {isEn ? 'Active Storage Facilities' : 'Fasilitas Gudang Aktif'}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 {isEn
-                  ? 'Click a facility to inspect realtime inventory and available export stock'
-                  : 'Klik fasilitas untuk melihat rincian inventaris stok aktif yang tersimpan'}
+                  ? 'Filter by storage mode or click a facility to inspect available export stock'
+                  : 'Saring berdasarkan jenis penyimpanan atau klik fasilitas untuk melihat stok siap kirim'}
               </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={isEn ? 'Filter storage type' : 'Filter jenis penyimpanan'}>
+              <Link
+                href={href(loc, '/gudang')}
+                scroll={false}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  selectedStorage === 'ALL'
+                    ? 'bg-ocean-700 text-white shadow-2xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {isEn ? 'All' : 'Semua'}
+              </Link>
+              {storageFilterOptions.map((st) => {
+                const active = selectedStorage.toLowerCase() === st.toLowerCase();
+                return (
+                  <Link
+                    key={st}
+                    href={`${href(loc, '/gudang')}?penyimpanan=${encodeURIComponent(st)}`}
+                    scroll={false}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-ocean-700 text-white shadow-2xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {st}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -227,14 +276,14 @@ export default async function WarehousesPage({ params }: { params: Promise<{ loc
             </div>
           )}
 
-          {warehousesRes.ok && warehouses.length === 0 && (
+          {warehousesRes.ok && filteredWarehouses.length === 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
               <p className="text-sm text-slate-600">{t('empty')}</p>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {warehouses.map((w) => (
+            {filteredWarehouses.map((w) => (
               <WarehouseCard
                 key={w.id}
                 warehouse={w}

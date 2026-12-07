@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronRightIcon } from '@fisherytrade/ui/icons';
+import { classifyStorageTone } from '@fisherytrade/api';
 import type { CatalogProduct, WarehouseInfo } from '../server/catalog';
 import { asLocale, href } from '../lib/site';
 import { formatKg } from '../lib/format';
@@ -31,6 +32,21 @@ export async function WarehouseCard({
   const rows = stockByWarehouse(products, warehouse.id).filter((r) => r.availableStockKg > 0);
   const totalStockKg = rows.reduce((sum, r) => sum + r.availableStockKg, 0);
   const url = href(loc, `/gudang/${warehouseSlug(warehouse.code)}`);
+  const storageTypes = warehouse.storageTypes?.length ? warehouse.storageTypes : ['Cold Storage'];
+  const primaryTone = classifyStorageTone(storageTypes[0]);
+  const conditionBadge =
+    warehouse.storageCondition ||
+    (storageTypes.length > 1
+      ? storageTypes.join(' + ')
+      : primaryTone === 'dry'
+        ? isEn
+          ? 'Dry · Ambient'
+          : 'Dry · Kering'
+        : warehouse.code === 'BTG-01'
+          ? '-40°C IQF'
+          : isEn
+            ? '-25°C Frozen'
+            : '-25°C Beku');
 
   return (
     <article
@@ -69,25 +85,52 @@ export async function WarehouseCard({
           </Link>
         </h3>
 
-        {/* Strategic Proximity / Feature Badge */}
-        <div className="mt-1.5 sm:mt-2 flex items-center">
+        {/* Strategic Proximity / Feature Badge & Storage Zones */}
+        <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1">
           <span
             className="inline-flex max-w-full items-center truncate rounded-md bg-slate-100 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-medium text-slate-700"
             title={warehouse.address || meta.seaport}
           >
             {isEn ? meta.tagEn || 'Strategic Export Point' : meta.tag || 'Titik Ekspor Strategis'}
           </span>
+          {storageTypes.map((st) => {
+            const tone = classifyStorageTone(st);
+            return (
+              <span
+                key={st}
+                className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                  tone === 'dry'
+                    ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                    : tone === 'cold'
+                      ? 'bg-sky-50 text-sky-800 border border-sky-200/80'
+                      : 'bg-slate-100 text-slate-700 border border-slate-200'
+                }`}
+              >
+                {st}
+              </span>
+            );
+          })}
         </div>
 
-        {/* 3. High-Glanceability Stock & Cold Storage Card (Identical structure to ProductCard) */}
+        {/* 3. High-Glanceability Stock & Storage Condition Card */}
         <div className="mt-2.5 sm:mt-3.5 rounded-lg bg-ocean-50/80 p-2 sm:p-2.5 transition-colors group-hover:bg-ocean-100/70">
-          <div className="flex items-center justify-between text-[10px] sm:text-xs">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs gap-1">
             <span className="font-semibold text-ocean-950/80 truncate">
               {t('stock')}
             </span>
-            <span className="inline-flex items-center gap-1 sm:gap-1.5 font-medium text-emerald-700 shrink-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              {warehouse.code === 'BTG-01' ? '-40°C IQF' : isEn ? '-25°C Frozen' : '-25°C Beku'}
+            <span
+              className={`inline-flex items-center gap-1 sm:gap-1.5 font-medium truncate ${
+                primaryTone === 'dry' ? 'text-amber-800' : 'text-emerald-700'
+              }`}
+              title={conditionBadge}
+            >
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  primaryTone === 'dry' ? 'bg-amber-500' : 'bg-emerald-500'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="truncate">{conditionBadge}</span>
             </span>
           </div>
           <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1">
@@ -105,7 +148,7 @@ export async function WarehouseCard({
           <div className="flex items-center justify-between gap-1.5 sm:gap-2">
             <div className="min-w-0">
               <p className="text-[10px] sm:text-xs font-medium text-slate-500">
-                {isEn ? 'Cold Logistics Point' : 'Titik Logistik Ekspor'}
+                {isEn ? 'Export Logistics Point' : 'Titik Logistik Ekspor'}
               </p>
               <span className="text-xs sm:text-sm font-bold text-ocean-700 group-hover:text-ocean-800 group-hover:underline transition-colors truncate block">
                 {tw('open')}

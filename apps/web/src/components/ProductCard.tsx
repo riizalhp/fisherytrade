@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronRightIcon } from '@fisherytrade/ui/icons';
+import { classifyStorageTone } from '@fisherytrade/api';
 import type { CatalogProduct } from '../server/catalog';
 import { asLocale, href } from '../lib/site';
 import { formatIdr, formatKg, formatUsd } from '../lib/format';
@@ -48,6 +49,7 @@ export async function ProductCard({
   const url = href(loc, `/produk/${product.slug}`);
 
   const isSashimi = product.grade?.toLowerCase().includes('sashimi') || product.grade?.includes('AAA');
+  const storageTone = classifyStorageTone(product.storageType);
 
   return (
     <article className="group relative flex flex-col w-full h-full overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-ocean-500/40 hover:shadow-xl hover:shadow-ocean-950/5 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ocean-600 has-[:focus-visible]:ring-offset-2">
@@ -99,6 +101,18 @@ export async function ProductCard({
                 {product.form}
               </span>
             )}
+            <span
+              className={`inline-flex items-center rounded-md px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-semibold ${
+                storageTone === 'dry'
+                  ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                  : storageTone === 'cold'
+                    ? 'bg-sky-50 text-sky-800 border border-sky-200/80'
+                    : 'bg-slate-100 text-slate-700 border border-slate-200'
+              }`}
+              title={product.storageRequirement || product.storageType}
+            >
+              {product.storageType}
+            </span>
           </div>
         )}
 

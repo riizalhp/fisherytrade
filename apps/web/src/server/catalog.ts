@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
 import { api } from '../trpc/server';
 import { commodityOf, type Commodity } from '../lib/commodities';
 
@@ -15,6 +16,8 @@ export interface StockRow {
     name: string;
     city: string;
     province: string;
+    storageTypes: string[];
+    storageCondition: string | null;
   };
 }
 
@@ -35,6 +38,8 @@ export interface CatalogProduct {
   images: string[];
   descriptionId: string | null;
   descriptionEn: string | null;
+  storageType: string;
+  storageRequirement: string | null;
   updatedAt: string;
   stocks: StockRow[];
   totalStockKg: number;
@@ -54,6 +59,8 @@ export interface WarehouseInfo {
   address: string | null;
   image?: string;
   images?: string[];
+  storageTypes: string[];
+  storageCondition: string | null;
   tag?: string;
   tagEn?: string;
   seaport?: string;
@@ -87,6 +94,8 @@ function normalize(p: any): CatalogProduct {
       name: s.warehouse.name,
       city: s.warehouse.city,
       province: s.warehouse.province ?? '',
+      storageTypes: normalizeStorageTypes(s.warehouse.storageTypes),
+      storageCondition: s.warehouse.storageCondition ?? null,
     },
   }));
   const stockUpdatedAt = stocks.reduce<string | null>(
@@ -117,6 +126,8 @@ function normalize(p: any): CatalogProduct {
     images,
     descriptionId: p.descriptionId ?? null,
     descriptionEn: p.descriptionEn ?? null,
+    storageType: typeof p.storageType === 'string' && p.storageType.trim() ? p.storageType.trim() : DEFAULT_STORAGE_TYPES[0],
+    storageRequirement: p.storageRequirement ?? null,
     updatedAt: toIso(p.updatedAt),
     stocks,
     totalStockKg: stocks.reduce((sum, s) => sum + s.availableStockKg, 0),
@@ -258,6 +269,8 @@ export const getWarehouses = cache(async (): Promise<Loaded<WarehouseInfo[]>> =>
           address: w.address ?? null,
           image: finalImages[0],
           images: finalImages,
+          storageTypes: normalizeStorageTypes(w.storageTypes),
+          storageCondition: w.storageCondition ?? null,
           tag: meta.tag,
           tagEn: meta.tagEn,
           seaport: meta.seaport,

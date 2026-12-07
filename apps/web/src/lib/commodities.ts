@@ -69,6 +69,16 @@ export const COMMODITIES: Commodity[] = [
     match: /octopus|gurita/i,
     samplePhoto: '/images/products/09-gurita-beku-ball-shape.webp',
   },
+  {
+    slug: 'ubur-ubur',
+    name: { id: 'Ubur-ubur kering', en: 'Dried salted jellyfish' },
+    scientific: 'Rhopilema spp.',
+    about: {
+      id: 'Ubur-ubur asin kering (dried salted jellyfish) diproses melalui penggaraman bertahap hingga kadar air rendah dan disimpan di gudang kering (dry storage).',
+      en: 'Dried salted jellyfish is processed through multi-stage salting to low moisture content and held in dry ambient storage.',
+    },
+    match: /rhopilema|jellyfish|ubur/i,
+  },
 ];
 
 export function commodityOf(product: {
@@ -173,6 +183,14 @@ export const GLOSSARY: GlossaryTerm[] = [
     definition: {
       id: 'Karton luar yang berisi beberapa kemasan dalam, satuan yang dihitung saat memuat kontainer.',
       en: 'The outer carton holding several inner packs; the unit counted when loading a container.',
+    },
+  },
+  {
+    term: 'Dried Salted',
+    match: /dried\s*salted|asin kering/i,
+    definition: {
+      id: 'Produk hasil laut yang diawetkan dengan penggaraman dan pengeringan sehingga stabil di gudang kering (dry storage).',
+      en: 'Seafood preserved by salting and drying so it remains stable in dry ambient storage.',
     },
   },
 ];
