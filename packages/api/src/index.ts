@@ -69,5 +69,15 @@ export {
   inferContentType,
   type MediaFolder,
 } from './services/storage.js';
+export {
+  DEFAULT_STORAGE_TYPES,
+  STORAGE_CONDITION_PRESETS,
+  normalizeStorageTypes,
+  classifyStorageTone,
+  isStorageCompatible,
+  matchesStorageFilter,
+  assertInboundStorageCompatibility,
+  type StorageTone,
+} from './services/storage-types.js';
 
 

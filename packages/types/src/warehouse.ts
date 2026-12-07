@@ -1,4 +1,4 @@
-export type WarehouseCode = 'JKT-01' | 'LMG-01' | 'DPS-01' | 'BTG-01';
+export type WarehouseCode = 'JKT-01' | 'LMG-01' | 'DPS-01' | 'BTG-01' | (string & {});
 export type ColdStorageCode = WarehouseCode;
 
 export interface Warehouse {
@@ -10,6 +10,9 @@ export interface Warehouse {
   address: string;
   imageUrl?: string | null;
   images?: string[];
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   capacityTons: number;
   currentOccupancyTons: number;
   operationalStatus?: string;
