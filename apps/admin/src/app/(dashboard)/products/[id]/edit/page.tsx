@@ -1,6 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
 import { api } from '@/trpc/server';
 import { NewProductClient } from '../../new/NewProductClient';
 
@@ -36,7 +36,7 @@ export default async function EditProductPage({
     masterOptions = options.filter((o) => o.kind === 'packaging_master').map((o) => o.value);
     const dbStorageTypes = options.filter((o) => o.kind === 'storage_type').map((o) => o.value);
     if (dbStorageTypes.length > 0) {
-      storageTypeOptions = Array.from(new Set([...dbStorageTypes, ...DEFAULT_STORAGE_TYPES]));
+      storageTypeOptions = normalizeStorageTypes([...dbStorageTypes, ...DEFAULT_STORAGE_TYPES]);
     }
   } catch (err) {
     console.error('Error fetching product for edit:', err);

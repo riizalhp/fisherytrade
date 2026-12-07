@@ -46,6 +46,7 @@ import {
   DEFAULT_STORAGE_TYPES,
   classifyStorageTone,
   matchesStorageFilter,
+  normalizeStorageTypes,
 } from '@fisherytrade/api';
 import { deleteProductAction, toggleProductStatusAction } from './actions';
 
@@ -142,16 +143,12 @@ export function ProductsClient({
   }, [products]);
 
   const storageTypeFilters = useMemo(() => {
-    const set = new Set<string>(DEFAULT_STORAGE_TYPES);
-    options
-      .filter((o) => o.kind === 'storage_type')
-      .forEach((o) => {
-        if (o.value.trim()) set.add(o.value.trim());
-      });
-    products.forEach((p) => {
-      if (p.storageType?.trim()) set.add(p.storageType.trim());
-    });
-    return Array.from(set);
+    const raw = [
+      ...DEFAULT_STORAGE_TYPES,
+      ...options.filter((o) => o.kind === 'storage_type').map((o) => o.value),
+      ...products.map((p) => p.storageType || ''),
+    ];
+    return normalizeStorageTypes(raw);
   }, [options, products]);
 
   // Filtered products

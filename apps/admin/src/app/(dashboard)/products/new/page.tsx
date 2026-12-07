@@ -1,5 +1,5 @@
 import React from 'react';
-import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
 import { api as trpcServer } from '@/trpc/server';
 import { NewProductClient } from './NewProductClient';
 
@@ -29,7 +29,7 @@ export default async function NewProductPage() {
       .filter((option) => option.kind === 'storage_type')
       .map((option) => option.value);
     if (dbStorageTypes.length > 0) {
-      storageTypeOptions = Array.from(new Set([...dbStorageTypes, ...DEFAULT_STORAGE_TYPES]));
+      storageTypeOptions = normalizeStorageTypes([...dbStorageTypes, ...DEFAULT_STORAGE_TYPES]);
     }
   } catch (err) {
     console.error('Error fetching product options:', err);

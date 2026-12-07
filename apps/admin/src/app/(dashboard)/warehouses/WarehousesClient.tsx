@@ -39,6 +39,7 @@ import {
   DEFAULT_STORAGE_TYPES,
   classifyStorageTone,
   matchesStorageFilter,
+  normalizeStorageTypes,
 } from '@fisherytrade/api';
 import {
   deleteWarehouseAction,
@@ -148,13 +149,11 @@ export function WarehousesClient({
   }, [warehouses]);
 
   const availableStorageFilters = useMemo(() => {
-    const set = new Set<string>([...DEFAULT_STORAGE_TYPES, ...storageTypeOptions]);
-    warehouses.forEach((wh) => {
-      (wh.storageTypes ?? []).forEach((st) => {
-        if (st.trim()) set.add(st.trim());
-      });
-    });
-    return Array.from(set);
+    return normalizeStorageTypes([
+      ...DEFAULT_STORAGE_TYPES,
+      ...storageTypeOptions,
+      ...warehouses.flatMap((wh) => wh.storageTypes ?? []),
+    ]);
   }, [storageTypeOptions, warehouses]);
 
   // Filtered warehouses

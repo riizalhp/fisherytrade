@@ -340,16 +340,11 @@ export function StockManagerClient({ initialStocks, initialWarehouses = [] }: St
   }, [facilityStats]);
 
   const storageTypeFilterOptions = useMemo(() => {
-    const set = new Set<string>(DEFAULT_STORAGE_TYPES);
-    masterFacilities.forEach((wh) => {
-      (wh.storageTypes ?? []).forEach((st) => {
-        if (st.trim()) set.add(st.trim());
-      });
-    });
-    stocks.forEach((s) => {
-      if (s.product.storageType?.trim()) set.add(s.product.storageType.trim());
-    });
-    return Array.from(set);
+    return normalizeStorageTypes([
+      ...DEFAULT_STORAGE_TYPES,
+      ...masterFacilities.flatMap((wh) => wh.storageTypes ?? []),
+      ...stocks.map((s) => s.product.storageType || ''),
+    ]);
   }, [masterFacilities, stocks]);
 
   // Filtered facilities for FACILITY view mode

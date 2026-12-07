@@ -317,7 +317,13 @@ export function NewStockClient({
                     id="warehouseId"
                     required
                     value={form.warehouseId}
-                    onChange={(e) => setForm({ ...form, warehouseId: e.target.value })}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        warehouseId: e.target.value,
+                        allowMismatch: false,
+                      }))
+                    }
                     className="w-full text-xs h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[var(--ocean-600)]/20 focus:border-[var(--ocean-600)] font-medium"
                   >
                     {initialWarehouses.length === 0 ? (

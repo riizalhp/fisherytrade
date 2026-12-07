@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronDownIcon, FilterIcon } from '@fisherytrade/ui/icons';
-import { DEFAULT_STORAGE_TYPES, matchesStorageFilter } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, matchesStorageFilter, normalizeStorageTypes } from '@fisherytrade/api';
 import { COMMODITIES } from '../../../lib/commodities';
 import { absoluteUrl, alternates, asLocale, href } from '../../../lib/site';
 import { getProducts, getWarehouses, type CatalogProduct } from '../../../server/catalog';
@@ -106,9 +106,10 @@ export default async function CatalogPage({
 
   const forms = unique(all.map((p) => p.form));
   const grades = unique(all.map((p) => p.grade));
-  const storageTypes = Array.from(
-    new Set([...DEFAULT_STORAGE_TYPES, ...all.map((p) => p.storageType).filter(Boolean)])
-  );
+  const storageTypes = normalizeStorageTypes([
+    ...DEFAULT_STORAGE_TYPES,
+    ...all.map((p) => p.storageType),
+  ]);
 
   // Serialize to plain objects (menghilangkan RegExp dan instance non-plain)
   const commodityOptions = COMMODITIES.filter((c) => all.some((p) => p.commodity?.slug === c.slug)).map((c) => ({

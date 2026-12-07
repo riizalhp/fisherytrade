@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_STORAGE_TYPES,
   classifyStorageTone,
+  hasCaseInsensitiveDuplicate,
   isStorageCompatible,
   matchesStorageFilter,
   normalizeStorageTypes,
@@ -25,11 +26,20 @@ test('classifyStorageTone identifies cold, dry, and custom labels', () => {
   assert.equal(classifyStorageTone('Controlled Atmosphere'), 'custom');
 });
 
-test('isStorageCompatible matches case-insensitively and supports multi-type warehouses', () => {
+test('isStorageCompatible matches case-insensitively and defaults legacy null/empty to Cold Storage', () => {
   assert.equal(isStorageCompatible(['Cold Storage', 'Dry Storage'], 'dry storage'), true);
   assert.equal(isStorageCompatible(['Cold Storage'], 'Dry Storage'), false);
   assert.equal(isStorageCompatible(null, 'Cold Storage'), true);
   assert.equal(isStorageCompatible(['Cold Storage'], null), true);
+  assert.equal(isStorageCompatible(null, 'Dry Storage'), false);
+  assert.equal(isStorageCompatible([], 'Dry Storage'), false);
+  assert.equal(isStorageCompatible(['Dry Storage'], null), false);
+});
+
+test('hasCaseInsensitiveDuplicate detects whitespace and case variants', () => {
+  assert.equal(hasCaseInsensitiveDuplicate(['Cold Storage', 'Dry Storage'], '  dry storage '), true);
+  assert.equal(hasCaseInsensitiveDuplicate(['Cold Storage', 'Dry Storage'], 'Chilled Storage'), false);
+  assert.equal(hasCaseInsensitiveDuplicate([], 'Cold Storage'), false);
 });
 
 test('matchesStorageFilter handles ALL, single string, and multi-type arrays', () => {

@@ -75,6 +75,7 @@ export {
   normalizeStorageTypes,
   classifyStorageTone,
   isStorageCompatible,
+  hasCaseInsensitiveDuplicate,
   matchesStorageFilter,
   assertInboundStorageCompatibility,
   prepareWarehouseStorageData,

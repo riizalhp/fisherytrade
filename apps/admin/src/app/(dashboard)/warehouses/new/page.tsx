@@ -1,5 +1,5 @@
 import React from 'react';
-import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
 import { api } from '@/trpc/server';
 import { NewWarehouseClient } from './NewWarehouseClient';
 
@@ -20,7 +20,7 @@ export default async function NewWarehousePage() {
     existingCodes = (warehouses || []).map((w) => w.code);
     const dbTypes = (options || []).map((o) => o.value);
     if (dbTypes.length > 0) {
-      storageTypeOptions = Array.from(new Set([...dbTypes, ...DEFAULT_STORAGE_TYPES]));
+      storageTypeOptions = normalizeStorageTypes([...dbTypes, ...DEFAULT_STORAGE_TYPES]);
     }
   } catch (err) {
     console.error('Error loading existing warehouse codes:', err);

@@ -1,6 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, normalizeStorageTypes } from '@fisherytrade/api';
 import { api } from '@/trpc/server';
 import { NewWarehouseClient } from '../../new/NewWarehouseClient';
 
@@ -32,7 +32,7 @@ export default async function EditWarehousePage({
       .map((w) => w.code);
     const dbTypes = (options || []).map((o) => o.value);
     if (dbTypes.length > 0) {
-      storageTypeOptions = Array.from(new Set([...dbTypes, ...DEFAULT_STORAGE_TYPES]));
+      storageTypeOptions = normalizeStorageTypes([...dbTypes, ...DEFAULT_STORAGE_TYPES]);
     }
   } catch (err) {
     console.error('Error loading warehouse for edit:', err);

@@ -29,8 +29,11 @@ export const productOptionRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const existing = await ctx.db.productOption.findUnique({
-        where: { kind_value: { kind: input.kind, value: input.value } },
+      const existing = await ctx.db.productOption.findFirst({
+        where: {
+          kind: input.kind,
+          value: { equals: input.value, mode: 'insensitive' },
+        },
       });
 
       if (existing) {

@@ -73,15 +73,18 @@ export function isStorageCompatible(
   warehouseTypes: readonly string[] | null | undefined,
   productType: string | null | undefined
 ): boolean {
-  const target = productType?.trim().toLowerCase();
-  if (!target) return true;
-
-  const list = (warehouseTypes ?? [])
-    .map((t) => t.trim().toLowerCase())
-    .filter(Boolean);
-  if (list.length === 0) return true;
-
+  const target = (productType?.trim() || DEFAULT_STORAGE_TYPES[0]).toLowerCase();
+  const list = normalizeStorageTypes(warehouseTypes).map((t) => t.toLowerCase());
   return list.includes(target);
+}
+
+export function hasCaseInsensitiveDuplicate(
+  existingValues: readonly string[],
+  candidate: string
+): boolean {
+  const normalized = candidate.trim().toLowerCase();
+  if (!normalized) return false;
+  return existingValues.some((val) => val.trim().toLowerCase() === normalized);
 }
 
 export function matchesStorageFilter(

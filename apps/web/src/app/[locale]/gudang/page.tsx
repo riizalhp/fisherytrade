@@ -10,7 +10,7 @@ import {
   ClockIcon,
   CheckIcon,
 } from '@fisherytrade/ui/icons';
-import { DEFAULT_STORAGE_TYPES, matchesStorageFilter } from '@fisherytrade/api';
+import { DEFAULT_STORAGE_TYPES, matchesStorageFilter, normalizeStorageTypes } from '@fisherytrade/api';
 import { alternates, asLocale, href } from '../../../lib/site';
 import { formatKg } from '../../../lib/format';
 import { getProducts, getWarehouses } from '../../../server/catalog';
@@ -45,12 +45,10 @@ export default async function WarehousesPage({
   const [productsRes, warehousesRes] = await Promise.all([getProducts(), getWarehouses()]);
   const products = productsRes.data;
   const warehouses = warehousesRes.data;
-  const storageFilterOptions = Array.from(
-    new Set([
-      ...DEFAULT_STORAGE_TYPES,
-      ...warehouses.flatMap((w) => w.storageTypes ?? []),
-    ])
-  );
+  const storageFilterOptions = normalizeStorageTypes([
+    ...DEFAULT_STORAGE_TYPES,
+    ...warehouses.flatMap((w) => w.storageTypes ?? []),
+  ]);
   const filteredWarehouses = warehouses.filter((w) =>
     matchesStorageFilter(w.storageTypes, selectedStorage)
   );

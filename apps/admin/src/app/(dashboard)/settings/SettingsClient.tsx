@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from '@fisherytrade/ui';
 import { PlusIcon, TrashIcon } from '@fisherytrade/ui/icons';
+import { hasCaseInsensitiveDuplicate } from '@fisherytrade/api';
 import {
   createProductOptionAction,
   deleteProductOptionAction,
@@ -83,6 +84,14 @@ export function SettingsClient({ initialOptions }: { initialOptions: ProductOpti
 
     if (value.length < 2) {
       setError('Nama pilihan minimal 2 karakter.');
+      return;
+    }
+
+    const existingValues = options
+      .filter((o) => o.kind === kind)
+      .map((o) => o.value);
+    if (hasCaseInsensitiveDuplicate(existingValues, value)) {
+      setError('Pilihan dengan nama ini sudah ada.');
       return;
     }
 
