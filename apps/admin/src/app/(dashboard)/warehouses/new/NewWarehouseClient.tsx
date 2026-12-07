@@ -12,6 +12,7 @@ import {
   ShieldCheckIcon,
   WarehouseIcon,
 } from '@fisherytrade/ui/icons';
+import { DEFAULT_STORAGE_TYPES } from '@fisherytrade/api';
 import { createWarehouseAction, updateWarehouseAction } from '../actions';
 import { WarehouseFormFields, type WarehouseFormValues } from '../WarehouseFormFields';
 import { inferWarehouseRegion } from '../warehouse-helpers';
@@ -25,17 +26,22 @@ export interface InitialWarehouseForEdit {
   address: string | null;
   imageUrl?: string | null;
   images?: string[];
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   isActive: boolean;
 }
 
 interface NewWarehouseClientProps {
   existingCodes?: string[];
+  storageTypeOptions?: string[];
   mode?: 'create' | 'edit';
   initialWarehouse?: InitialWarehouseForEdit;
 }
 
 export function NewWarehouseClient({
   existingCodes = [],
+  storageTypeOptions = [...DEFAULT_STORAGE_TYPES],
   mode = 'create',
   initialWarehouse,
 }: NewWarehouseClientProps) {
@@ -60,6 +66,15 @@ export function NewWarehouseClient({
         address: initialWarehouse.address || '',
         imageUrl: initialImages[0] || '',
         images: initialImages,
+        storageTypes:
+          initialWarehouse.storageTypes && initialWarehouse.storageTypes.length > 0
+            ? initialWarehouse.storageTypes
+            : [DEFAULT_STORAGE_TYPES[0]],
+        storageCondition: initialWarehouse.storageCondition || '',
+        capacityKg:
+          initialWarehouse.capacityKg && initialWarehouse.capacityKg > 0
+            ? String(initialWarehouse.capacityKg)
+            : '',
         isActive: initialWarehouse.isActive,
       };
     }
@@ -71,6 +86,9 @@ export function NewWarehouseClient({
       address: '',
       imageUrl: '',
       images: [],
+      storageTypes: [storageTypeOptions[0] || DEFAULT_STORAGE_TYPES[0]],
+      storageCondition: '',
+      capacityKg: '',
       isActive: true,
     };
   });
@@ -103,6 +121,15 @@ export function NewWarehouseClient({
       return;
     }
 
+    if (!form.storageTypes || form.storageTypes.length === 0) {
+      setErrorMessage('Mohon pilih minimal satu jenis penyimpanan gudang.');
+      return;
+    }
+
+    const parsedCapacity = Number(form.capacityKg);
+    const capacityKg =
+      Number.isFinite(parsedCapacity) && parsedCapacity > 0 ? Math.round(parsedCapacity) : null;
+
     startTransition(async () => {
       if (isEdit && initialWarehouse) {
         const res = await updateWarehouseAction({
@@ -114,6 +141,9 @@ export function NewWarehouseClient({
           address: form.address,
           imageUrl: form.images[0] || form.imageUrl || null,
           images: form.images,
+          storageTypes: form.storageTypes,
+          storageCondition: form.storageCondition.trim() || null,
+          capacityKg,
           isActive: form.isActive,
         });
         if (res.success) {
@@ -125,7 +155,19 @@ export function NewWarehouseClient({
         return;
       }
 
-      const res = await createWarehouseAction(form);
+      const res = await createWarehouseAction({
+        code: form.code,
+        name: form.name,
+        city: form.city,
+        province: form.province,
+        address: form.address,
+        imageUrl: form.images[0] || form.imageUrl || null,
+        images: form.images,
+        storageTypes: form.storageTypes,
+        storageCondition: form.storageCondition.trim() || null,
+        capacityKg,
+        isActive: form.isActive,
+      });
       if (res.success) {
         router.push('/warehouses');
       } else {
@@ -219,6 +261,7 @@ export function NewWarehouseClient({
                   values={form}
                   onChange={setForm}
                   existingCodes={existingCodes}
+                  storageTypeOptions={storageTypeOptions}
                   idPrefix="new-wh"
                 />
               </CardContent>
@@ -269,7 +312,7 @@ export function NewWarehouseClient({
                   </Badge>
                 </div>
                 <h3 className="font-display font-bold text-base mt-2 truncate">
-                  {form.name.trim() || 'Nama Fasilitas Cold Storage'}
+                  {form.name.trim() || 'Nama Fasilitas Gudang'}
                 </h3>
                 <p className="text-xs text-[var(--ocean-200)] truncate mt-0.5">
                   {form.city.trim() || 'Kota'} &bull; {form.province.trim() || 'Provinsi'}

@@ -15,11 +15,20 @@ import {
 } from '@fisherytrade/ui';
 import {
   AlertCircleIcon,
+  CloseIcon,
   CropIcon,
   ImageIcon,
+  PlusIcon,
   StarIcon,
   TrashIcon,
 } from '@fisherytrade/ui/icons';
+import {
+  DEFAULT_STORAGE_TYPES,
+  STORAGE_CONDITION_PRESETS,
+  classifyStorageTone,
+  normalizeStorageTypes,
+} from '@fisherytrade/api';
+import { createProductOptionAction } from '../settings/actions';
 import { ImageCropModal } from '../products/new/ImageCropModal';
 import {
   INDONESIA_PROVINCES,
@@ -35,6 +44,9 @@ export interface WarehouseFormValues {
   address: string;
   imageUrl: string;
   images: string[];
+  storageTypes: string[];
+  storageCondition: string;
+  capacityKg: string;
   isActive: boolean;
 }
 
@@ -42,6 +54,7 @@ interface WarehouseFormFieldsProps {
   values: WarehouseFormValues;
   onChange: (next: WarehouseFormValues) => void;
   existingCodes?: string[];
+  storageTypeOptions?: string[];
   idPrefix?: string;
   showStatusToggle?: boolean;
 }
@@ -52,12 +65,20 @@ export function WarehouseFormFields({
   values,
   onChange,
   existingCodes = [],
+  storageTypeOptions = [...DEFAULT_STORAGE_TYPES],
   idPrefix = 'wh',
   showStatusToggle = true,
 }: WarehouseFormFieldsProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [localStorageOptions, setLocalStorageOptions] = useState<string[]>(() =>
+    normalizeStorageTypes([...storageTypeOptions, ...(values.storageTypes ?? []), ...DEFAULT_STORAGE_TYPES])
+  );
+  const [showCustomStorageInput, setShowCustomStorageInput] = useState(false);
+  const [customStorageDraft, setCustomStorageDraft] = useState('');
+  const [isSavingStorageOpt, setIsSavingStorageOpt] = useState(false);
+  const [storageOptError, setStorageOptError] = useState<string | null>(null);
   const [maxImages, setMaxImages] = useState<number>(() =>
     Math.max(4, values.images?.length || (values.imageUrl ? 1 : 0))
   );
@@ -100,6 +121,61 @@ export function WarehouseFormFields({
     const suggested = suggestWarehouseCode(values.city || values.name, existingCodes);
     onChange({ ...values, code: suggested });
   };
+
+  const toggleStorageType = (typeName: string, checked: boolean) => {
+    const current = values.storageTypes ?? [];
+    const next = checked
+      ? normalizeStorageTypes([...current, typeName])
+      : current.filter((item) => item.toLowerCase() !== typeName.toLowerCase());
+    if (next.length === 0) return;
+    onChange({ ...values, storageTypes: next });
+  };
+
+  const handleAddCustomStorageType = async () => {
+    const trimmed = customStorageDraft.trim();
+    if (trimmed.length < 2) {
+      setStorageOptError('Nama jenis penyimpanan minimal 2 karakter.');
+      return;
+    }
+    setStorageOptError(null);
+    setIsSavingStorageOpt(true);
+    try {
+      const existsInLocal = localStorageOptions.some(
+        (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (!existsInLocal) {
+        const res = await createProductOptionAction('storage_type', trimmed);
+        if (!res.success) {
+          setStorageOptError(res.error);
+          return;
+        }
+        setLocalStorageOptions((prev) => [...prev, trimmed]);
+      }
+      onChange({
+        ...values,
+        storageTypes: normalizeStorageTypes([...(values.storageTypes ?? []), trimmed]),
+      });
+      setCustomStorageDraft('');
+      setShowCustomStorageInput(false);
+    } catch (err) {
+      setStorageOptError(err instanceof Error ? err.message : 'Gagal menambah jenis penyimpanan.');
+    } finally {
+      setIsSavingStorageOpt(false);
+    }
+  };
+
+  const storagePresets = useMemo(() => {
+    const tones = new Set(
+      (values.storageTypes ?? [DEFAULT_STORAGE_TYPES[0]]).map((st) => classifyStorageTone(st))
+    );
+    const merged: string[] = [];
+    tones.forEach((tone) => {
+      STORAGE_CONDITION_PRESETS[tone].forEach((p) => {
+        if (!merged.includes(p)) merged.push(p);
+      });
+    });
+    return merged;
+  }, [values.storageTypes]);
 
   const handleProvinceChange = (nextProvince: string) => {
     onChange({
@@ -250,14 +326,14 @@ export function WarehouseFormFields({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2 h-5">
             <Label htmlFor={`${idPrefix}-name`} className="text-xs font-semibold text-slate-700">
-              Nama Fasilitas Cold Storage *
+              Nama Fasilitas Gudang *
             </Label>
           </div>
           <Input
             id={`${idPrefix}-name`}
             required
             maxLength={120}
-            placeholder="Contoh: Cold Storage Tanjung Perak"
+            placeholder="Contoh: Cold & Dry Storage Tanjung Perak"
             value={values.name}
             onChange={(e) => onChange({ ...values, name: e.target.value })}
             className="text-xs"
@@ -351,12 +427,159 @@ export function WarehouseFormFields({
         />
       </div>
 
+      {/* Jenis Penyimpanan & Kondisi Operasional (Customable, Bisa >1 Zona) */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <Label className="text-xs font-bold text-slate-800 block">
+              Jenis Penyimpanan Gudang *
+            </Label>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Pilih satu atau beberapa zona sekaligus (misal Cold + Dry), atau tambah jenis custom.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowCustomStorageInput((prev) => !prev);
+              setStorageOptError(null);
+            }}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ocean-600)] hover:text-[var(--ocean-700)] shrink-0"
+          >
+            <PlusIcon size={12} />
+            <span>{showCustomStorageInput ? 'Tutup' : 'Tambah Jenis Custom'}</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {localStorageOptions.map((st) => {
+            const isChecked = (values.storageTypes ?? []).some(
+              (s) => s.toLowerCase() === st.toLowerCase()
+            );
+            const checkboxId = `${idPrefix}-st-${st.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+            return (
+              <label
+                key={st}
+                htmlFor={checkboxId}
+                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer transition-colors ${
+                  isChecked
+                    ? 'border-[var(--ocean-600)] bg-[var(--ocean-50)] text-[var(--ocean-900)]'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Checkbox
+                  id={checkboxId}
+                  checked={isChecked}
+                  onCheckedChange={(checked) => toggleStorageType(st, checked === true)}
+                />
+                <span>{st}</span>
+              </label>
+            );
+          })}
+        </div>
+
+        {showCustomStorageInput && (
+          <div className="rounded-lg border border-[var(--ocean-200)] bg-white p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-800">
+                Tambah Jenis Penyimpanan Custom
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCustomStorageInput(false);
+                  setCustomStorageDraft('');
+                  setStorageOptError(null);
+                }}
+                aria-label="Tutup form jenis penyimpanan custom"
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <CloseIcon size={13} />
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={customStorageDraft}
+                onChange={(e) => setCustomStorageDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void handleAddCustomStorageType();
+                  }
+                }}
+                placeholder="Contoh: Chilled Storage (0°C - 4°C)"
+                className="text-xs h-9 flex-1"
+              />
+              <Button
+                type="button"
+                size="sm"
+                disabled={isSavingStorageOpt || !customStorageDraft.trim()}
+                onClick={() => void handleAddCustomStorageType()}
+                className="h-9 px-3 text-xs bg-[var(--ocean-600)] hover:bg-[var(--ocean-700)] text-white font-semibold shrink-0"
+              >
+                {isSavingStorageOpt ? 'Menyimpan...' : 'Simpan'}
+              </Button>
+            </div>
+            {storageOptError && (
+              <p className="text-[11px] text-rose-600 font-medium">{storageOptError}</p>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div className="space-y-1.5">
+            <Label htmlFor={`${idPrefix}-condition`} className="text-xs font-semibold text-slate-700">
+              Kondisi / Suhu Operasional
+            </Label>
+            <Input
+              id={`${idPrefix}-condition`}
+              maxLength={120}
+              placeholder="Contoh: -25°C Beku / Ambient Dry (<65% RH)"
+              value={values.storageCondition}
+              onChange={(e) => onChange({ ...values, storageCondition: e.target.value })}
+              className="text-xs bg-white"
+            />
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {storagePresets.slice(0, 4).map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => onChange({ ...values, storageCondition: preset })}
+                  className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:border-[var(--ocean-300)] hover:bg-[var(--ocean-50)] hover:text-[var(--ocean-800)]"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor={`${idPrefix}-capacity`} className="text-xs font-semibold text-slate-700">
+              Kapasitas Total (kg) — Opsional
+            </Label>
+            <Input
+              id={`${idPrefix}-capacity`}
+              type="number"
+              min={100}
+              step={500}
+              placeholder="Contoh: 500000"
+              value={values.capacityKg}
+              onChange={(e) => onChange({ ...values, capacityKg: e.target.value })}
+              className="text-xs font-mono bg-white"
+            />
+            <p className="text-[11px] text-slate-500">
+              Dipakai untuk menghitung persentase utilisasi di Kendali Stok.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Foto Fasilitas Gudang (Multi-Image + Crop / Re-Crop + Configurable Limit) */}
       <div className="space-y-3 pt-1">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <Label htmlFor={`${idPrefix}-image`} className="text-xs font-semibold text-slate-700 block">
-              Foto Fasilitas Cold Storage ({currentImages.length}/{maxImages})
+              Foto Fasilitas Gudang ({currentImages.length}/{maxImages})
             </Label>
             <p className="text-[11px] text-slate-500 mt-0.5">
               Unggah lebih dari 1 foto untuk menampilkan galeri thumbnail di halaman detail gudang.

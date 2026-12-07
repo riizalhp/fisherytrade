@@ -12,6 +12,9 @@ export interface CreateWarehouseInput {
   address?: string;
   imageUrl?: string | null;
   images?: string[];
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   isActive?: boolean;
 }
 
@@ -24,6 +27,9 @@ export interface UpdateWarehouseInput {
   address?: string | null;
   imageUrl?: string | null;
   images?: string[];
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   isActive?: boolean;
 }
 
@@ -65,6 +71,12 @@ export async function createWarehouseAction(input: CreateWarehouseInput) {
       address: input.address?.trim() || undefined,
       imageUrl: cleanImages[0] ?? input.imageUrl?.trim() ?? undefined,
       images: cleanImages.length > 0 ? cleanImages : undefined,
+      storageTypes: input.storageTypes && input.storageTypes.length > 0 ? input.storageTypes : undefined,
+      storageCondition: input.storageCondition?.trim() || null,
+      capacityKg:
+        typeof input.capacityKg === 'number' && input.capacityKg > 0
+          ? Math.round(input.capacityKg)
+          : null,
       isActive: input.isActive ?? true,
     });
 
@@ -100,6 +112,17 @@ export async function updateWarehouseAction(input: UpdateWarehouseInput) {
               ? (input.imageUrl?.trim() || null)
               : undefined,
         images: cleanImages,
+        storageTypes: input.storageTypes,
+        storageCondition:
+          input.storageCondition !== undefined
+            ? input.storageCondition?.trim() || null
+            : undefined,
+        capacityKg:
+          input.capacityKg !== undefined
+            ? typeof input.capacityKg === 'number' && input.capacityKg > 0
+              ? Math.round(input.capacityKg)
+              : null
+            : undefined,
         isActive: input.isActive,
       },
     });

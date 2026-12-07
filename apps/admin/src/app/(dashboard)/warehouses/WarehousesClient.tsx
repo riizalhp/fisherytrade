@@ -36,6 +36,11 @@ import {
   WarehouseIcon,
 } from '@fisherytrade/ui/icons';
 import {
+  DEFAULT_STORAGE_TYPES,
+  classifyStorageTone,
+  matchesStorageFilter,
+} from '@fisherytrade/api';
+import {
   deleteWarehouseAction,
   toggleWarehouseStatusAction,
   updateWarehouseAction,
@@ -59,6 +64,9 @@ export interface WarehouseAdminItem {
   address: string | null;
   imageUrl?: string | null;
   images?: string[];
+  storageTypes?: string[];
+  storageCondition?: string | null;
+  capacityKg?: number | null;
   isActive: boolean;
   createdAt: Date | string;
   updatedAt: Date | string;
@@ -71,6 +79,7 @@ export interface WarehouseAdminItem {
 
 interface WarehousesClientProps {
   initialWarehouses: WarehouseAdminItem[];
+  storageTypeOptions?: string[];
 }
 
 const EMPTY_FORM: WarehouseFormValues = {
@@ -81,6 +90,9 @@ const EMPTY_FORM: WarehouseFormValues = {
   address: '',
   imageUrl: '',
   images: [],
+  storageTypes: [DEFAULT_STORAGE_TYPES[0]],
+  storageCondition: '',
+  capacityKg: '',
   isActive: true,
 };
 
@@ -92,11 +104,15 @@ function getWarehouseTotals(wh: WarehouseAdminItem) {
   return { availableKg, reservedKg, skuCount };
 }
 
-export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
+export function WarehousesClient({
+  initialWarehouses,
+  storageTypeOptions = [...DEFAULT_STORAGE_TYPES],
+}: WarehousesClientProps) {
   const [warehouses, setWarehouses] = useState<WarehouseAdminItem[]>(initialWarehouses);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [regionFilter, setRegionFilter] = useState<'ALL' | WarehouseRegion>('ALL');
+  const [storageFilter, setStorageFilter] = useState<string>('ALL');
 
   // Modals & action states
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -131,6 +147,16 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
     return { total, active, inactive, totalAvailableKg };
   }, [warehouses]);
 
+  const availableStorageFilters = useMemo(() => {
+    const set = new Set<string>([...DEFAULT_STORAGE_TYPES, ...storageTypeOptions]);
+    warehouses.forEach((wh) => {
+      (wh.storageTypes ?? []).forEach((st) => {
+        if (st.trim()) set.add(st.trim());
+      });
+    });
+    return Array.from(set);
+  }, [storageTypeOptions, warehouses]);
+
   // Filtered warehouses
   const filteredWarehouses = useMemo(() => {
     return warehouses.filter((wh) => {
@@ -141,6 +167,8 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
         const region = inferWarehouseRegion(wh.city, wh.province);
         if (region !== regionFilter) return false;
       }
+
+      if (!matchesStorageFilter(wh.storageTypes, storageFilter)) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -155,7 +183,7 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
 
       return true;
     });
-  }, [warehouses, statusFilter, regionFilter, searchQuery]);
+  }, [warehouses, statusFilter, regionFilter, storageFilter, searchQuery]);
 
   const handleOpenEdit = (wh: WarehouseAdminItem) => {
     setSelectedWarehouse(wh);
@@ -174,6 +202,12 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
       address: wh.address || '',
       imageUrl: whImages[0] || '',
       images: whImages,
+      storageTypes:
+        wh.storageTypes && wh.storageTypes.length > 0
+          ? wh.storageTypes
+          : [DEFAULT_STORAGE_TYPES[0]],
+      storageCondition: wh.storageCondition || '',
+      capacityKg: wh.capacityKg && wh.capacityKg > 0 ? String(wh.capacityKg) : '',
       isActive: wh.isActive,
     });
     setIsEditOpen(true);
@@ -187,11 +221,25 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
       return;
     }
 
+    const parsedCap = Number(editForm.capacityKg);
+    const capacityKg =
+      Number.isFinite(parsedCap) && parsedCap > 0 ? Math.round(parsedCap) : null;
+
     setFormError(null);
     startTransition(async () => {
       const res = await updateWarehouseAction({
         id: selectedWarehouse.id,
-        ...editForm,
+        code: editForm.code,
+        name: editForm.name,
+        city: editForm.city,
+        province: editForm.province,
+        address: editForm.address,
+        imageUrl: editForm.imageUrl,
+        images: editForm.images,
+        storageTypes: editForm.storageTypes,
+        storageCondition: editForm.storageCondition.trim() || null,
+        capacityKg,
+        isActive: editForm.isActive,
       });
 
       if (res.success && res.warehouse) {
@@ -292,7 +340,7 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
               </span>
               <span className="text-xs font-semibold text-slate-500">hub</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">Titik jaringan cold storage</p>
+            <p className="text-[11px] text-slate-500 mt-1">Titik jaringan logistik &amp; penyimpanan</p>
           </CardContent>
         </Card>
 
@@ -403,7 +451,7 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
                 <option value="TIMUR">Wilayah Timur (Maluku/Papua)</option>
               </select>
 
-              {(searchQuery || statusFilter !== 'ALL' || regionFilter !== 'ALL') && (
+              {(searchQuery || statusFilter !== 'ALL' || regionFilter !== 'ALL' || storageFilter !== 'ALL') && (
                 <Button
                   type="button"
                   variant="ghost"
@@ -412,6 +460,7 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
                     setSearchQuery('');
                     setStatusFilter('ALL');
                     setRegionFilter('ALL');
+                    setStorageFilter('ALL');
                   }}
                   className="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 h-9 px-2.5"
                 >
@@ -419,6 +468,41 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
                 </Button>
               )}
             </div>
+          </div>
+
+          {/* Storage Type Segmented Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-xs">
+            <span className="text-[11px] font-semibold text-slate-500 mr-1">
+              Jenis Penyimpanan:
+            </span>
+            <button
+              type="button"
+              onClick={() => setStorageFilter('ALL')}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                storageFilter === 'ALL'
+                  ? 'bg-[var(--ocean-700)] text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Semua
+            </button>
+            {availableStorageFilters.map((st) => {
+              const active = storageFilter.toLowerCase() === st.toLowerCase();
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStorageFilter(st)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-[var(--ocean-700)] text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {st}
+                </button>
+              );
+            })}
           </div>
         </div>
       </Card>
@@ -482,7 +566,34 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
                               <div className="text-xs sm:text-sm font-bold text-slate-900">
                                 {wh.name}
                               </div>
-                              <p className="text-[11px] text-slate-500 mt-0.5 max-w-md line-clamp-2">
+                              <div className="flex flex-wrap items-center gap-1 mt-1">
+                                {(wh.storageTypes && wh.storageTypes.length > 0
+                                  ? wh.storageTypes
+                                  : [DEFAULT_STORAGE_TYPES[0]]
+                                ).map((st) => {
+                                  const tone = classifyStorageTone(st);
+                                  return (
+                                    <span
+                                      key={st}
+                                      className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border ${
+                                        tone === 'dry'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                          : tone === 'cold'
+                                            ? 'bg-cyan-50 text-cyan-800 border-cyan-200'
+                                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                                      }`}
+                                    >
+                                      {st}
+                                    </span>
+                                  );
+                                })}
+                                {wh.storageCondition && (
+                                  <span className="text-[10px] font-mono text-slate-500">
+                                    · {wh.storageCondition}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-slate-500 mt-1 max-w-md line-clamp-2">
                                 {wh.address || 'Alamat detail belum diisi'}
                               </p>
                             </div>
@@ -635,6 +746,7 @@ export function WarehousesClient({ initialWarehouses }: WarehousesClientProps) {
               values={editForm}
               onChange={setEditForm}
               existingCodes={existingCodes.filter((c) => c !== selectedWarehouse?.code)}
+              storageTypeOptions={storageTypeOptions}
               idPrefix="edit-wh"
             />
 
