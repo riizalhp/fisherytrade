@@ -8,11 +8,28 @@ export default function AdminLoading() {
       aria-label="Memuat data admin..."
     >
       {/* Title & Action Button Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <div className="h-8 w-48 rounded-lg bg-slate-200" />
+          <div className="h-8 w-56 rounded-lg bg-slate-200" />
+          <div className="h-4 w-72 rounded bg-slate-200/70 mt-2" />
         </div>
-        <div className="h-10 w-36 rounded-lg bg-slate-200 shrink-0" />
+      </div>
+
+      {/* Monthly Revenue Infographic Skeleton */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div className="space-y-2">
+            <div className="h-5 w-48 rounded bg-slate-200" />
+            <div className="h-3 w-80 rounded bg-slate-200/70" />
+          </div>
+          <div className="h-10 w-64 rounded-lg bg-slate-100" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div key={idx} className="h-24 rounded-xl bg-slate-100" />
+          ))}
+        </div>
+        <div className="h-56 rounded-xl bg-slate-100/80" />
       </div>
 
       {/* KPI Cards Skeleton */}

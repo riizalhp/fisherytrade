@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { api } from '@/trpc/server';
 import { prisma } from '@fisherytrade/db';
 import { DashboardCharts } from './DashboardCharts';
+import { MonthlyRevenueCard } from './MonthlyRevenueCard';
 import {
   Card,
   CardContent,
@@ -181,6 +182,7 @@ export default async function AdminDashboardPage() {
   const pendingPayments = orders.filter(
     (o) => o.status === 'AWAITING_PAYMENT'
   ).length;
+  const initialNowIso = new Date().toISOString();
 
   return (
     <div className="space-y-8 w-full">
@@ -193,6 +195,9 @@ export default async function AdminDashboardPage() {
           Pantau stok di {warehouses.length} gudang, pesanan aktif, dan status tagihan.
         </p>
       </div>
+
+      {/* Infografis Omset Bulanan (Posisi paling atas di bawah judul) */}
+      <MonthlyRevenueCard orders={orders} initialNowIso={initialNowIso} />
 
       {/* Interactive KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

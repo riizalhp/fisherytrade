@@ -2,6 +2,7 @@
   "name": "fisherytrade-monorepo",
   "private": true,
   "scripts": {
+    "postinstall": "pnpm --filter @fisherytrade/db db:generate",
     "dev": "turbo dev --ui=stream",
     "db:tunnel": "ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -N -L 5433:127.0.0.1:5432 -L 8888:127.0.0.1:8888 fishery-vps",
     "build": "turbo build",
